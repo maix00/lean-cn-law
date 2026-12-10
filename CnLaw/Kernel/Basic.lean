@@ -62,6 +62,8 @@ end NormLevel
 
 /-- 规范条文的效力状态。 -/
 inductive Status where
+  | notCommenced -- 尚未施行
+  | expired -- 期满失效
   | inForce   -- 现行有效
   | repealed  -- 已废止
   | amended   -- 已被修正/取代

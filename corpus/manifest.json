@@ -746,6 +746,83 @@
       "bytes": 10716,
       "lines": 117,
       "document_number": "法释〔2020〕17号（修改决定）"
+    },
+    {
+      "id": "labor_contract_law_2007",
+      "local_file": "corpus/labor_contract_law_2007.md",
+      "lawrefbook_path": null,
+      "china_law_path": "法律/劳动合同法",
+      "source_url": "https://github.com/lexifina/china-law/tree/6a2cf7228f117ebed5d5f63793ca2959cb977af4/laodonghetongfa",
+      "title_zh": "中华人民共和国劳动合同法",
+      "title_en": "Labor Contract Law of the People's Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "2007-06-29",
+      "amended_date": "2007-06-29",
+      "effective_date": "2008-01-01",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "7932bc553bae65af6123e0cace808d654d029e64d77861c5eed0a1919d9a9ed0",
+      "bytes": 33021,
+      "lines": 641,
+      "historical": true,
+      "official_source_url": "https://hebut.ncss.cn/ncss/jyfxts/flfg/200706/20070629/2155747942.html"
+    },
+    {
+      "id": "labor_contract_law_amendment_2012",
+      "local_file": "corpus/labor_contract_law_amendment_2012.md",
+      "lawrefbook_path": null,
+      "china_law_path": null,
+      "source_url": "https://henu.ncss.cn/ncss/jyfxts/flfg/201212/20121228/2155633021.html",
+      "title_zh": "全国人民代表大会常务委员会关于修改《中华人民共和国劳动合同法》的决定",
+      "title_en": "Decision on Amending the Labor Contract Law of the PRC",
+      "norm_level": "nationalLaw",
+      "enacted_date": "2012-12-28",
+      "amended_date": "2012-12-28",
+      "effective_date": "2013-07-01",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "b4c83d86cb5aa29b175457b9fb1d3681beac9295750f28fe3b0fd0adb828beb0",
+      "bytes": 3612,
+      "lines": 37,
+      "historical": true
+    }
+  ],
+  "events": [
+    {
+      "kind": "commence",
+      "after": [
+        "labor_contract_law_2007"
+      ]
+    },
+    {
+      "decision": "labor_contract_law_amendment_2012",
+      "kind": "amend",
+      "before": [
+        "labor_contract_law_2007"
+      ],
+      "after": [
+        "labor_contract_law"
+      ],
+      "edits": {
+        "amend": [
+          {
+            "article": 57,
+            "basis_item": 1
+          },
+          {
+            "article": 63,
+            "basis_item": 2
+          },
+          {
+            "article": 66,
+            "basis_item": 3
+          },
+          {
+            "article": 92,
+            "basis_item": 4
+          }
+        ]
+      }
     }
   ]
 }

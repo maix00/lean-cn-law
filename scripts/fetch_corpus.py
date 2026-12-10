@@ -324,6 +324,7 @@ def main() -> None:
     args = parser.parse_args()
     selected = args.only
     manifest_path = CORPUS_DIR / "manifest.json"
+    existing = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     previous = {}
     if selected:
         previous = {c["id"]: c for c in json.loads(
@@ -395,11 +396,19 @@ def main() -> None:
         entries.append(entry)
         print(f"Fetched {spec.local_file}: {len(normalized.splitlines())} lines, sha256={sha256[:12]}...")
 
+    # 版本沿革与固定历史语料由人工核验，不随现行文本刷新覆盖。
+    current_ids = {c["id"] for c in entries}
+    for c in existing.get("corpora", []):
+        if c.get("historical") and c["id"] not in current_ids:
+            if hashlib.sha256((ROOT / c["local_file"]).read_bytes()).hexdigest() != c["sha256"]:
+                raise ValueError(f"Existing historical corpus SHA-256 mismatch: {c['id']}")
+            entries.append(c)
     manifest = {
         "schema_version": "0.1.0",
         "source_authority": "国家法律法规数据库 via LawRefBook/Laws；最高人民法院官方发布及政府转载（见各条 source_url）",
         "lexifina_alignment": "lexifina/china-law",
         "corpora": entries,
+        **({"events": existing["events"]} if "events" in existing else {}),
     }
     manifest_path = CORPUS_DIR / "manifest.json"
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")

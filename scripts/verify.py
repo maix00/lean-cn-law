@@ -270,6 +270,7 @@ def main() -> int:
     public_theorems, file_to_theorems = check_no_sorry_or_custom_axiom()
     verify_axiom_audit_and_fault_decls(public_theorems, file_to_theorems)
     run_cmd(lean_cmd("lake build"))
+    run_cmd(lean_cmd("lake env lean tests/Version.lean"))
     run_cmd(lean_cmd("lake exe cnlaw-audit"))
     audit_out = run_cmd(lean_cmd("lake env lean CnLaw/AxiomAudit.lean"))
     if "sorryAx" in audit_out:

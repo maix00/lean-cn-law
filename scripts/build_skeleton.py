@@ -26,6 +26,7 @@ from parsers import (  # noqa: E402
     extract_refs_for_corpus,
     parse_china_law_dir,
     parse_single_markdown,
+    parse_cn_numeral,
     parse_unnumbered_reply,
 )
 
@@ -611,13 +612,138 @@ def render_results_schema() -> str:
 """
 
 
+
+def render_versions(manifest: Dict[str, Any]) -> str:
+    """从现有语料清单生成版本和沿革关系，不复制法条。"""
+    from datetime import date
+    import re
+
+    entries = manifest["corpora"]
+    by_id = {c["id"]: c for c in entries}
+    if len(by_id) != len(entries):
+        raise ValueError("Duplicate corpus ID")
+    for c in entries:
+        if c.get("parent_law_id") and c["parent_law_id"] not in by_id:
+            raise ValueError(f"Unknown parent law: {c['id']}")
+    parsed = {}
+
+    def articles(version):
+        if version not in parsed:
+            c = by_id[version]
+            if c.get("format", "single_md") == "per_article_dir":
+                rows = parse_china_law_dir(version, ROOT / c["local_file"], rel_root=ROOT)
+            elif c.get("format") == "unnumbered_reply":
+                rows = parse_unnumbered_reply(version, ROOT / c["local_file"], c["local_file"])
+            else:
+                rows = parse_single_markdown(version, ROOT / c["local_file"], c["local_file"])
+            parsed[version] = {a.article_no: a for a in rows}
+        return parsed[version]
+
+    def address(ref):
+        version, article = ref["version"], ref["article"]
+        if version not in by_id or article not in articles(version):
+            raise ValueError(f"Unknown provision: {ref}")
+        path = ref.get("path", "")
+        if not isinstance(path, str) or (path and not re.fullmatch(r"[1-9][0-9]*(/[1-9][0-9]*)*", path)):
+            raise ValueError(f"Invalid provision path: {ref}")
+        parts = list(map(int, path.split("/"))) if path else []
+        # 路径语义由语料解析器核验，内核只保存路径。尚未解析的层级不得推定存在。
+        art = articles(version)[article]
+        if parts:
+            if len(parts) > 3:
+                raise ValueError(f"Unsupported provision path: {ref}")
+            para = next((p for p in art.paragraphs if p.para_no == parts[0]), None)
+            if para is None:
+                raise ValueError(f"Unknown paragraph: {ref}")
+            if len(parts) >= 2:
+                matches = []
+                for item in para.items:
+                    marker = re.match(r"^（([一二三四五六七八九十百零]+)）", item)
+                    if marker and parse_cn_numeral(marker.group(1)) == parts[1]:
+                        matches.append(item)
+                if len(matches) != 1:
+                    raise ValueError(f"Unknown or ambiguous item: {ref}")
+                if len(parts) == 3:
+                    markers = [re.match(r"^(?:（(\d+)）|(\d+)[．.、])", line.strip())
+                               for line in matches[0].splitlines()[1:]]
+                    numbers = [int(a.group(1) or a.group(2)) for a in markers if a]
+                    if numbers.count(parts[2]) != 1:
+                        raise ValueError(f"Unknown or ambiguous subitem: {ref}")
+        return f'{{ version := {lean_str(version)}, article := {article}, path := {lean_str(path)} }}'
+
+    def refs(xs):
+        return "[" + ", ".join(lean_str(x) for x in xs) + "]"
+
+    def dt(s):
+        date.fromisoformat(s)
+        return f'date("{s}")'
+
+    lines = ["import CnLaw.Kernel.Version", "", "/-! 由语料清单自动生成的版本及立法事件。 -/",
+             "", "namespace CnLaw.Generated", "open Std.Time", "", "def versions : List Version := ["]
+    for c in entries:
+        lines.append(f'  {{ id := {lean_str(c["id"])}, versionDate := {dt(c["amended_date"])}, '
+                     f'effective := {dt(c["effective_date"])} }},')
+    lines += ["]", "", "def events : List LawEvent := ["]
+    terminated = set()
+    for e in manifest.get("events", []):
+        before, after = e.get("before", []), e.get("after", [])
+        kind = e["kind"]
+        if len(set(before)) != len(before) or len(set(after)) != len(after) or set(before) & set(after):
+            raise ValueError("Duplicate event endpoint")
+        if any(x not in by_id for x in before + after):
+            raise ValueError("Unknown event endpoint")
+        if kind == "commence" and (before or not after) or kind == "amend" and (not before or not after) or kind in ("repeal", "expire") and (not before or after):
+            raise ValueError("Invalid event shape")
+        if kind not in ("commence", "amend", "repeal", "expire"):
+            raise ValueError("Unknown event kind")
+        effective = e.get("effective_date") or (by_id[after[0]]["effective_date"] if after else None)
+        if not effective or any(by_id[x]["effective_date"] != effective for x in after):
+            raise ValueError("Inconsistent event effective date")
+        if any(by_id[x]["effective_date"] >= effective or x in terminated for x in before):
+            raise ValueError("Invalid or repeated version termination")
+        terminated.update(before)
+        decision = e.get("decision")
+        if decision is not None and decision not in by_id:
+            raise ValueError("Unknown decision corpus")
+        dec = f'some {lean_str(decision)}' if decision else "none"
+        lines.append(f'  {{ kind := .{kind}, effective := {dt(effective)}, before := {refs(before)}, '
+                     f'after := {refs(after)}, decision := {dec}, edits := [')
+        for edit_kind, edits in e.get("edits", {}).items():
+            if edit_kind not in ("add", "remove", "amend", "renumber", "split", "merge", "transfer"):
+                raise ValueError("Unknown edit kind")
+            for edit in edits:
+                if "article" in edit:
+                    if len(before) != 1 or len(after) != 1:
+                        raise ValueError("Ambiguous shorthand")
+                    left = [{"version": before[0], "article": edit["article"]}]
+                    right = [{"version": after[0], "article": edit["article"]}]
+                else:
+                    left, right = edit.get("before", []), edit.get("after", [])
+                if any(x["version"] not in before for x in left) or any(x["version"] not in after for x in right):
+                    raise ValueError("Edit outside event")
+                if not (left or right):
+                    raise ValueError("Empty edit")
+                valid_shape = {"add": not left and bool(right), "remove": bool(left) and not right,
+                    "amend": bool(left) and bool(right), "renumber": len(left) == len(right) == 1,
+                    "transfer": bool(left) and bool(right), "split": len(left) == 1 and len(right) > 1,
+                    "merge": len(left) > 1 and len(right) == 1}
+                if not valid_shape[edit_kind]:
+                    raise ValueError("Invalid edit shape")
+                basis = f'some {edit["basis_item"]}' if edit.get("basis_item") is not None else "none"
+                lines.append(f'    {{ kind := .{edit_kind}, before := [{", ".join(map(address, left))}], '
+                             f'after := [{", ".join(map(address, right))}], basisItem := {basis} }},')
+        lines.append("  ] },")
+    lines += ["]", "", "end CnLaw.Generated", ""]
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build or check Lean 4 statutory skeleton and results.")
     parser.add_argument("--check", action="store_true", help="Verify generated files match corpus without modifying disk.")
     args = parser.parse_args()
 
     manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
-    corpora: List[Dict[str, Any]] = manifest["corpora"]
+    corpora: List[Dict[str, Any]] = [c for c in manifest["corpora"] if not c.get("historical")]
 
     statutes: Dict[str, Dict[int, Article]] = {}
     parsed_articles: Dict[str, List[Article]] = {}
@@ -779,6 +905,7 @@ def main() -> int:
         mod = MODULE_NAMES[c["id"]]
         outputs[ROOT / "CnLaw" / "Generated" / f"{mod}.lean"] = render_statute_module(c, parsed_articles[c["id"]])
 
+    outputs[ROOT / "CnLaw" / "Generated" / "Versions.lean"] = render_versions(manifest)
     outputs[ROOT / "CnLaw" / "Generated" / "SkeletonProofs.lean"] = render_skeleton_proofs(
         corpora, statutes, in_scope_resolved, historical_refs
     )

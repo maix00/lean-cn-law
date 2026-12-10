@@ -15,6 +15,7 @@ import CnLaw
 #print axioms CnLaw.Loc.valid_has
 #print axioms CnLaw.Loc.inForce_live
 #print axioms CnLaw.Ref.ok_sound
+#print axioms CnLaw.Version.beforeEffective_notInForce
 #print axioms CnLaw.allRefsOk_sound
 #print axioms CnLaw.allRefsOk_append
 

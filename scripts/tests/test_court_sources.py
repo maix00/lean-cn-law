@@ -81,7 +81,7 @@ class CourtSourcesTest(unittest.TestCase):
             verify_civil_corpus(root, entries + [{**entries[-1], "id": "civil_code_succession_interp2"}])
 
         mutated = [dict(e) for e in entries]
-        mutated[-1]["effective_date"] = "1999-01-01"
+        next(e for e in mutated if e["id"] == "sale_contract_interp")["effective_date"] = "1999-01-01"
         with self.assertRaisesRegex(ValueError, "does not match pinned effective_date"):
             verify_civil_corpus(root, mutated)
 
