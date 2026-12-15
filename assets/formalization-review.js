@@ -68,24 +68,40 @@
   }
   const displayUnknown=t("未登记","Not recorded");
   const fmtDay = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
-  function validityRows(dl, row, isProvision = false) {
+  function validityStatus(row) {
     const now=Number(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
       .formatToParts(new Date()).filter(p=>p.type!=="literal").sort((a,b)=>
         ["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(p=>p.value).join(""));
     const reasons={superseded:t("已被新版本替代","Superseded"),repealed:t("已废止","Repealed"),expired:t("已到期","Expired")};
-    const status=!row ? (isProvision ? t("未登记独立条文效力","Provision validity not separately recorded") : displayUnknown)
+    return !row ? displayUnknown
       : now < row.firstDay ? t("尚未生效","Not yet in force")
       : row.endDay && now >= row.endDay ? (reasons[row.endReason] || t("效力已终止","No longer in force"))
       : row.scope==="commencement" ? t("已登记生效日，当前状态未确认","Commencement recorded; current status unconfirmed")
       : t("记录范围内有效","In force within the recorded window");
-    const label=isProvision ? t("条文状态","Provision status") : row?.scope==="provision" ?
-      t("法源条款状态","Source provision status") : t("法源版本有效状态","Source edition status");
-    pair(dl,label,status);
-    pair(dl,isProvision ? t("条文生效日期","Provision effective date") :
-      (row?.scope==="provision" ? t("法源条款生效日期","Source provision effective date") :
-        t("本版生效日期","Edition effective date")),fmtDay(row?.firstDay));
-    pair(dl,t("终止生效日期","Cessation date"),fmtDay(row?.endDay));
-    if (row?.source) link(t("查看效力依据","View validity source"),row.source,pair(dl,t("效力依据","Validity source")));
+  }
+  function compactValidity(parent, row, {edition,retained,provision=false,path}={}) {
+    const line=el("div",null,parent);
+    line.className="fr-inline-validity";
+    line.tabIndex=0;
+    const add=(label,value,key) => {
+      const field=el("span",null,line);
+      field.dataset.field=key;
+      el("span",label+t("：",": "),field);
+      el("strong",value,field);
+    };
+    if (edition) add(t("版别","Edition"),edition,"edition");
+    if (path) add(t("条文位置","Provision path"),path,"path");
+    add(provision ? t("条文状态","Provision status") : t("效力","Validity"),validityStatus(row),"status");
+    if (row?.scope==="edition" && provision) line.title=t("条文沿用所属法律版别的效力","The provision follows the validity of its edition");
+    if (retained) {
+      add(t("规则最早生效","Earliest rule commencement"),fmtDay(retained.firstDay),"retained-start");
+      add(t("最早保留版","Earliest retained edition"),retained.edition,"retained-edition");
+    }
+    const datedLabel=provision ? t("生效","Effective") :
+      row?.scope==="provision" ? t("法源条款生效","Source provision effective") : t("本版生效","Edition effective");
+    add(datedLabel,fmtDay(row?.firstDay),"effective");
+    add(t("终止","Ends"),fmtDay(row?.endDay),"ending");
+    if (row?.source) link(t("依据","Source"),row.source,line);
   }
   function leanField(dl, reading, spans) {
     const section=pair(dl,"Lean");
@@ -118,8 +134,9 @@
     if (r.norm) {
       const n=r.norm, f=n.fields;
       el("h3",t("Norm 抽取记录","Stored Norm record"),parent);
+      compactValidity(parent,editionValidity,{edition:n.edition});
       const dl=fields(parent);
-      pair(dl,t("抽取位置","Extraction location"),n.law+" · "+n.edition+" · "+n.location.article+" · "+n.location.paragraph);
+      pair(dl,t("抽取位置","Extraction location"),n.law+" · "+n.location.article+" · "+n.location.paragraph);
       pair(dl,t("读取状态","Read status"),n.read?t("已读","Read"):t("未读：不能当成已核实","Unread: not verified"));
       for(const [key,label] of Object.entries({kind:t("模态","Modality"),who:t("主体","Actor"),
         what:t("规范内容","Rule text"),cond:t("前提","Conditions"),exc:t("例外","Exceptions"),
@@ -135,15 +152,11 @@
       link(t("Norm 源码","Norm source"),r.module.replaceAll(".","/")+".lean",lean);
       return;
     }
+    compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
     pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "",true);
     pair(dl, t("适用范围", "Scope"), r.scopeNote || "",true);
     const source = r.source;
-    pair(dl,t("法源版本","Source edition"),source?.edition || "");
-    const retained=r.retainedStart;
-    pair(dl,t("规则最早生效日期","Earliest rule commencement"),fmtDay(retained?.firstDay));
-    if (retained) pair(dl,t("连续保留的最早版别","Earliest continuously retained edition"),retained.edition);
-    validityRows(dl,editionValidity);
     if (r.modelReview?.category==="unverified-quotation") {
       el("blockquote",source?.quotation,pair(dl,t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)")));
     }
@@ -161,7 +174,8 @@
       }
       for (const basis of r.supportingDetails||[]) {
         const b=basis.source;
-        const dd=pair(dl,[roles[basis.role]||basis.role,b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "));
+        const dd=pair(dl,roles[basis.role]||t("补充法源","Supporting source"));
+        el("p",[b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "),dd);
         if (basis.scopeNote) {
           const note=el("p",basis.scopeNote,dd);
           aiMark(note);
@@ -367,9 +381,7 @@
     };
     const label=reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model");
     let panel = null;
-    const open = () => {
-      setReviewTarget(open);
-      onSelect();
+    const showPanel = (focus) => {
       if (!panel || (!right && !panel.isConnected)) panel=buildReview();
       if (!right) { panel.classList.add("fr-inline-review"); card.append(panel); return; }
       if (!panel.isConnected) right.replaceChildren(panel);
@@ -378,12 +390,22 @@
         if (matchMedia("(min-width: 1200px)").matches) dialog.open=true;
         else dialog.showModal();
       }
-      (right.querySelector(".review-choices input:checked") || right.querySelector(".review-choices input"))?.focus();
+      if (focus) (right.querySelector(".review-choices input:checked") || right.querySelector(".review-choices input"))?.focus();
+    };
+    const open = () => {
+      setReviewTarget(open);
+      onSelect();
+      showPanel(true);
+    };
+    const selectCard = () => {
+      setReviewTarget(open);
+      onSelect();
+      if (right && matchMedia("(min-width: 1200px)").matches && $("cr-editor").open) showPanel(false);
     };
     const actions=el("div",null,card);
     actions.className="cr-model-actions";
     button(label,actions,open).className="cr-comment-opinion";
-    return open;
+    return selectCard;
   }
   function markLocalDisagreements(group) {
     const disputed = new Set();
@@ -463,9 +485,11 @@
       card.dataset.declaration=reading.declaration;
       const header=el("summary",null,card);
       el("strong",isNorm ? "Norm" : t("法律模型","Legal model"),header);
-      const title=isNorm ? [reading.norm.fields.kind,reading.norm.location.paragraph].filter(Boolean).join(" · ") :
-        (reading.conclusion || reading.source?.quotation || "");
-      el("span",title,header).className="cr-model-role";
+      const title=isNorm ? (reading.norm.fields.quote || reading.source?.quotation || "") :
+        (spans[0]?.term || reading.source?.quotation || "");
+      const sourceTitle=el("span",title,header);
+      sourceTitle.className="cr-model-role";
+      sourceTitle.title=title;
       const chevron=el("span",null,header);
       chevron.className="cr-chevron";
       chevron.setAttribute("aria-hidden","true");
@@ -475,12 +499,15 @@
       const selection = spans[0] || reading.modelReview || reading.anchors[0];
       if (selection) {
         const showDistribution=()=>distribution(summary,group,[[reading,spans]]);
-        const open = reviewEditor(group, selection, card, reading,showDistribution);
-        if (open && pressed) setReviewTarget(open);
+        const selectCard = reviewEditor(group, selection, card, reading,showDistribution);
+        if (selectCard && pressed) selectCard();
         card.addEventListener("toggle", event => {
           if (event.target !== card || !card.open) return;
-          setReviewTarget(open || null);
-          showDistribution();
+          if (selectCard) selectCard();
+          else {
+            resetReview();
+            showDistribution();
+          }
         });
       }
     }
@@ -489,10 +516,13 @@
   function render() {
     const g = data.groups[Number(select.value || 0)];
     statute.replaceChildren();
+    const articleHeading=$("article-heading"), articleStatus=$("article-status");
+    articleHeading.replaceChildren();
+    articleStatus.replaceChildren();
     for (const b of $("question-list").querySelectorAll("button")) b.setAttribute("aria-current",String(b.dataset.index===select.value));
     if (!g) { models.replaceChildren(); return; }
     const l = g.location;
-    const heading = el("div",null,statute);
+    const heading = el("div",null,articleHeading);
     heading.className="fr-section-head";
     el("h2", t("第", "Article ") + l.article + t("条", ""), heading);
     const actions = el("div", null, heading);
@@ -512,16 +542,9 @@
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
-    const validity=fields(statute);
-    validity.classList.add("fr-provision-validity");
-    if (g.provisionValidity) validityRows(validity,g.provisionValidity,true);
-    else {
-      pair(validity,t("条文状态","Provision status"),t("未登记独立条文效力","Provision validity not separately recorded"));
-      if (g.editionValidity) validityRows(validity,g.editionValidity);
-    }
+    compactValidity(articleStatus,g.provisionValidity || g.editionValidity,{provision:true});
     for (const v of g.provisionValidityDetails||[]) {
-      el("strong",t("条文位置 ","Provision path ")+v.path.join("."),statute);
-      validityRows(fields(statute),v,true);
+      compactValidity(articleStatus,v,{provision:true,path:v.path.join(".")});
     }
     const isNorm = objectView === "norm";
     el("p", isNorm ? t("浅灰为 Norm 的原文引文，橙色为尚未提交的异议。点击可查看抽取字段。",

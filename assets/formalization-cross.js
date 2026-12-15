@@ -10,7 +10,8 @@
   host.id = "formalization-review";
   // This is an evidence mount, not a second application shell.
   host.innerHTML = '<p id="review-scope" hidden></p><select id="provision" hidden></select>' +
-    '<div id="question-list" hidden></div><div id="statute"></div><div id="model"></div>';
+    '<div id="question-list" hidden></div><div id="article-heading"></div>' +
+    '<div id="article-status"></div><div id="statute"></div><div id="model"></div>';
   host.hidden = true;
   document.body.append(host);
   const center = byId("cr-content");

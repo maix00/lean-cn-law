@@ -3,6 +3,11 @@
 #cross-review #formalization-review #statute {background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;padding:14px 16px}
 #cross-review #formalization-review #model {margin-top:16px}
 #cross-review #formalization-review .fr-section-head {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#cross-review #article-status {margin:0 0 9px}
+#cross-review #formalization-review .fr-inline-validity {display:flex;align-items:center;gap:10px;white-space:nowrap;overflow-x:auto;min-width:0;max-width:100%;font-size:.82em;color:var(--cr-muted);padding:4px 0;scrollbar-width:thin}
+#cross-review #formalization-review .fr-inline-validity>span {flex:none}
+#cross-review #formalization-review .fr-inline-validity strong {color:var(--cr-text);font-weight:600}
+#cross-review #formalization-review .cr-model>.fr-inline-validity {margin:0 0 6px}
 #cross-review #formalization-review .fr-article-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
 #cross-review #formalization-review .fr-object-views {display:inline-flex;gap:3px}
 #cross-review #formalization-review .fr-object-views [aria-pressed=true] {background:var(--cr-accent);color:#fff;border-color:var(--cr-accent)}
@@ -19,6 +24,11 @@
 #cross-review #formalization-review .cr-model-fields,
 #cross-review #formalization-editor .cr-model-fields {padding-inline:0}
 #cross-review :is(#formalization-review,#formalization-editor) .cr-model-fields :is(dt,dd) {overflow-wrap:anywhere;min-width:0}
+#cross-review :is(#formalization-review,#formalization-editor) .cr-model-fields dt {white-space:nowrap;overflow-wrap:normal}
+@media(min-width:641px){
+  #cross-review #formalization-review .cr-model-fields{grid-template-columns:max-content minmax(0,1fr)}
+  #cross-review #formalization-review .cr-model-fields>div{grid-column:1/-1;grid-template-columns:subgrid}
+}
 #cross-review #formalization-review pre {white-space:pre-wrap;overflow:auto;max-height:24rem}
 #cross-review #formalization-review pre.fr-lean-code {margin:0 0 8px;padding:9px 10px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:6px;line-height:1.5;overflow-wrap:anywhere}
 #cross-review #formalization-review .fr-lean-code code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
