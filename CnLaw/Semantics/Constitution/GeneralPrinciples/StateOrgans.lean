@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Objects
+import CnLaw.Kernel.TemporalPersonCollection
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -108,7 +108,7 @@ example : communistPartyId ≠ politicalConsultativeConferenceId := by decide
 相应条文、配套法律以及外部事实另行证明。 -/
 
 open CnLaw.LegalModel
-open CnLaw.Objects (PersonCollection PropertyAttribution PropertyCoordination)
+open CnLaw.Objects (TemporalPersonCollection PropertyAttribution PropertyCoordination)
 open CnLaw.Semantics.Shared.ActionVocabulary (Action TemporalAction)
 open CnLaw.Semantics.Shared.PoliticalConcepts
 
@@ -189,17 +189,6 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
 
 /-! ### 第1条第1款：同一国家主体的四项性质 -/
 
-/-- 本款不决定成员资格；实例由另有依据的解释或事实提供。
-工农联盟不自动等同于工人和农民集合的并集。 -/
-@[legal_auxiliary "外部成员事实的输入类型，不授予成员身份"] structure StateNaturePopulation (Person : Type) where
-  workerClassMembers : PersonCollection Person
-  workerPeasantAllianceMembers : PersonCollection Person
-
-@[legal_auxiliary "仅选择已提供的成员集合，不推定成员资格"] def membersOfStateNatureCollective {Person : Type}
-    (population : StateNaturePopulation Person) : CollectiveConcept → PersonCollection Person
-  | .workerClass => population.workerClassMembers
-  | .workerPeasantAlliance => population.workerPeasantAllianceMembers
-
 /-- 只用于兼容整款 Norm 投影；逐项记录不使用这个联合类型。 -/
 @[legal_model, legal_non_action] inductive StateNatureProperty where
   | leadership (group : CollectiveConcept) (act : Action)
@@ -218,17 +207,23 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
 @[legal_model, legal_non_action] structure StateNatureComponent where
   binding : ReviewTypeBinding
 
-@[legal_model] def workerClass : CollectiveConcept := .workerClass
-@[legal_model] def workerPeasantAlliance : CollectiveConcept := .workerPeasantAlliance
-
-@[legal_model] def workerPeasantFoundation : FoundationRelation OrgId CollectiveConcept :=
-  ⟨PRC.id, workerPeasantAlliance⟩
-
 private def stateNatureReading : ConceptReading :=
   { source := constitutionFamily.source .amended2018 1 "1" "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
     methods := [.literal]
     conclusion := "中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。"
     scopeNote := "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。" }
+
+@[legal_auxiliary "本款指称工人阶级，但不确定任何人的成员资格"]
+def workerClass : TemporalPersonCollection Day CollectiveConcept :=
+  ⟨.workerClass, [stateNatureReading], []⟩
+
+@[legal_auxiliary "本款指称工农联盟，但不假定它是两个成员集合的并集"]
+def workerPeasantAlliance : TemporalPersonCollection Day CollectiveConcept :=
+  ⟨.workerPeasantAlliance, [stateNatureReading], []⟩
+
+@[legal_model] def workerPeasantFoundation :
+    FoundationRelation OrgId (TemporalPersonCollection Day CollectiveConcept) :=
+  ⟨PRC.id, workerPeasantAlliance⟩
 
 @[legal_auxiliary "只记录本版宪法表述的属性适用期间，不把版本生效日当作国家成立日"]
 def prcStateNaturePeriod : PropertyPeriod Day :=
@@ -260,8 +255,8 @@ def prcIdeology := recordStateNature IdeologyId.socialism
 
 @[legal_model] def constitutionalStateNature : LegalModel (List StatePrinciple) :=
   ⟨stateNatureReading, [
-    .stateNatureProperty (.leadership prcLeadership.value.1 prcLeadership.value.2.id),
-    .stateNatureProperty (.basedOn prcFoundation.value .foundation),
+    .stateNatureProperty (.leadership prcLeadership.value.1.id prcLeadership.value.2.id),
+    .stateNatureProperty (.basedOn ⟨prcFoundation.value.subject, prcFoundation.value.basis.id⟩ .foundation),
     .stateNatureProperty (.politicalSystem prcPoliticalSystem.value),
     .stateNatureProperty (.ideology prcIdeology.value)]⟩
 
@@ -317,11 +312,11 @@ def foundationQualifier : TemporalQualifier :=
   ⟨.foundation, [constitutionalStateNature.reading]⟩
 
 @[legal_auxiliary "领导性质修饰中华人民共和国"]
-def workerLeadershipAttribution : PropertyAttribution OrgId (CollectiveConcept × TemporalAction) :=
+def workerLeadershipAttribution : PropertyAttribution OrgId (TemporalPersonCollection Day CollectiveConcept × TemporalAction) :=
   ⟨prcLeadership.subject, prcLeadership.value⟩
 
 @[legal_auxiliary "基础性质修饰中华人民共和国"]
-def workerPeasantBasisAttribution : PropertyAttribution OrgId (FoundationRelation OrgId CollectiveConcept) :=
+def workerPeasantBasisAttribution : PropertyAttribution OrgId (FoundationRelation OrgId (TemporalPersonCollection Day CollectiveConcept)) :=
   ⟨prcFoundation.subject, prcFoundation.value⟩
 
 @[legal_auxiliary "制度性质修饰中华人民共和国"]
@@ -330,7 +325,7 @@ def peoplesDemocraticSystemAttribution : PropertyAttribution OrgId PoliticalSyst
 
 @[legal_auxiliary "并列领导与基础性质，保留两者各自的类型和顺序"]
 def leadershipBasisCoordination :
-    PropertyCoordination OrgId (CollectiveConcept × TemporalAction) (FoundationRelation OrgId CollectiveConcept) :=
+    PropertyCoordination OrgId (TemporalPersonCollection Day CollectiveConcept × TemporalAction) (FoundationRelation OrgId (TemporalPersonCollection Day CollectiveConcept)) :=
   ⟨PRC.id, prcLeadership.value, prcFoundation.value⟩
 
 @[legal_model] def constitutionalStateNatureComponents :
@@ -338,14 +333,12 @@ def leadershipBasisCoordination :
   { components := [
       ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", ⟨.term PRC⟩⟩,
       ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term hasRecordedStateNature⟩⟩,
-      ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", ⟨.termInContext (fun (population : StateNaturePopulation CnLaw.Objects.PersonId) =>
-        membersOfStateNatureCollective population workerClass)⟩⟩,
+      ⟨"工人阶级", "collective", "时变的人的集合，类别是阶级，不是组织。本款不登记具体成员。", ⟨.term workerClass⟩⟩,
       ⟨"领导", "action", "工人阶级的领导动作；保留同一动作标识并绑定本款解释。", ⟨.term workerLeadershipAction⟩⟩,
       ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩⟩,
       ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩⟩,
       ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", ⟨.term workerPeasantFoundation⟩⟩,
-      ⟨"工农联盟", "collective", "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。", ⟨.termInContext (fun (population : StateNaturePopulation CnLaw.Objects.PersonId) =>
-        membersOfStateNatureCollective population workerPeasantAlliance)⟩⟩,
+      ⟨"工农联盟", "collective", "独立的时变人的集合，类别是联盟，不是组织。本款不登记具体成员。", ⟨.term workerPeasantAlliance⟩⟩,
       ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", ⟨.term workerPeasantFoundation⟩⟩,
       ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", ⟨.term foundationQualifier⟩⟩,
       ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", ⟨.term workerPeasantBasisAttribution⟩⟩,
@@ -373,18 +366,29 @@ def leadershipBasisCoordination :
 
 example : constitutionalStateNature.expected.length = 4 := by decide
 example : workerPeasantFoundation.subject = PRC.id ∧
-    workerPeasantFoundation.basis = workerPeasantAlliance := by decide
-example : workerPeasantFoundation ≠ ⟨PRC.id, workerClass⟩ := by decide
+    workerPeasantFoundation.basis.id = workerPeasantAlliance.id := by decide
+example : workerPeasantFoundation.basis.id ≠ workerClass.id := by decide
+example : workerClass.id.kind ≠ workerPeasantAlliance.id.kind := by decide
+example (day : Day) : workerClass.membersAt (fun _ _ => true) day = none := rfl
+example (day : Day) : workerPeasantAlliance.membersAt (fun _ _ => true) day = none := rfl
 
-example : workerClass.kind ≠ workerPeasantAlliance.kind := by decide
-example {Person : Type} (population : StateNaturePopulation Person) (p : Person) :
-    membersOfStateNatureCollective population workerClass p ↔ population.workerClassMembers p := Iff.rfl
-example {Person : Type} (population : StateNaturePopulation Person) (p : Person) :
-    membersOfStateNatureCollective population workerPeasantAlliance p ↔ population.workerPeasantAllianceMembers p := Iff.rfl
--- 集合的成员可以不同；一方成员事实不必传给另一方。
-example : membersOfStateNatureCollective (Person := _root_.Unit) ⟨fun _ => True, fun _ => False⟩ workerClass () ∧
-    ¬membersOfStateNatureCollective (Person := _root_.Unit) ⟨fun _ => True, fun _ => False⟩ workerPeasantAlliance () :=
-  ⟨True.intro, id⟩
+-- Test inputs, not attributed to the Constitution: even time points within one day may differ.
+private def membershipFixture
+    (source : CnLaw.LawSource.SourceText) : TemporalPersonCollection (Nat × Nat) CollectiveConcept :=
+  ⟨.workerClass, [], [
+    ⟨.workerClass, (), fun p => p.key = "example", ⟨fun t => t == (1, 9)⟩, .recorded source⟩,
+    ⟨.workerClass, (), fun _ => False, ⟨fun t => t == (1, 10)⟩, .recorded source⟩]⟩
+
+example (source : CnLaw.LawSource.SourceText) :
+    (membershipFixture source).membersAt (fun _ _ => false) (1, 9) = some (fun p => p.key = "example") ∧
+    (membershipFixture source).membersAt (fun _ _ => false) (1, 10) = some (fun _ => False) ∧
+    (membershipFixture source).membersAt (fun _ _ => false) (1, 11) = none :=
+  ⟨rfl, rfl, rfl⟩
+
+example (source : CnLaw.LawSource.SourceText) :
+    let fixture := membershipFixture source
+    TemporalPersonCollection.membersAt {fixture with attributes := fixture.attributes ++ fixture.attributes}
+      (fun _ _ => false) (1, 9) = none := rfl
 
 example : decodeStateNatureStatement
     "是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家" =

@@ -20,9 +20,6 @@ universe u v w
 /-- 与既有任职接口共用同一个人员身份类型。 -/
 abbrev PersonId := CnLaw.OfficeHolding.PersonId
 
-/-- 由成员命题刻画的人的集合。不要求有限性或可判定性，不把集合当作组织。 -/
-abbrev PersonCollection (Person : Type u) := Person → Prop
-
 /-- 指定某个对象的分类和性质。分类不同于身份，性质的含义由调用方决定。 -/
 structure ObjectProfile (Identity : Type u) (Classification : Type v) (Property : Type w) where
   subject : Identity
