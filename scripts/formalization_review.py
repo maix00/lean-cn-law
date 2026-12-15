@@ -168,14 +168,22 @@ def display_readings(reading, paragraphs, models=None):
             options = []
             for name in declared_options:
                 option = models.get(name)
-                if not option or option["source"] != source or "Candidate" not in option["type"]:
-                    raise ValueError(f"Interpretation {name} is not a compiled candidate with the same source")
+                if not option or "Candidate" not in option["type"]:
+                    raise ValueError(f"Interpretation {name} is not a compiled candidate")
+                option_source = option["source"]
+                if {k: v for k, v in option_source.items() if k != "quotation"} != {
+                        k: v for k, v in source.items() if k != "quotation"}:
+                    raise ValueError(f"Interpretation {name} is not bound to the same provision")
+                option_span = unique_span(p["text"], option_source["quotation"])
+                if not option_span or not (option_span[0] <= anchor["start"] < anchor["end"] <= option_span[1]):
+                    raise ValueError(f"Interpretation {name} does not cover its selected source occurrence")
                 context_type = option.get("candidateContextType")
                 option_component = dict(component, valueType=option["type"],
                                         objectTypes=[context_type] if context_type else [])
                 options.append(dict(option, component=option_component, modelRevision=reading.get("modelRevision"),
                                     anchors=[dict(anchor, mapping=name, values=[option["expectedExpression"]])],
-                                    interpretationLabel=option["conclusion"]))
+                                    interpretationLabel=option["conclusion"],
+                                    sharedInterpretation=option_source["quotation"] != source["quotation"]))
             cards[-1]["alternatives"] = options
         pos = anchor["end"]
     return cards
@@ -290,17 +298,27 @@ def review_question(group, paragraph, source_ref):
         exact = source["registration"] == "registered" and exact_parent and (not reading.get("norm") or reading["norm"]["read"])
         full = unique_span(quote, source["quotation"]) if exact else None
         whole = None
-        if full:
+        if full and not reading.get("sharedInterpretation"):
             whole = dict(start=full[0], end=full[1], term=quote[slice(*full)],
                          paragraph=paragraph["number"], mapping=reading["declaration"],
                          values=[reading["expectedExpression"]], category="norm-record" if reading.get("norm") else "whole-model")
             reading["modelReview"] = whole
         for span in spans + ([whole] if whole else []):
             anchor = dict(field="quote", start=span["start"], quote=span["term"])
-            identity = [reading["declaration"], span["mapping"], anchor]
+            identity = [reading["declaration"], "sharedInterpretation", source] if reading.get(
+                "sharedInterpretation") else [reading["declaration"], span["mapping"], anchor]
             pid = digest(canonical_packet(identity))[:24]
-            point = dict(id=pid, prompt=reading["reviewQuestion"], anchors=[anchor])
             evidence = [reading["type"], reading["expectedExpression"], span["values"]]
+            if pid in points and reading.get("sharedInterpretation"):
+                existing = points[pid]
+                if existing["evidence"] != evidence or existing["point"]["prompt"] != reading["reviewQuestion"]:
+                    raise ValueError("Shared interpretation has inconsistent evidence")
+                point = existing["point"]
+                if anchor not in point["anchors"]:
+                    point["anchors"].append(anchor)
+                    point["anchors"].sort(key=lambda entry: entry["start"])
+            else:
+                point = dict(id=pid, prompt=reading["reviewQuestion"], anchors=[anchor])
             points[pid] = dict(point=point, key=digest(canonical_packet(point)), evidence=evidence)
             span["pointId"] = pid
     if not points:
