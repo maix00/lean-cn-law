@@ -62,18 +62,17 @@ structure PoliticalSystemId where
   key : String
   deriving DecidableEq, Repr
 
-@[legal_auxiliary "法源绑定的主义含义：定义、必要特征和目标分别记录；制度判据由该解释给出"]
-structure IdeologyMeaning where
-  definition : String
-  necessaryTraits : List String
-  aims : List String
-  characterizes : PoliticalSystemId → Prop
-
-@[legal_auxiliary "全部主义共用同一时变概念接口"]
-abbrev Ideology := CnLaw.LegalModel.TemporalConcept IdeologyId IdeologyMeaning
+@[legal_auxiliary "全部主义共用同一时变概念接口，直接绑定既有解释"]
+abbrev Ideology := CnLaw.LegalModel.TemporalConcept IdeologyId
 
 @[legal_auxiliary "由成员谓词表示的制度集合；不预设成员名单"]
 abbrev PoliticalSystemSet := PoliticalSystemId → Prop
+
+/-- 制度归类是另一个有独立法源的模型，类型关联到所采用的解释，
+    不把成员判据硬塞进通用解释结构。 -/
+@[legal_auxiliary "指定解释下的制度归类模型，独立保存归类判据的法源"]
+structure SystemClassification (meaning : CnLaw.LegalModel.ConceptReading) where
+  criterion : CnLaw.LegalModel PoliticalSystemSet
 
 @[legal_auxiliary "保留原集合条件并追加限定，所得集合包含在原集合中"]
 def PoliticalSystemSet.restrict (family : PoliticalSystemSet) (condition : PoliticalSystemId → Prop) :

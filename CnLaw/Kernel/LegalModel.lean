@@ -374,31 +374,37 @@ structure SourceComponent (α : Type u) where
   explanation : String
   value : α
 
-/-- 同一个概念保留稳定的身份，含义由有法源的解释提供。 -/
-structure TemporalConcept (Id Meaning : Type) where
-  id : Id
-  meanings : List (LegalModel Meaning)
+/-- 时变概念沿用通用解释；不另设一份含义文本、定义模板或法律判据。 -/
+abbrev ConceptReading := CnLaw.Interpretation.Reading LawSource.SourceText
 
-/-- 效力窗口由法源解析器提供，缺窗口不能视为适用；
-    同日命中的解释全部保留，不在此决定优先顺位。 -/
-def TemporalConcept.meaningAt {Key Meaning : Type} (concept : TemporalConcept Key Meaning)
+/-- 效力窗口由法源解析器提供；没有已核实的窗口时不推出适用。 -/
+def sourceInForce (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+    (day : TemporalValidity.Day) (source : LawSource.SourceText) : Bool :=
+  match validity source.provision with
+  | some window => window.validInterval && decide (window.statusAt day = .inForce)
+  | none => false
+
+/-- 同一个概念保留稳定的身份，含义直接由既有解释对象提供。 -/
+structure TemporalConcept (Key : Type) where
+  id : Key
+  readings : List ConceptReading
+
+/-- 保留当日命中的所有解释，不在此决定解释的权威或优先顺位。 -/
+def TemporalConcept.meaningAt (concept : TemporalConcept Key)
     (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
-    (day : TemporalValidity.Day) : List (LegalModel Meaning) :=
-  concept.meanings.filter fun model =>
-    match validity model.provision with
-    | some window => window.validInterval && decide (window.statusAt day = .inForce)
-    | none => false
+    (day : TemporalValidity.Day) : List ConceptReading :=
+  concept.readings.filter (fun reading => sourceInForce validity day reading.source)
 
-example {Key Meaning : Type} (concept : TemporalConcept Key Meaning) (day : TemporalValidity.Day) :
+example (concept : TemporalConcept Key) (day : TemporalValidity.Day) :
     concept.meaningAt (fun _ => none) day = [] := by
-  simp [TemporalConcept.meaningAt]
+  simp [TemporalConcept.meaningAt, sourceInForce]
 
-example {Key Meaning : Type} (id : Key) (left right : LegalModel Meaning) (window : TemporalValidity.ProvisionWindow)
+example (id : Key) (left right : ConceptReading) (window : TemporalValidity.ProvisionWindow)
     (day : TemporalValidity.Day) (valid : window.validInterval = true)
     (active : window.statusAt day = .inForce) :
     (TemporalConcept.mk id [left, right]).meaningAt (fun _ => some window) day =
       [left, right] := by
-  simp [TemporalConcept.meaningAt, valid, active]
+  simp [TemporalConcept.meaningAt, sourceInForce, valid, active]
 
 /-- Optional type evidence on a source component. The author supplies a real
     term, referent resolver, or dated predicate; clients do not guess from punctuation. -/

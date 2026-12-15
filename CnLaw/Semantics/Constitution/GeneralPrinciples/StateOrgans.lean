@@ -119,7 +119,8 @@ def article1Paragraph2Window : ProvisionWindow := edition2018.validityWindow
 @[legal_auxiliary "三句共用的概念解释及其法源效力查询，不提供默认解释"]
 structure Article1SystemFacts where
   systems : PoliticalSystemSet
-  readings : IdeologyId → List (LegalModel IdeologyMeaning)
+  readings : IdeologyId → List ConceptReading
+  classifications : (id : IdeologyId) → (reading : ConceptReading) → List (SystemClassification reading)
   validity : CnLaw.LawSource.Provision → Option ProvisionWindow
   stateSystem : SystemReferenceByDate
 
@@ -129,24 +130,35 @@ def Article1SystemFacts.ideology (facts : Article1SystemFacts) (id : IdeologyId)
 
 @[legal_auxiliary "按日导出全部适用的概念含义；不选择其中一个"]
 def Article1SystemFacts.meaningsAt (facts : Article1SystemFacts) (id : IdeologyId) (day : Day) :
-    List (LegalModel IdeologyMeaning) :=
+    List ConceptReading :=
   (facts.ideology id).meaningAt facts.validity day
 
-@[legal_auxiliary "一条给定解释产生一组制度成员；不依日期篡改该解释"]
-def Article1SystemFacts.systemsUnder (facts : Article1SystemFacts) (reading : LegalModel IdeologyMeaning) :
-    PoliticalSystemSet :=
-  facts.systems.restrict reading.expected.characterizes
+@[legal_auxiliary "在单条归类判据下取得一个集合，不把按日查询的结果列表当作制度类型"]
+def Article1SystemFacts.systemsUnder (facts : Article1SystemFacts) (criterion : LegalModel PoliticalSystemSet) :
+    PoliticalSystemId → Prop :=
+  facts.systems.restrict criterion.expected
 
-@[legal_auxiliary "按日得到各解释对应的制度集合，不并成一个集合"]
+@[legal_auxiliary "归类判据本身的法源也必须在该日有效；不能借用概念解释的效力"]
+def Article1SystemFacts.systemsForReadingAt (facts : Article1SystemFacts) (id : IdeologyId)
+    (reading : ConceptReading) (day : Day) : List (LegalModel PoliticalSystemSet) :=
+  ((facts.classifications id reading).map SystemClassification.criterion).filterMap fun criterion =>
+    if sourceInForce facts.validity day criterion.reading.source then
+      some ⟨criterion.reading, facts.systemsUnder criterion⟩
+    else none
+
+@[legal_auxiliary "按日分别返回每条解释所支撑的制度集合，不合并、不继承旧判据"]
 def Article1SystemFacts.socialistSystems (facts : Article1SystemFacts) (day : Day) :
     List (LegalModel PoliticalSystemSet) :=
-  (facts.meaningsAt .socialism day).map (fun meaning => ⟨meaning.reading, facts.systemsUnder meaning⟩)
+  (facts.meaningsAt .socialism day).flatMap (fun reading => facts.systemsForReadingAt .socialism reading day)
 
-@[legal_auxiliary "给定日期的制度属集合：仅在存在唯一适用含义时取得；多个解释仍保留在分支接口"]
+@[legal_auxiliary "仅当含义和有法源的判据都能唯一确定时取得一个集合"]
 def Article1SystemFacts.uniqueSystemsAt (facts : Article1SystemFacts) (id : IdeologyId) (day : Day) :
     Option PoliticalSystemSet :=
   match facts.meaningsAt id day with
-  | [reading] => some (facts.systemsUnder reading)
+  | [reading] =>
+    match facts.systemsForReadingAt id reading day with
+    | [criterion] => some criterion.expected
+    | _ => none
   | _ => none
 
 @[legal_auxiliary "第二句、第三句具体制度解释共用同日的两项概念条件和具名制度"]
@@ -249,7 +261,7 @@ structure Article1StateNatureContext where
   concepts : Article1SystemFacts
   organizationType : Day → OrgId → OrgType → Prop
   satisfies : Day → OrgId → StateNatureProperty → Prop
-  followsMeaning : Day → OrgId → IdeologyMeaning → Prop
+  followsMeaning : Day → OrgId → ConceptReading → Prop
 
 @[legal_auxiliary "对国家主体逐项判断：主义性质取自当天有唯一法源支持的含义"]
 def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
@@ -257,9 +269,9 @@ def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
     ∀ property ∈ stateNatureArticle1.properties,
       match property with
       | .ideology id =>
-        ∃ interpretation : LegalModel IdeologyMeaning,
+        ∃ interpretation : ConceptReading,
           context.concepts.meaningsAt id day = [interpretation] ∧
-          context.followsMeaning day prcOrgId interpretation.expected
+          context.followsMeaning day prcOrgId interpretation
       | other => context.satisfies day prcOrgId other
 
 @[legal_model] def constitutionalStateNatureInForce :
@@ -283,7 +295,7 @@ def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
       ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerPeasantBasisProperty⟩⟩,
       ⟨"人民民主专政", "system", "对象类别是政治制度。", .system .peoplesDemocraticDictatorship⟩,
       ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, peoplesDemocraticSystemProperty⟩⟩,
-      ⟨"社会主义", "ideology", "第四项国家性质引用同一时变社会主义概念；具体含义按日期及法源取得。", .ideology .socialism (.termInContext (fun (context : Article1SystemFacts) (day : Day) => context.meaningsAt .socialism day))⟩,
+      ⟨"社会主义", "ideology", "第四项国家性质引用同一时变社会主义概念；具体含义按日期及法源取得。", .ideology .socialism (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism))⟩,
       ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", .organizationType stateOrgType⟩,
       ⟨"。", "punctuation", "第1款国家性质的按日判断。", .sentenceEnd (.clauseEnd stateNatureOn)⟩] }
 
@@ -699,12 +711,16 @@ example (facts : Article1SystemFacts) (day : Day)
     facts.uniqueSystemsAt .socialism day = none := by
   simp [Article1SystemFacts.uniqueSystemsAt, unknown]
 
-example (facts : Article1SystemFacts) (day : Day) (left right : LegalModel IdeologyMeaning)
+example (facts : Article1SystemFacts) (day : Day) (left right : ConceptReading)
     (competing : facts.meaningsAt .socialism day = [left, right]) :
-    facts.socialistSystems day =
-      [⟨left.reading, facts.systemsUnder left⟩, ⟨right.reading, facts.systemsUnder right⟩] ∧
-      facts.uniqueSystemsAt .socialism day = none := by
-  simp [Article1SystemFacts.socialistSystems, Article1SystemFacts.uniqueSystemsAt, competing]
+    facts.uniqueSystemsAt .socialism day = none := by
+  simp [Article1SystemFacts.uniqueSystemsAt, competing]
+
+example (facts : Article1SystemFacts) (day : Day) (reading : ConceptReading)
+    (one : facts.meaningsAt .socialism day = [reading])
+    (missing : facts.classifications .socialism reading = []) :
+    facts.uniqueSystemsAt .socialism day = none := by
+  simp [Article1SystemFacts.uniqueSystemsAt, Article1SystemFacts.systemsForReadingAt, one, missing]
 
 example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionTarget)
     (missing : reading.systemsAt facts day = none)
@@ -716,8 +732,8 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
 @[legal_model] def fundamentalSystemComponents :
     OrderedSourceMapping fundamentalSystemStatement Article1Paragraph2ReviewComponent :=
   { components := [
-    ⟨"社会主义", "setCriterion", "按日期取得这个概念有法源的含义；不把例示或没有依据的历史标准放进模型。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) (day : Day) => context.meaningsAt .socialism day))⟩,
-    ⟨"制度", "system", "按同日的概念含义取得制度集合；多个含义给出多个可独立复核的集合，不把集合赋为根本制度属性值。", .typed (.classifiedSystemFamily socialistSystemClass) (.termInContext (fun (context : Article1SystemFacts) (day : Day) => context.socialistSystems day))⟩,
+    ⟨"社会主义", "setCriterion", "词项表示时变概念对象；按日期另查既有通用解释，不把查询结果当作词项的类型。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism))⟩,
+    ⟨"制度", "system", "给定一条解释及其独立的制度归类判据，取得一个制度集合；按日查得的其他解释不并入此集合。", .typed (.classifiedSystemFamily socialistSystemClass) (.termInContext (fun (context : Article1SystemFacts) (reading : ConceptReading) (classification : SystemClassification reading) => context.systemsUnder classification.criterion))⟩,
     ⟨"是", "relation", "在宪法本版效力区间内，任意一日的根本制度都是社会主义制度集合的成员。", .typed (.systemAttribution prcFundamentalSystemAttribute article1Paragraph2Window fundamentalSystemMembership) (.term systemMember)⟩,
     ⟨"中华人民共和国", "organization", "复用第1款的国家身份。", .ordinary (.organization prcOrgId)⟩,
     ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .ordinary (.possessive prcOrgId fundamentalSystemStatement.expected)⟩,
@@ -731,7 +747,7 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
     ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .ordinary (.organization communistPartyId)⟩,
     ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .ordinary (.action .lead)⟩,
     ⟨"是", "relation", "在宪法本版效力区间内的任意日期，党的领导是该日所指制度的最本质特征。", .typed (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt) (.term isLeadershipFeature)⟩,
-    ⟨"中国特色社会主义", "referent", "同时核对同日中国特色社会主义的含义与当日制度身份；缺依据不补造指代。", .typed (.datedSystemReference Article1SystemFacts.chineseSystemAt) (.termInContext (fun (context : Article1SystemFacts) (day : Day) => context.meaningsAt .socialismWithChineseCharacteristics day))⟩,
+    ⟨"中国特色社会主义", "referent", "同时核对同日中国特色社会主义的含义与当日制度身份；缺依据不补造指代。", .typed (.datedSystemReference Article1SystemFacts.chineseSystemAt) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialismWithChineseCharacteristics))⟩,
     ⟨"最本质", "qualifier", "对特征的定性限定，不转成数值门槛。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
     ⟨"的", "modification", "把最本质这一限定接到特征上。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
     ⟨"特征", "relation", "明确党的领导与同日制度之间的最本质特征关系。", .ordinary (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt)⟩,
@@ -746,7 +762,7 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
     ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .ordinary (.disjunction .organization .person)⟩,
     ⟨"个人", "subject", "与组织并列的主体类别。", .alternatives (.subjectClass .person) allPersonsScope chineseNationalsScope⟩,
     ⟨"破坏", "action", "禁止的动作；具体事实是否构成破坏须另核。", .ordinary (.action .undermine)⟩,
-    ⟨"社会主义", "setCriterion", "和首句复用同日的社会主义含义；不因处于末句而另造认识标准。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) (day : Day) => context.meaningsAt .socialism day))⟩,
+    ⟨"社会主义", "setCriterion", "和首句复用同日的社会主义含义；不因处于末句而另造认识标准。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism))⟩,
     ⟨"制度", "system", "对象可解释为社会主义制度集合中的制度，或当时的中国特色社会主义制度。", .targetAlternatives (.classifiedSystemFamily socialistSystemClass) generalSocialistSystemScope datedChineseCharacteristicSystemScope⟩,
     ⟨"。", "punctuation", "禁止分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1ProhibitionInputs) => article1ProhibitionOn c.facts c.reading (fun day => c.scope.eligible (c.registration day) (c.nationality day)) c.prohibited))⟩] }
 
