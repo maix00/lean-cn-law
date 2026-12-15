@@ -28,6 +28,9 @@ inductive Action where
   | suspendPayment | withholdPayment | appropriate | divert
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "动作身份稳定；各条文绑定的解释可随适用时点变化"]
+abbrev TemporalAction := CnLaw.LegalModel.TemporalConcept Action
+
 /-- 只在调用者明示的有限前缀中选择唯一最长词组。复合表达的原子词项
 仍由专题映射提供；不存在已核对词组或候选不唯一时保留未知。 -/
 @[legal_auxiliary "有限表驱动的词组切分，不从自然语言判定法律含义"]

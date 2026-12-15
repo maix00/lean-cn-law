@@ -109,7 +109,7 @@ example : communistPartyId ≠ politicalConsultativeConferenceId := by decide
 
 open CnLaw.LegalModel
 open CnLaw.Objects (PersonCollection PropertyAttribution PropertyCoordination)
-open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+open CnLaw.Semantics.Shared.ActionVocabulary (Action TemporalAction)
 open CnLaw.Semantics.Shared.PoliticalConcepts
 
 @[legal_model] def prcOrgId : OrgId := PRC.id
@@ -246,8 +246,11 @@ private def recordStateNature (value : Value) : StateNatureRecord Value :=
 
 @[legal_auxiliary "国家类别记录，独立于四项性质"]
 def prcStateCategory := recordStateNature stateOrgType
+@[legal_auxiliary "工人阶级语境中的领导动作；与其他领导用法共享动作标识"]
+def workerLeadershipAction : TemporalAction := ⟨.lead, [stateNatureReading]⟩
+
 @[legal_auxiliary "领导性质记录：领导者与动作"]
-def prcLeadership := recordStateNature (workerClass, Action.lead)
+def prcLeadership := recordStateNature (workerClass, workerLeadershipAction)
 @[legal_auxiliary "基础性质记录：对象与构成基础的人的集合"]
 def prcFoundation := recordStateNature workerPeasantFoundation
 @[legal_auxiliary "制度性质记录"]
@@ -257,7 +260,7 @@ def prcIdeology := recordStateNature IdeologyId.socialism
 
 @[legal_model] def constitutionalStateNature : LegalModel (List StatePrinciple) :=
   ⟨stateNatureReading, [
-    .stateNatureProperty (.leadership prcLeadership.value.1 prcLeadership.value.2),
+    .stateNatureProperty (.leadership prcLeadership.value.1 prcLeadership.value.2.id),
     .stateNatureProperty (.basedOn prcFoundation.value .foundation),
     .stateNatureProperty (.politicalSystem prcPoliticalSystem.value),
     .stateNatureProperty (.ideology prcIdeology.value)]⟩
@@ -314,7 +317,7 @@ def foundationQualifier : TemporalQualifier :=
   ⟨.foundation, [constitutionalStateNature.reading]⟩
 
 @[legal_auxiliary "领导性质修饰中华人民共和国"]
-def workerLeadershipAttribution : PropertyAttribution OrgId (CollectiveConcept × Action) :=
+def workerLeadershipAttribution : PropertyAttribution OrgId (CollectiveConcept × TemporalAction) :=
   ⟨prcLeadership.subject, prcLeadership.value⟩
 
 @[legal_auxiliary "基础性质修饰中华人民共和国"]
@@ -327,7 +330,7 @@ def peoplesDemocraticSystemAttribution : PropertyAttribution OrgId PoliticalSyst
 
 @[legal_auxiliary "并列领导与基础性质，保留两者各自的类型和顺序"]
 def leadershipBasisCoordination :
-    PropertyCoordination OrgId (CollectiveConcept × Action) (FoundationRelation OrgId CollectiveConcept) :=
+    PropertyCoordination OrgId (CollectiveConcept × TemporalAction) (FoundationRelation OrgId CollectiveConcept) :=
   ⟨PRC.id, prcLeadership.value, prcFoundation.value⟩
 
 @[legal_model] def constitutionalStateNatureComponents :
@@ -337,7 +340,7 @@ def leadershipBasisCoordination :
       ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term hasRecordedStateNature⟩⟩,
       ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", ⟨.termInContext (fun (population : StateNaturePopulation CnLaw.Objects.PersonId) =>
         membersOfStateNatureCollective population workerClass)⟩⟩,
-      ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", ⟨.term (Action.lead)⟩⟩,
+      ⟨"领导", "action", "工人阶级的领导动作；保留同一动作标识并绑定本款解释。", ⟨.term workerLeadershipAction⟩⟩,
       ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩⟩,
       ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩⟩,
       ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", ⟨.term workerPeasantFoundation⟩⟩,
@@ -541,11 +544,20 @@ example (inputs : FundamentalSystemStatementInputs) (day : Day)
 def isLeadershipFeature (feature : Option (OrgId × Action)) (leader : OrgId) (act : Action) : Prop :=
   feature = some (leader, act)
 
+private def partyLeadershipReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
+  {
+    source := constitutionFamily.source .amended2018 1 "2" "中国共产党领导是中国特色社会主义最本质的特征。"
+    methods := [.literal],conclusion := "中国共产党领导是中国特色社会主义最本质的特征。"
+    scopeNote := "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。" }
+
+@[legal_auxiliary "中国共产党语境中的领导动作；不从动作标识推定具体职权"]
+def partyLeadershipAction : TemporalAction := ⟨.lead, [partyLeadershipReading]⟩
+
 @[legal_auxiliary "第二句的按日判断：当天的具体制度以党的领导为最本质特征"]
 def leadershipEssentialOn (facts : Article1SystemFacts)
     (essentialFeature : Day → PoliticalSystemId → Option (OrgId × Action)) (day : Day) : Prop :=
   ∃ system, facts.chineseSystemAt day system ∧
-    isLeadershipFeature (essentialFeature day system) communistPartyId .lead
+    isLeadershipFeature (essentialFeature day system) communistPartyId partyLeadershipAction.id
 
 @[legal_auxiliary "第二句的效力范围限定"]
 def leadershipEssentialAt (facts : Article1SystemFacts)
@@ -651,7 +663,7 @@ def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Arti
   | organization (id : OrgId)
   | stateOrganization (state : TemporalOrganization)
   | ideology (value : IdeologyId)
-  | action (value : Action)
+  | action (value : TemporalAction)
   | subjectClass (value : FundamentalSystemSubject)
   | predication (statement : Article1Paragraph2Statement)
   | possessive (state : OrgId) (statement : Article1Paragraph2Statement)
@@ -669,7 +681,7 @@ def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Arti
       Article1ActorScope → Article1ActorEvidence → (Day → SystemProhibitionActor → Prop) →
       (Day → SystemProhibitionActor → Action → PoliticalSystemId → Prop) → Prop)
   | disjunction (left right : FundamentalSystemSubject)
-  | prohibitiveForce (statement : Article1Paragraph2Statement)
+  | prohibitiveForce (rule : SystemProhibitionRule)
   | sentenceEnd
 
 private def socialistFundamentalReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
@@ -678,18 +690,15 @@ private def socialistFundamentalReading : CnLaw.Interpretation.Reading CnLaw.Law
     methods := [.literal],conclusion := "社会主义制度为国家根本制度。"
     scopeNote := "制度性质为宪法规范表述，不定义任何具体组织或制裁。" }
 
-private def partyLeadershipReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
-  {
-    source := constitutionFamily.source .amended2018 1 "2" "中国共产党领导是中国特色社会主义最本质的特征。"
-    methods := [.literal],conclusion := "中国共产党领导是中国特色社会主义最本质的特征。"
-    scopeNote := "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。" }
-
 private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
   {
     source := constitutionFamily.source .amended2018 1 "2" "禁止任何组织或者个人破坏社会主义制度。"
     methods := [.literal],conclusion := "任何组织或者个人均不得破坏社会主义制度。"
     scopeNote := "是否构成具体破坏及法律责任须另依法源认定。"
     externalFacts := ["具体行为及适用法律的破坏行为认定。"] }
+
+@[legal_auxiliary "破坏动作绑定宪法第1条第2款；具体行为是否构成破坏另依法认定"]
+def systemUnderminingAction : TemporalAction := ⟨.undermine, [systemProhibitionReading]⟩
 
 @[legal_model] def prcFundamentalSystemAttribute : StateSystemAttribute :=
   ⟨prcOrgId, .fundamental, socialistSystemClass⟩
@@ -698,10 +707,19 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
   ⟨socialistFundamentalReading, .fundamentalSystem prcFundamentalSystemAttribute⟩
 
 @[legal_model] def partyLeadershipStatement : LegalModel Article1Paragraph2Statement :=
-  ⟨partyLeadershipReading, .essentialCharacteristic communistPartyId .lead⟩
+  ⟨partyLeadershipReading, .essentialCharacteristic communistPartyId partyLeadershipAction.id⟩
 
 @[legal_model] def prcSystemProhibitionRule : SystemProhibitionRule :=
-  ⟨prcFundamentalSystemAttribute.state, .undermine, prcFundamentalSystemAttribute.admissibleClass⟩
+  ⟨PRC.id, systemUnderminingAction.id, prcFundamentalSystemAttribute.admissibleClass⟩
+
+example : workerLeadershipAction.id = partyLeadershipAction.id := rfl
+example : prcSystemProhibitionRule.normState = PRC.id := rfl
+example : prcSystemProhibitionRule.action = systemUnderminingAction.id := rfl
+example : (systemUnderminingAction.meaningAt (fun _ => none) 20180311).isEmpty = true := rfl
+example :
+    (systemUnderminingAction.meaningAt (fun _ => some edition2018.validityWindow) 20180310).isEmpty = true := by decide
+example :
+    (systemUnderminingAction.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
 
 @[legal_model] def fundamentalSystemProhibition : LegalModel Article1Paragraph2Statement :=
   ⟨systemProhibitionReading, .prohibition prcSystemProhibitionRule⟩
@@ -738,7 +756,7 @@ open CnLaw.Interpretation (Candidate)
 /-- 只固定规范来自哪一国家及行为类型；行为是否实际发生须独立认定。 -/
 @[legal_model] private def isSystemProtectionCase (c : SystemProhibitionCase) : Prop :=
   article1Paragraph2Window.statusAt c.day = .inForce ∧
-    c.conduct.state = prcOrgId ∧ c.conduct.action = .undermine ∧
+    c.conduct.state = prcSystemProhibitionRule.normState ∧ c.conduct.action = systemUnderminingAction.id ∧
     c.conduct.target = prcFundamentalSystemAttribute.admissibleClass
 
 @[legal_model] private def personDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
@@ -1002,7 +1020,7 @@ example :
     OrderedSourceMapping partyLeadershipStatement Article1Paragraph2ReviewComponent :=
   { components := [
     ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .ordinary (.organization communistPartyId)⟩,
-    ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .ordinary (.action .lead)⟩,
+    ⟨"领导", "action", "党的领导动作，按该句法源核对解释；不推定具体职权。", .typed (.action partyLeadershipAction) (.term partyLeadershipAction)⟩,
     ⟨"是", "relation", "在宪法本版效力区间内的任意日期，党的领导是该日所指制度的最本质特征。", .typed (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt) (.term isLeadershipFeature)⟩,
     ⟨"中国特色社会主义", "referent", "同时核对同日中国特色社会主义的含义与当日制度身份；缺依据不补造指代。", .typed (.datedSystemReference Article1SystemFacts.chineseSystemAt) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialismWithChineseCharacteristics))⟩,
     ⟨"最", "degreeAdverb", "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。", .typed (.degreeAdverb superlativeAdverb) (.term superlativeAdverb)⟩,
@@ -1014,12 +1032,12 @@ example :
 @[legal_model] def fundamentalSystemProhibitionComponents :
     OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2ReviewComponent :=
   { components := [
-    ⟨"禁止", "modality", "禁止的对象是后述行为，不是禁止组织或个人本身。", .ordinary (.prohibitiveForce fundamentalSystemProhibition.expected)⟩,
+    ⟨"禁止", "modality", "这条禁令属于中华人民共和国宪法；针对后述行为，不把中华人民共和国当作破坏行为的主体。", .typed (.prohibitiveForce prcSystemProhibitionRule) (.term prcSystemProhibitionRule)⟩,
     ⟨"任何", "quantifier", "Lean 以 ∀ 量化满足所选条件的每个具体组织或个人；该禁止属于中华人民共和国宪法，不预先选定制度的指称范围。", .ordinary (.universalScope article1Paragraph2Window article1ProhibitionFromEvidence)⟩,
     ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .alternatives (.subjectClass .organization) allOrganizationsScope chinaRegisteredOrganizationsScope⟩,
     ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .ordinary (.disjunction .organization .person)⟩,
     ⟨"个人", "subject", "与组织并列的主体类别。", .alternatives (.subjectClass .person) allPersonsScope chineseNationalsScope⟩,
-    ⟨"破坏", "action", "禁止的动作；具体事实是否构成破坏须另核。", .ordinary (.action .undermine)⟩,
+    ⟨"破坏", "action", "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。", .typed (.action systemUnderminingAction) (.term systemUnderminingAction)⟩,
     ⟨"社会主义", "setCriterion", "和首句复用同日的社会主义含义；不因处于末句而另造认识标准。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism))⟩,
     ⟨"制度", "system", "对象可解释为社会主义制度集合中的制度，或当时的中国特色社会主义制度。", .targetAlternatives (.classifiedSystemFamily socialistSystemClass) generalSocialistSystemScope datedChineseCharacteristicSystemScope⟩,
     ⟨"。", "punctuation", "禁止分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1ProhibitionInputs) => article1ProhibitionOn c.facts c.reading (c.scope.conditionAt c.evidence c.unresolved) c.prohibited))⟩] }
