@@ -138250,6 +138250,12 @@
           "externalFacts": [
             "同一案件的实际自治机关身份、事项属地与决定归属机关。"
           ],
+          "fieldProvenance": {
+            "expectedExpression": {
+              "commit": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
+              "kind": "ai"
+            }
+          },
           "kind": "reading",
           "mappings": [
             {
@@ -138326,6 +138332,12 @@
           "externalFacts": [
             "同一案件的实际自治机关身份、事项属地与决定归属机关。"
           ],
+          "fieldProvenance": {
+            "expectedExpression": {
+              "commit": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
+              "kind": "ai"
+            }
+          },
           "kind": "reading",
           "mappings": [
             {

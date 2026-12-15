@@ -68,6 +68,28 @@
     el("dt", key, row);
     return el("dd", val, row);
   }
+  function leanField(dl, reading) {
+    const section=pair(dl,"Lean");
+    const signature=el("pre",null,section);
+    signature.className="fr-lean-code";
+    el("code",[reading.declaration,reading.type].filter(Boolean).join(" : "),signature);
+    if (reading.expectedExpression) {
+      const caption=el("div",t("期望值","Expected value"),section);
+      caption.className="fr-lean-caption";
+      const origin=reading.fieldProvenance?.expectedExpression;
+      if (origin?.kind==="ai") {
+        const badge=el("a","AI",caption);
+        badge.className="fr-ai-mark";
+        badge.href="https://github.com/lean-cn-law/lean-cn-law/commit/"+origin.commit;
+        badge.title=t("此表达式由 AI 形式化，查看来源提交","This expression was formalized by AI; view the source commit");
+        badge.setAttribute("aria-label",badge.title);
+      }
+      const expression=el("pre",null,section);
+      expression.className="fr-lean-code";
+      el("code",reading.expectedExpression,expression);
+    }
+    link(t("完整 Lean 源码", "Full Lean source"), reading.module.replaceAll(".", "/")+".lean",section);
+  }
   function readingCard(r, parent) {
     if (r.norm) {
       const n=r.norm, f=n.fields;
@@ -85,7 +107,8 @@
         } else if (v) pair(dl,label,v);
       }
       pair(dl,t("引用","References"),f.refs.map(x=>[x.law,x.article,x.paragraph].join(" / ")).join("；"));
-      link(t("Norm 源码","Norm source"),r.module.replaceAll(".","/")+".lean",parent);
+      const lean=pair(dl,"Lean");
+      link(t("Norm 源码","Norm source"),r.module.replaceAll(".","/")+".lean",lean);
       return;
     }
     const types = splitArrow(r.type || "");
@@ -94,11 +117,6 @@
     const category = types.length > 1 ? (result.endsWith(".FactStatus") ? t("判定函数", "Decision function") : t("函数", "Function")) :
       result.startsWith("List") ? t("列表", "List") :
         result === "Prop" ? t("命题", "Proposition") : t("值", "Value");
-    pair(dl, t("Lean 类别", "Lean category"), category);
-    if (types.length > 1) {
-      pair(dl, t("输入", "Inputs"), types.slice(0,-1).map(describeType).join("；"));
-      pair(dl, t("返回", "Returns"), describeType(result));
-    } else pair(dl, t("数据", "Data"), describeType(result));
     pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "");
     pair(dl, t("适用范围", "Scope"), r.scopeNote || "");
     const source = r.source;
@@ -111,27 +129,26 @@
     const roles={relatedProvision:t("关联条文","Related provision"),companionNorm:t("配套规范","Companion norm"),
       authoritativeInterpretation:t("有权解释","Authoritative interpretation"),historicalText:t("历史文本","Historical text")};
     if (r.methods?.length || r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
-      const why=el("details",null,parent);
-      el("summary",t("解释方法与依据","Methods and sources"),why);
-      const expl=fields(why);
-      pair(expl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "));
+      pair(dl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "));
       for (const [name,list] of [[t("建模假设","Model assumptions"),r.assumptions],
           [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts]]) {
         if (!list?.length) continue;
-        const ul=el("ul",null,pair(expl,name));
+        const ul=el("ul",null,pair(dl,name));
         for (const fact of list) el("li",fact,ul);
       }
       for (const basis of r.supportingDetails||[]) {
         const b=basis.source;
-        const dd=pair(expl,[roles[basis.role]||basis.role,b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "));
+        const dd=pair(dl,[roles[basis.role]||basis.role,b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "));
         if (basis.scopeNote) el("p",basis.scopeNote,dd);
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
     }
-    const reveal = el("details", null, parent);
-    el("summary", t("查看 Lean", "Show Lean"), reveal);
-    el("pre", [r.declaration, r.type, r.expectedExpression].filter(Boolean).join("\n\n"), reveal);
-    link(t("完整 Lean 源码", "Full Lean source"), r.module.replaceAll(".", "/") + ".lean", reveal);
+    pair(dl, t("模型类别", "Model category"), category);
+    if (types.length > 1) {
+      pair(dl, t("输入", "Inputs"), types.slice(0,-1).map(describeType).join("；"));
+      pair(dl, t("返回", "Returns"), describeType(result));
+    } else pair(dl, t("数据", "Data"), describeType(result));
+    leanField(dl,r);
   }
   const localRecords = new Map();
   // These are reviewer judgments, not an automated NormVerify result.
