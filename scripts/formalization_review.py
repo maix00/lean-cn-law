@@ -155,7 +155,8 @@ def display_readings(reading, paragraphs, models=None):
         anchor = dict(paragraph=source["paragraph"], start=pos, end=pos + len(term), term=term,
                       mapping=mapping["declaration"], category=entry["category"], values=entry["values"])
         component = dict(binding=reading["declaration"], mapping=mapping["declaration"], index=index,
-                         category=entry["category"], term=term, valueType=entry["valueType"],
+                         category=entry["category"], term=term, roleText=entry["explanation"],
+                         valueType=entry["valueType"],
                          objectTypes=entry.get("objectTypes", []),
                          objectDefinitions=entry.get("objectDefinitions", []))
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
@@ -168,7 +169,7 @@ def display_readings(reading, paragraphs, models=None):
             options = []
             for name in declared_options:
                 option = models.get(name)
-                if not option or "Candidate" not in option["type"]:
+                if not option or not option.get("candidateContextType"):
                     raise ValueError(f"Interpretation {name} is not a compiled candidate")
                 option_source = option["source"]
                 if {k: v for k, v in option_source.items() if k != "quotation"} != {
@@ -381,7 +382,7 @@ def make_preview(root, packet, source_ref, mirror=None):
         titles.update({r["law_id"]:(r.get("short_title") or r["title_zh"])
                        for r in json.loads(catalog.read_bytes())["statutes"]})
     groups = {}
-    models = {r["declaration"]: r for r in packet["readings"] if "Candidate" in r.get("type", "")}
+    models = {r["declaration"]: r for r in packet["readings"] if r.get("candidateContextType")}
     option_refs = {ref for r in packet["readings"] for m in r.get("mappings", [])
                    if m["kind"] == "orderedSourceMapping"
                    for e in m["entries"] for ref in e.get("interpretationOptions", [])}

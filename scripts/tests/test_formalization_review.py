@@ -10,6 +10,38 @@ from formalization_review import ROOT, SNAPSHOT, anchors_for, attach_field_prove
 from formalization_review import attach_retained_start, attach_review_validity, attach_review_items
 
 
+from formalization_review import display_readings
+from overlay_compiled_ordered_review import covers_quote
+
+
+class InterpretationConversionTest(unittest.TestCase):
+    def test_overlay_uses_evidence_spans_not_a_sentence_separator(self):
+        pinned = [dict(number="x", text="abc!def?")]
+        src = dict(paragraph="x", quotation="abc!def?")
+        parts = [dict(paragraph="x", quotation="abc!"), dict(paragraph="x", quotation="def?")]
+        self.assertTrue(covers_quote(src, parts, pinned))
+        self.assertFalse(covers_quote(src, [{**parts[0], "quotation":"abc"}, parts[1]], pinned))
+
+    def test_candidate_is_derived_from_exported_metadata_and_shares_card_shape(self):
+        source = dict(law="fixture", edition="rev", article=9, suffix=0, paragraph="q",
+                      quotation="term", registration="registered")
+        entry = dict(term="term", category="arbitraryRole", explanation="source role",
+                     values=["encoded value"], valueType="EncodedType", interpretationOptions=["ref"])
+        mapping = dict(kind="orderedSourceMapping", target="main", declaration="mapping", entries=[entry])
+        reading = dict(declaration="main", source=source, mappings=[mapping])
+        candidate = dict(declaration="ref", source=source, type="ArbitraryRenderedType",
+                         candidateContextType="CompiledContext", conclusion="compiled referent",
+                         expectedExpression="compiled expr")
+        cards = display_readings(reading, [dict(number="q", text="term")], {"ref":candidate})
+        self.assertEqual(cards[0]["component"]["roleText"], "source role")
+        [option] = cards[0]["alternatives"]
+        self.assertEqual(option["component"]["roleText"], cards[0]["component"]["roleText"])
+        self.assertEqual(option["component"]["valueType"], "ArbitraryRenderedType")
+        with self.assertRaisesRegex(ValueError, "not a compiled candidate"):
+            display_readings(reading, [dict(number="q", text="term")],
+                             {"ref":{**candidate, "type":"LooksLikeCandidate", "candidateContextType":None}})
+
+
 class FormalizationReviewTest(unittest.TestCase):
     def test_numbered_items_are_read_from_digest_checked_source(self):
         file = "corpus/constitution-history/edition-2018.txt"

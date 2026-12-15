@@ -7,6 +7,25 @@ import argparse
 import json
 from pathlib import Path
 
+from formalization_review import unique_span
+
+
+def covers_quote(source, fresh, paragraphs):
+    pinned = next((p["text"] for p in paragraphs if p["number"] == source["paragraph"]), None)
+    old_span = unique_span(pinned, source["quotation"]) if pinned else None
+    if old_span is None:
+        return False
+    cursor, end = old_span
+    spans = sorted(span for entry in fresh
+                   if (span := unique_span(pinned, entry["quotation"])) is not None)
+    for left, right in spans:
+        if left > cursor:
+            break
+        cursor = max(cursor, right)
+        if cursor >= end:
+            return True
+    return False
+
 
 def overlay(snapshot, rows, revision):
     prefix = "REVIEW EVIDENCE "
@@ -30,18 +49,6 @@ def overlay(snapshot, rows, revision):
     def group_location(group):
         return location(group["location"])
 
-    def owner(decl):
-        return decl.rsplit(".", 1)[0]
-
-    def covers_quote(source, fresh):
-        if source["paragraph"] != fresh[0]["paragraph"]:
-            return False
-        quotes = {entry["quotation"] for entry in fresh}
-        if source["quotation"] in quotes:
-            return True
-        parts = [segment + "。" for segment in source["quotation"].split("。") if segment]
-        return bool(parts) and "".join(parts) == source["quotation"] and all(q in quotes for q in parts)
-
     replaced = set()
     for group in snapshot["groups"]:
         candidates = {name: models[name] for name in ordered
@@ -54,9 +61,9 @@ def overlay(snapshot, rows, revision):
         for old in group["readings"]:
             target = old["declaration"]
             siblings = [r["source"] for name, r in candidates.items()
-                        if owner(name) == owner(target) and
+                        if r["module"] == old["module"] and
                         r["source"]["paragraph"] == old["source"]["paragraph"]]
-            if target in candidates or (siblings and covers_quote(old["source"], siblings)):
+            if target in candidates or (siblings and covers_quote(old["source"], siblings, paragraphs)):
                 continue
             readings.append(old)
         for target, fresh in candidates.items():
