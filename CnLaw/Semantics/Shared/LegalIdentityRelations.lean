@@ -43,7 +43,7 @@ def IdentityHistory.registrationAt (history : IdentityHistory Instant Source)
 
 @[legal_auxiliary "人的身份属性名称，不等同于自然人的标识或任何群体成员资格"]
 inductive PersonStatusKind where
-  | worker
+  | worker | peasant
   deriving DecidableEq
 
 @[legal_auxiliary "身份名称稳定，其解释与依据按时点查询"]
@@ -59,6 +59,16 @@ def TemporalPersonStatus.statusAt (status : TemporalPersonStatus)
     (readingApplies : ConceptReading → Instant → Bool)
     (person : PersonId) (instant : Instant) : FactStatus :=
   identityFactStatus (TemporalProperty.uniqueValueAt records readingApplies person status.id instant)
+
+@[legal_auxiliary "在同一时点合并两个已知的成员范围；未知范围不是空集合"]
+def unionPersonRangesAt (left right : Instant → Option (PersonId → Prop))
+    (instant : Instant) : Option (PersonId → Prop) := do
+  let first ← left instant
+  let second ← right instant
+  pure (fun person => first person ∨ second person)
+
+example (right : Nat → Option (PersonId → Prop)) (instant : Nat) :
+    unionPersonRangesAt (fun _ => none) right instant = none := rfl
 
 -- 合成回归数据，不断言任何现实身份或国籍。
 private def identityHistoryFixture : IdentityHistory CnLaw.TemporalValidity.Day Nat :=

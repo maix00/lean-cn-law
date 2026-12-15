@@ -108,7 +108,8 @@ example : communistPartyId ≠ politicalConsultativeConferenceId := by decide
 相应条文、配套法律以及外部事实另行证明。 -/
 
 open CnLaw.LegalModel
-open CnLaw.Objects (TemporalPersonCollection PropertyAttribution PropertyCoordination)
+open CnLaw.Objects (PersonId TemporalPersonCollection PropertyAttribution PropertyCoordination)
+open CnLaw.Semantics.Shared.LegalIdentityRelations (TemporalPersonStatus unionPersonRangesAt)
 open CnLaw.Semantics.Shared.ActionVocabulary (Action TemporalAction)
 open CnLaw.Semantics.Shared.PoliticalConcepts
 
@@ -222,17 +223,44 @@ def workerPeasantAlliance : TemporalPersonCollection Day CollectiveConcept :=
   ⟨.workerPeasantAlliance, [stateNatureReading], []⟩
 
 @[legal_auxiliary "工人作为人的身份属性；本款没有给出完整认定标准"]
-def workerStatus : CnLaw.Semantics.Shared.LegalIdentityRelations.TemporalPersonStatus :=
+def workerStatus : TemporalPersonStatus :=
   ⟨.worker, [stateNatureReading]⟩
 
 @[legal_auxiliary "工人身份限定此处指称的阶级，不设身份与成员资格等价"]
 def workerClassQualifier :
-    PropertyAttribution CollectiveConcept CnLaw.Semantics.Shared.LegalIdentityRelations.TemporalPersonStatus :=
+    PropertyAttribution CollectiveConcept TemporalPersonStatus :=
   ⟨workerClass.id, workerStatus⟩
+
+@[legal_auxiliary "农民是人的时变身份；本款没有给出完整认定标准"]
+def peasantStatus : TemporalPersonStatus := ⟨.peasant, [stateNatureReading]⟩
+
+@[legal_auxiliary "工、农是两类参与方；联盟的成员集合独立，不定义为两类的并集"]
+structure WorkerPeasantAllianceModel where
+  workers : TemporalPersonStatus
+  peasants : TemporalPersonStatus
+  alliance : TemporalPersonCollection Day CollectiveConcept
+
+@[legal_auxiliary "同一条文下两个身份概念与联盟的绑定"]
+def workerPeasantAllianceModel : WorkerPeasantAllianceModel :=
+  ⟨workerStatus, peasantStatus, workerPeasantAlliance⟩
+
+@[legal_auxiliary "只计算已知的同日工农候选范围，不填充联盟成员"]
+def workerPeasantCandidatesAt
+    (range : TemporalPersonStatus → Day → Option (PersonId → Prop)) (day : Day) :
+    Option (PersonId → Prop) :=
+  unionPersonRangesAt (range workerPeasantAllianceModel.workers)
+    (range workerPeasantAllianceModel.peasants) day
+
+theorem workerPeasantCandidatesAt_of_known
+    (range : TemporalPersonStatus → Day → Option (PersonId → Prop)) (day : Day)
+    (workers peasants : PersonId → Prop)
+    (hw : range workerStatus day = some workers) (hp : range peasantStatus day = some peasants) :
+    workerPeasantCandidatesAt range day = some (fun person => workers person ∨ peasants person) := by
+  simp [workerPeasantCandidatesAt, workerPeasantAllianceModel, unionPersonRangesAt, hw, hp]
 
 @[legal_model] def workerPeasantFoundation :
     FoundationRelation OrgId (TemporalPersonCollection Day CollectiveConcept) :=
-  ⟨PRC.id, workerPeasantAlliance⟩
+  ⟨PRC.id, workerPeasantAllianceModel.alliance⟩
 
 @[legal_auxiliary "只记录本版宪法表述的属性适用期间，不把版本生效日当作国家成立日"]
 def prcStateNaturePeriod : PropertyPeriod Day :=
@@ -348,7 +376,11 @@ def leadershipBasisCoordination :
       ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩⟩,
       ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩⟩,
       ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", ⟨.term workerPeasantFoundation⟩⟩,
-      ⟨"工农联盟", "collective", "独立的时变人的集合，类别是联盟，不是组织。本款不登记具体成员。", ⟨.term workerPeasantAlliance⟩⟩,
+      ⟨"工", "qualifier", "指工人，复用「工人阶级」中的同一个时变身份。", ⟨.term workerStatus⟩⟩,
+      ⟨"农", "qualifier", "指农民，复用时变个人身份；本款不规定具体认定标准。", ⟨.term peasantStatus⟩⟩,
+      ⟨"联盟", "collective", "连接工、农两类；联盟是独立的时变人的集合，不等于两类人的并集。", ⟨.termWithExamples workerPeasantAllianceModel [
+        ⟨"若同一时点两类人的范围都有依据，可以算出候选人的并集；这不是联盟成员结论。",
+          _, workerPeasantCandidatesAt_of_known⟩]⟩⟩,
       ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", ⟨.term workerPeasantFoundation⟩⟩,
       ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", ⟨.term foundationQualifier⟩⟩,
       ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", ⟨.term workerPeasantBasisAttribution⟩⟩,
