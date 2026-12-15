@@ -807,6 +807,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 20,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localCongressClass",
+            "paragraph": "1",
+            "pointId": "6a11e979ef71a56b9bd8d71a",
+            "start": 0,
+            "term": "地方各级人民代表大会是地方国家权力机关。",
+            "values": [
+              "{ key := \"prc.local_people_congress\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方各级人民代表大会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
           "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
@@ -867,6 +879,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 20,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localPowerRole",
+            "paragraph": "1",
+            "pointId": "968f9765d3bee7cb7c02442c",
+            "start": 0,
+            "term": "地方各级人民代表大会是地方国家权力机关。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.organOfLocalStatePower]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方各级人民代表大会是地方国家权力机关。」？请核对判断范围及适用条件。",
           "scopeNote": "机关性质，不推出所有具体职权或其实际行使。",
@@ -929,6 +953,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 23,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishment",
+            "paragraph": "2",
+            "pointId": "e47c949c58abafb5cbf45eba",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会设立常务委员会。",
+            "values": [
+              "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n    CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。",
           "scopeNote": "2018年宪法第96条第二款；地方人民代表大会，不扩及其他机关。",
@@ -1124,6 +1160,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 23,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActors",
+            "paragraph": "2",
+            "pointId": "325775d4b829600013684c92",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会设立常务委员会。",
+            "values": [
+              "(fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType))\n    CnLaw.Semantics.Constitution.LocalOrgans.Level.county ::\n  List.map (fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType))\n    (List.filter\n      (fun level =>\n        CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n          CnLaw.Organization.FactStatus.established)\n      [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。",
           "scopeNote": "2018年宪法第96条第二款；地方人民代表大会，不扩及其他机关。",
@@ -1157,7 +1205,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-25ca3992af6dce90fb14b6",
-            "key": "ba20f008bfae28ebb33e18e3",
+            "key": "7316d9da17f357c98c086e09",
             "points": [
               {
                 "anchors": [
@@ -1174,11 +1222,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "地方各级人民代表大会是地方国家权力机关。",
+                    "start": 0
+                  }
+                ],
+                "id": "6a11e979ef71a56b9bd8d71a",
+                "prompt": "固定版原文是否支持现有读法「地方各级人民代表大会为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "是地方国家权力机关",
                     "start": 10
                   }
                 ],
                 "id": "c377e5a52afb7c20d09e1526",
+                "prompt": "固定版原文是否支持现有读法「地方各级人民代表大会是地方国家权力机关。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "地方各级人民代表大会是地方国家权力机关。",
+                    "start": 0
+                  }
+                ],
+                "id": "968f9765d3bee7cb7c02442c",
                 "prompt": "固定版原文是否支持现有读法「地方各级人民代表大会是地方国家权力机关。」？请核对判断范围及适用条件。"
               }
             ],
@@ -1186,6 +1256,8 @@
           },
           "paragraph": "1",
           "pointKeys": {
+            "6a11e979ef71a56b9bd8d71a": "6ed6e7539abb8c4f5a07f42995b347d0cb90fdd3064d50ab70367282839b067d",
+            "968f9765d3bee7cb7c02442c": "6f2b42ef4c0c854df3cf59752550e2b99cadc6a144ca49fc158408a43fa97dab",
             "a83c147988893887e487d19e": "53e3975aa26895bf85022c948385a3be0f7946e10f274bf9d6fd110803dbbc29",
             "c377e5a52afb7c20d09e1526": "f310b7fd9d85ef383746d4d1838d2a16a242f9cc49526b25d4e078424b0e875e"
           },
@@ -1193,7 +1265,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-25ca3992af6dce90fb14b6",
-            "key": "ba20f008bfae28ebb33e18e3",
+            "key": "7316d9da17f357c98c086e09",
             "quote": "地方各级人民代表大会是地方国家权力机关。",
             "status": "open",
             "title": "cn_01_001 · 96 · 2018-03-11 · 1"
@@ -1204,7 +1276,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-eef4dcf95583e1a13425e2",
-            "key": "2e0403da21ed49870a22b4ab",
+            "key": "8213c806acc5f49cd8fb231a",
             "points": [
               {
                 "anchors": [
@@ -1215,6 +1287,17 @@
                   }
                 ],
                 "id": "62998f2bcbef80a3f3b5b6f1",
+                "prompt": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会设立常务委员会。",
+                    "start": 0
+                  }
+                ],
+                "id": "e47c949c58abafb5cbf45eba",
                 "prompt": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。"
               },
               {
@@ -1238,6 +1321,17 @@
                 ],
                 "id": "4286b5dc915eba4988eed4a3",
                 "prompt": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会设立常务委员会。",
+                    "start": 0
+                  }
+                ],
+                "id": "325775d4b829600013684c92",
+                "prompt": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -1245,14 +1339,16 @@
           "paragraph": "2",
           "pointKeys": {
             "11b3a3fddba93cfd0b850401": "5d41d27525941ff78f17f4d55301ed2ddd22d3f01048306c0e9f396b53b76920",
+            "325775d4b829600013684c92": "9b20090ec45208fef76ce1fb849c0f8c62a31026e72bc779932d9f3123345853",
             "4286b5dc915eba4988eed4a3": "ba97ca216cb7970e87d090c37f6f7656412ac2d50e712313d225e6ac24c17e17",
-            "62998f2bcbef80a3f3b5b6f1": "fbba68e4480a7161ef21cbf7a6b78015076c870aeb037da7a3ae53d1fb7aa02b"
+            "62998f2bcbef80a3f3b5b6f1": "fbba68e4480a7161ef21cbf7a6b78015076c870aeb037da7a3ae53d1fb7aa02b",
+            "e47c949c58abafb5cbf45eba": "46036fc4ad37ae2ffe43f5d484be04df1036a628f6a527f4c9e7a945d55c4d45"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-eef4dcf95583e1a13425e2",
-            "key": "2e0403da21ed49870a22b4ab",
+            "key": "8213c806acc5f49cd8fb231a",
             "quote": "县级以上的地方各级人民代表大会设立常务委员会。",
             "status": "open",
             "title": "cn_01_001 · 96 · 2018-03-11 · 2"
@@ -1351,6 +1447,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 56,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeClass",
+            "paragraph": "1",
+            "pointId": "97ff943e8a4bc95eef0241fc",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "values": [
+              "{ key := \"prc.local_people_congress_standing_committee\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「县级以上的地方各级人民代表大会常务委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
           "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
@@ -1420,6 +1528,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 41,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingElection",
+            "paragraph": "2",
+            "pointId": "e6fca58da3979cb93ed98ea6",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
+            "values": [
+              "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n    CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType) ::\n  [(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n          CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)].append\n    (List.map\n        (fun level =>\n          [(level, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n              CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType),\n            (level, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n              CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)])\n        (List.filter\n          (fun level =>\n            CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n                CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n              CnLaw.Organization.FactStatus.established)\n          [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])).flatten"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「县级以上人大选举并有权罢免本级常委会组成人员。」？请核对判断范围及适用条件。",
           "scopeNote": "不推定其他机关或上下级人大拥有同样权限；个案程序另核。",
@@ -1645,6 +1765,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 54,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingIncompatibilityClasses",
+            "paragraph": "3",
+            "pointId": "36258c0dec4d0dc766a73878",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.administration,\n  CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.supervision,\n  CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.adjudication,\n  CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.prosecution]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方常委会组成人员不得担任本款列明四类机关职务。」？请核对判断范围及适用条件。",
           "scopeNote": "实际成员身份、同一期间任职及机关类别须核定；第65条是另一适用主体。",
@@ -1733,6 +1865,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 56,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingReporting",
+            "paragraph": "1",
+            "pointId": "253f716917f8a5c8bc23aeab",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "values": [
+              "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n    CnLaw.Semantics.Constitution.LocalOrgans.localCongressType),\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action.report, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「常委会对本级人大负责并报告工作。」？请核对判断范围及适用条件。",
           "scopeNote": "本级关系须按同一行政区域和级别核定，非上级监督或任免权。",
@@ -1881,6 +2025,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 56,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeats",
+            "paragraph": "1",
+            "pointId": "4771958a61a9eb053910bd55",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "values": [
+              "(fun seat => (seat, CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatCount seat))\n    CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.director ::\n  List.map (fun seat => (seat, CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatCount seat))\n    [CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.deputyDirector,\n      CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.member]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「主任为单数职务，副主任及委员若干人。」？请核对判断范围及适用条件。",
           "scopeNote": "单数职务按一席理解；若干未给确切人数，实际人数另核。",
@@ -1944,6 +2100,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 56,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionScope",
+            "paragraph": "1",
+            "pointId": "977925b6de49a75c44c9443f",
+            "start": 0,
+            "term": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "values": [
+              "(fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType))\n    CnLaw.Semantics.Constitution.LocalOrgans.Level.county ::\n  List.map (fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType))\n    (List.filter\n      (fun level =>\n        CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n          CnLaw.Organization.FactStatus.established)\n      [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「县级以上的地方人大常委会是本款组成规则的适用主体。」？请核对判断范围及适用条件。",
           "scopeNote": "县级为包含端点；实际层级需核实。",
@@ -2001,7 +2169,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-6280007befbf11de0a4947",
-            "key": "c165e02a3cfe8638b22e8f5e",
+            "key": "ca8bd104463794eb20c697ec",
             "points": [
               {
                 "anchors": [
@@ -2029,11 +2197,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+                    "start": 0
+                  }
+                ],
+                "id": "97ff943e8a4bc95eef0241fc",
+                "prompt": "固定版原文是否支持现有读法「县级以上的地方各级人民代表大会常务委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "对本级人民代表大会负责并报告工作",
                     "start": 39
                   }
                 ],
                 "id": "33c95e7f9d04669487e9b702",
+                "prompt": "固定版原文是否支持现有读法「常委会对本级人大负责并报告工作。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+                    "start": 0
+                  }
+                ],
+                "id": "253f716917f8a5c8bc23aeab",
                 "prompt": "固定版原文是否支持现有读法「常委会对本级人大负责并报告工作。」？请核对判断范围及适用条件。"
               },
               {
@@ -2073,11 +2263,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+                    "start": 0
+                  }
+                ],
+                "id": "4771958a61a9eb053910bd55",
+                "prompt": "固定版原文是否支持现有读法「主任为单数职务，副主任及委员若干人。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "县级以上的地方各级人民代表大会常务委员会",
                     "start": 0
                   }
                 ],
                 "id": "e7d8c1ce0031a342771e5244",
+                "prompt": "固定版原文是否支持现有读法「县级以上的地方人大常委会是本款组成规则的适用主体。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+                    "start": 0
+                  }
+                ],
+                "id": "977925b6de49a75c44c9443f",
                 "prompt": "固定版原文是否支持现有读法「县级以上的地方人大常委会是本款组成规则的适用主体。」？请核对判断范围及适用条件。"
               }
             ],
@@ -2085,10 +2297,14 @@
           },
           "paragraph": "1",
           "pointKeys": {
+            "253f716917f8a5c8bc23aeab": "6a37e5e3e3b6393cc944e1fc39e42f7f569bd5304011f430f3b318905fc9a236",
             "33c95e7f9d04669487e9b702": "e4f3a6922e01d2adfe13cdbd335490440c85015786fe41ab9f24edaacde1d9ba",
+            "4771958a61a9eb053910bd55": "4382dad20971671619cb7ed33d7600f2db6132f9a9cf1a0198bfb9ffb6bc0753",
             "4a8f19d8e8324a85b1ea517f": "0075722ba49d105e4de6f1b18f061490004b3fd931751652bd6fe1b4e55551df",
             "4eea9e7c03ecdc3413dbb909": "c8165bcf7ff40a3b313b68260a6af39fb1b75c13b8df031dc961e4fa84e1c867",
             "50c0d3b73f9ef62218d64189": "a0832bbe9b4fe71e8bf0f7d86506dcd838c0653ec45d90faa4fbc3497a33e654",
+            "977925b6de49a75c44c9443f": "606c77b4352fe6a195c2eaa3ddc62b1b22db205c7f3a0691981ea8abb4489368",
+            "97ff943e8a4bc95eef0241fc": "859a6cc984bdf596dc26bcce866e905dc98e4d37c25692623ac3f8133e98c149",
             "dabf08ef52904a146d5810c8": "35df17b34102b9470150f517bc60dbe519e63d22210b9fdabf9d40453566660b",
             "e7d8c1ce0031a342771e5244": "80f483537430e14a9a5a9793a62a1f0767154cbe01abb85e5436f324b245f6d0",
             "f960487a708e4bc0c38ed6d8": "85903db3dfca2b0b9b5b7832c14f4c6123fd3161b2acc76d495b970b863da5eb"
@@ -2097,7 +2313,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-6280007befbf11de0a4947",
-            "key": "c165e02a3cfe8638b22e8f5e",
+            "key": "ca8bd104463794eb20c697ec",
             "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
             "status": "open",
             "title": "cn_01_001 · 103 · 2018-03-11 · 1"
@@ -2108,7 +2324,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-bd1a154a8ac6e485e2d3d2",
-            "key": "f0bdc819707cf9f381425770",
+            "key": "15351e140d893c86f9ea2190",
             "points": [
               {
                 "anchors": [
@@ -2129,6 +2345,17 @@
                     "start": 0
                   }
                 ],
+                "id": "e6fca58da3979cb93ed98ea6",
+                "prompt": "固定版原文是否支持现有读法「县级以上人大选举并有权罢免本级常委会组成人员。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
+                    "start": 0
+                  }
+                ],
                 "id": "3bd2aa411c766ec1d307c8d9",
                 "prompt": "固定版原文是否支持现有读法「县级以上人大选举并有权罢免本级常委会组成人员。」？请核对判断范围及适用条件。"
               }
@@ -2138,13 +2365,14 @@
           "paragraph": "2",
           "pointKeys": {
             "3bd2aa411c766ec1d307c8d9": "83fead21773376ca8f36994a465959546409b5619fe44fc5cc24217964d663e8",
-            "89372dd38dced99246049fb0": "03c7a15f687b1a378164f2a5f71caf96a0ccd3b43de6b63606c975f9ce535789"
+            "89372dd38dced99246049fb0": "03c7a15f687b1a378164f2a5f71caf96a0ccd3b43de6b63606c975f9ce535789",
+            "e6fca58da3979cb93ed98ea6": "f42ea931fe3689997ed5bfc51fbf0057cb23be8ac2db1737da03aaa2dc6a5802"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-bd1a154a8ac6e485e2d3d2",
-            "key": "f0bdc819707cf9f381425770",
+            "key": "15351e140d893c86f9ea2190",
             "quote": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
             "status": "open",
             "title": "cn_01_001 · 103 · 2018-03-11 · 2"
@@ -2155,7 +2383,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-6a2774e6bdf809aeea0e59",
-            "key": "880d0dbcfbcc43a0429d9b27",
+            "key": "bea012af018b02a72dc49050",
             "points": [
               {
                 "anchors": [
@@ -2178,12 +2406,24 @@
                 ],
                 "id": "c8ee1888e87caa78451f3c51",
                 "prompt": "固定版原文是否支持现有读法「地方常委会组成人员不得担任本款列明四类机关职务。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+                    "start": 0
+                  }
+                ],
+                "id": "36258c0dec4d0dc766a73878",
+                "prompt": "固定版原文是否支持现有读法「地方常委会组成人员不得担任本款列明四类机关职务。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
           },
           "paragraph": "3",
           "pointKeys": {
+            "36258c0dec4d0dc766a73878": "dea681a0c9f3d4cba44b3d7d88122ca11264ace096a412c9a5eed38f83e6d272",
             "43247582dc0a1aadd561c4d9": "01312d993f92014249e102d3f8bf83435bb8ef5423e4b906dca18990ef42797a",
             "c8ee1888e87caa78451f3c51": "6864bccbfa3285b60cb0c2aeb9e5484153eeb5e5553b5fe5738aa36e95e094bf"
           },
@@ -2191,7 +2431,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-6a2774e6bdf809aeea0e59",
-            "key": "880d0dbcfbcc43a0429d9b27",
+            "key": "bea012af018b02a72dc49050",
             "quote": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
             "status": "open",
             "title": "cn_01_001 · 103 · 2018-03-11 · 3"
@@ -2282,6 +2522,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 37,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentClass",
+            "paragraph": "1",
+            "pointId": "ff4cdbcfb3d0baef0255e731",
+            "start": 0,
+            "term": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+            "values": [
+              "{ key := \"prc.local_people_government\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方各级人民政府为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
           "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
@@ -2329,7 +2581,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-3b8836dedea75b120cf745",
-            "key": "2d8fb71db6e4f09d3a4d2c30",
+            "key": "2edecbb72f9570522e766876",
             "points": [
               {
                 "anchors": [
@@ -2341,19 +2593,31 @@
                 ],
                 "id": "eef00c324c0bde4830c24409",
                 "prompt": "固定版原文是否支持现有读法「地方各级人民政府为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+                    "start": 0
+                  }
+                ],
+                "id": "ff4cdbcfb3d0baef0255e731",
+                "prompt": "固定版原文是否支持现有读法「地方各级人民政府为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
           },
           "paragraph": "1",
           "pointKeys": {
-            "eef00c324c0bde4830c24409": "14aa0f04f595d4e8b8f3ba58099c91ed80d2b13e8be2fdf3533e1cca40dd878a"
+            "eef00c324c0bde4830c24409": "14aa0f04f595d4e8b8f3ba58099c91ed80d2b13e8be2fdf3533e1cca40dd878a",
+            "ff4cdbcfb3d0baef0255e731": "2722da1557bd7ab77c8f3e8302879ee56eda0063980ac97ec3768ff71dae27e9"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-3b8836dedea75b120cf745",
-            "key": "2d8fb71db6e4f09d3a4d2c30",
+            "key": "2edecbb72f9570522e766876",
             "quote": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
             "status": "open",
             "title": "cn_01_001 · 105 · 2018-03-11 · 1"
@@ -2431,6 +2695,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 20,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.auditOrganEstablishment",
+            "paragraph": "1",
+            "pointId": "3aa4d0686412b0e65daf1048",
+            "start": 0,
+            "term": "县级以上的地方各级人民政府设立审计机关。",
+            "values": [
+              "(fun level =>\n      (level, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n        CnLaw.Semantics.Constitution.LocalOrgans.localAuditType))\n    CnLaw.Semantics.Constitution.LocalOrgans.Level.county ::\n  List.map\n    (fun level =>\n      (level, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n        CnLaw.Semantics.Constitution.LocalOrgans.localAuditType))\n    (List.filter\n      (fun level =>\n        CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n          CnLaw.Organization.FactStatus.established)\n      [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「县级以上地方各级人民政府设立审计机关。」？请核对判断范围及适用条件。",
           "scopeNote": "法定设立要求，不证明具体机关已成立。",
@@ -2493,6 +2769,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 62,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountability",
+            "paragraph": "1",
+            "pointId": "3059430002f719cebace3af9",
+            "start": 20,
+            "term": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "values": [
+              "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n    CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.governmentAtSameLevel),\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n    CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.upperAuditOrgan)]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方审计机关同时对本级政府及上一级审计机关负责。」？请核对判断范围及适用条件。",
           "scopeNote": "不同机关关系须分别核定，负责关系不自动决定具体审计命令。",
@@ -2598,6 +2886,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 62,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditClass",
+            "paragraph": "1",
+            "pointId": "d51185e67230433cd1a9a33d",
+            "start": 0,
+            "term": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "values": [
+              "{ key := \"prc.local_audit_organ\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方各级审计机关为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
           "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
@@ -2658,6 +2958,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 62,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditIndependence",
+            "paragraph": "1",
+            "pointId": "2c29270ef8bcdccb6a069e00",
+            "start": 20,
+            "term": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "values": [
+              "[(CnLaw.Semantics.Constitution.LocalOrgans.localAuditType, CnLaw.Semantics.Shared.ActionVocabulary.Action.supervise)]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「地方审计机关依照法律规定独立行使审计监督权。」？请核对判断范围及适用条件。",
           "scopeNote": "独立行权和负责关系分开，具体审计权限另依法律。",
@@ -2722,7 +3034,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-86c600d42e325d5653036b",
-            "key": "785a3433e1ec3485c6492926",
+            "key": "a92183b7c307379c7d486dfa",
             "points": [
               {
                 "anchors": [
@@ -2739,11 +3051,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "县级以上的地方各级人民政府设立审计机关。",
+                    "start": 0
+                  }
+                ],
+                "id": "3aa4d0686412b0e65daf1048",
+                "prompt": "固定版原文是否支持现有读法「县级以上地方各级人民政府设立审计机关。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "对本级人民政府和上一级审计机关负责",
                     "start": 44
                   }
                 ],
                 "id": "a5af18a9e8811a48a8d79d76",
+                "prompt": "固定版原文是否支持现有读法「地方审计机关同时对本级政府及上一级审计机关负责。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+                    "start": 20
+                  }
+                ],
+                "id": "3059430002f719cebace3af9",
                 "prompt": "固定版原文是否支持现有读法「地方审计机关同时对本级政府及上一级审计机关负责。」？请核对判断范围及适用条件。"
               },
               {
@@ -2772,11 +3106,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+                    "start": 0
+                  }
+                ],
+                "id": "d51185e67230433cd1a9a33d",
+                "prompt": "固定版原文是否支持现有读法「地方各级审计机关为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "地方各级审计机关依照法律规定独立行使审计监督权",
                     "start": 20
                   }
                 ],
                 "id": "071ad96fbd1a47854c905bf8",
+                "prompt": "固定版原文是否支持现有读法「地方审计机关依照法律规定独立行使审计监督权。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+                    "start": 20
+                  }
+                ],
+                "id": "2c29270ef8bcdccb6a069e00",
                 "prompt": "固定版原文是否支持现有读法「地方审计机关依照法律规定独立行使审计监督权。」？请核对判断范围及适用条件。"
               },
               {
@@ -2797,16 +3153,20 @@
           "pointKeys": {
             "071ad96fbd1a47854c905bf8": "9a80ff9b15e973119ec3cf76a23c85487a17b79c0025fb98b74cda454948a428",
             "147974d65bf6f056794aabab": "927d532783eeb60e7ff329bae51280308fe56da99f72203001a801a6d119cf8b",
+            "2c29270ef8bcdccb6a069e00": "887fbe47d98f1b5ce81c272692534196a9346608344ba36eda80866b14f3fb36",
+            "3059430002f719cebace3af9": "7a553c6cb4f2c6a9010de829789c086ab577722bd6cd7482b99dac0e655c7bb9",
+            "3aa4d0686412b0e65daf1048": "ac1bff6a69d79d623a68fc0a906506646c6d03ee1faaa85e11875ce2fded9c55",
             "4af3b9e5a3fd69c832747b89": "a790f87d6d4bbdabefe8a2461d6635e95fcec7829382a5cf525ca73527bdca8c",
             "6d4c9efaef91c084436e4340": "76faf2cf370a72ed550e3f786931bb73db2aad88ead9775908e490b1b80fe19b",
             "a5af18a9e8811a48a8d79d76": "9e8bfd3bebcc16298a9b4f5503924112666dbd3dbdd37da46ee5e495fac2fe28",
+            "d51185e67230433cd1a9a33d": "bab141ea68600420ae528a1c78e1cc17b240a53d5cf40bbc9fe227ca74dbd45f",
             "eea2e2158eaacc7180bd36d5": "93dcc56c6e185da3f831ce292650ccc87cf79c1011c2b6abae1a24ea58ee631a"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-86c600d42e325d5653036b",
-            "key": "785a3433e1ec3485c6492926",
+            "key": "a92183b7c307379c7d486dfa",
             "quote": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
             "status": "open",
             "title": "cn_01_001 · 109 · 2018-03-11 · 1"
@@ -4679,6 +5039,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyClass",
+            "paragraph": "1",
+            "pointId": "3a9b2b14987195824eb45fd8",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "{ key := \"prc.grassroots_mass_autonomy\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。",
           "scopeNote": "类别不等于实际机关身份或具体权限；不从此款推定其他组织必然属于或不属于该类别。",
@@ -5040,6 +5412,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 88,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesBinding",
+            "paragraph": "2",
+            "pointId": "43baafb78aa8fd17c8817bfe",
+            "start": 0,
+            "term": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n    CnLaw.Semantics.Constitution.LocalOrgans.mediationCommitteeType,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n    CnLaw.Semantics.Constitution.LocalOrgans.securityCommitteeType,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n    CnLaw.Semantics.Constitution.LocalOrgans.healthCommitteeType,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.otherCommittees,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicAffairs,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicWelfare,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.mediateDisputes,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.assistPublicOrder,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyOpinions,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyRequests,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.submitSuggestions]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
           "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
@@ -5267,6 +5651,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationCounterparts",
+            "paragraph": "1",
+            "pointId": "6a3bd014e4a0406735db7cf2",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
@@ -5441,6 +5837,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats",
+            "paragraph": "1",
+            "pointId": "a891fe32ce322dda480f07bb",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.chair,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.deputyChair,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.member]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
           "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
@@ -5514,6 +5922,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerClass",
+            "paragraph": "1",
+            "pointId": "78bd1912b824c9fbecbc2371",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "{ key := \"prc.grassroots_state_power\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
@@ -5575,6 +5995,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclasses",
+            "paragraph": "1",
+            "pointId": "3ff2174c4f7986d9e688d62d",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。",
           "scopeNote": "类别不等于实际机关身份或具体权限；不从此款推定其他组织必然属于或不属于该类别。",
@@ -5789,6 +6221,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeClass",
+            "paragraph": "1",
+            "pointId": "5355d7284f22e832fd58711e",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "{ key := \"prc.residents_committee\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「居民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
           "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
@@ -5940,6 +6384,18 @@
           "methods": [
             "literal"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 92,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeClass",
+            "paragraph": "1",
+            "pointId": "9523582ebe67af2c2df647f7",
+            "start": 0,
+            "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "values": [
+              "{ key := \"prc.villagers_committee\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「村民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
           "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
@@ -5963,7 +6419,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-c1866cc2b77cea62e91504",
-            "key": "cea09c3b86c018032f928efc",
+            "key": "f2a4a11f972ccef916c986be",
             "points": [
               {
                 "anchors": [
@@ -5974,6 +6430,17 @@
                   }
                 ],
                 "id": "bcf56ce0d97a35da6005121f",
+                "prompt": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
+                "id": "3a9b2b14987195824eb45fd8",
                 "prompt": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。"
               },
               {
@@ -6061,6 +6528,17 @@
                     "start": 0
                   }
                 ],
+                "id": "6a3bd014e4a0406735db7cf2",
+                "prompt": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
                 "id": "6ff56bfa796aea749165dc47",
                 "prompt": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。"
               },
@@ -6112,6 +6590,17 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
+                "id": "a891fe32ce322dda480f07bb",
+                "prompt": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "基层政权",
                     "start": 77
                   }
@@ -6123,11 +6612,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
+                "id": "78bd1912b824c9fbecbc2371",
+                "prompt": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织",
                     "start": 0
                   }
                 ],
                 "id": "0ef7632149330b072bf5a8bf",
+                "prompt": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
+                "id": "3ff2174c4f7986d9e688d62d",
                 "prompt": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。"
               },
               {
@@ -6167,6 +6678,17 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
+                "id": "5355d7284f22e832fd58711e",
+                "prompt": "固定版原文是否支持现有读法「居民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "村民委员会",
                     "start": 22
                   }
@@ -6195,6 +6717,17 @@
                 ],
                 "id": "b7ff00888fca5c2be983397f",
                 "prompt": "固定版原文是否支持现有读法「村民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+                    "start": 0
+                  }
+                ],
+                "id": "9523582ebe67af2c2df647f7",
+                "prompt": "固定版原文是否支持现有读法「村民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -6207,10 +6740,17 @@
             "1981ed126efa77e9228df78f": "e0e22c00b091d4b003e5f9097b7aba596638951faa49c4879e5700edce92a43b",
             "227bdc5839f4d2665cd7ef8b": "d1158428ff1064edad07689f236551a07f72920c33a216e8666f76078edda933",
             "36a3c8fbaeb3911a3c6e0cf8": "f4ba5e86cd48e29e058f228ff7d393ab793d4ce63673f86bfaf4bc32be65204a",
+            "3a9b2b14987195824eb45fd8": "3fd673c12f56f4a691a5ba12f9166b187be43b8d8c9fc31baf9da7e7fe112093",
+            "3ff2174c4f7986d9e688d62d": "13451dfd628906f8742cf6c01af15bb8dd10f3d2cec1571866941255b0cf72ed",
+            "5355d7284f22e832fd58711e": "523fa6f7338044f2303224bd7b57fa5611346175b74f730efe794710ff246ea1",
             "626343d0393cb9005de66899": "9d7857c2a49e4e1b2963117fba8a73cc0e89a91278af32ce4acab2e631a3fcd2",
             "68f220bcd66cee2ddd136cb6": "10ae7d283692cff55f55bd15c121db1878e9b5b67a3d08b512e87774108dd52a",
+            "6a3bd014e4a0406735db7cf2": "ff3964d6d0656231f859cb4db00f4f7d6a03089b9a3745dde307d56d8c573849",
             "6ff56bfa796aea749165dc47": "325fb82d050cee1da427de04bbbe938c81404cb51f7518a2c820e6f3f8162d7e",
             "702306c915594f4cfea7fc8c": "ff2b406a74e2b7c03b1e682df208b775d604aeff8b6fcae9a37b9a73734b6fd7",
+            "78bd1912b824c9fbecbc2371": "51249191956418b05fb569d2bec73d10d25a160ef5c4903a6a75ba25f24f3594",
+            "9523582ebe67af2c2df647f7": "022fdd50ed80fbc232674aa4fff53934313177885f79fb8a133a469ca4085c5a",
+            "a891fe32ce322dda480f07bb": "705eb97774924b5fa4941349e67ebff376c61b18aa5871a902f2cca914b43ce4",
             "b7ff00888fca5c2be983397f": "c94c549395891a684bc9ec0301dd19a0736c57562f7a9775f57859cd672f54f4",
             "bcf56ce0d97a35da6005121f": "e23f1f4afb9a341d932a22cec59e1ca27f003cfe8dd9ffd8dd6bcedb261ef365",
             "c220d552101c388b750cfee4": "3a45c4728c91bed403aef7e8ffdf75f0b1ca34d11ec075234526734aaf91919b",
@@ -6227,7 +6767,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-c1866cc2b77cea62e91504",
-            "key": "cea09c3b86c018032f928efc",
+            "key": "f2a4a11f972ccef916c986be",
             "quote": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
             "status": "open",
             "title": "cn_01_001 · 111 · 2018-03-11 · 1"
@@ -6238,7 +6778,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-aa04e62e0c465f58a4bc1a",
-            "key": "70a8c1e6925179ffe440db10",
+            "key": "eac700c935ed1338e0be68d8",
             "points": [
               {
                 "anchors": [
@@ -6369,6 +6909,17 @@
                     "start": 0
                   }
                 ],
+                "id": "43baafb78aa8fd17c8817bfe",
+                "prompt": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+                    "start": 0
+                  }
+                ],
                 "id": "19db1b7d0d92d44c80d021a5",
                 "prompt": "固定版原文是否支持现有读法「第111条中“公共卫生”与并列项共用“委员会”后缀，解释为公共卫生委员会。」？请核对判断范围及适用条件。"
               },
@@ -6402,6 +6953,7 @@
             "19db1b7d0d92d44c80d021a5": "870eb23a18179a733911c9fc8d2e50d69764e823f5999074ad20a64ef0bed006",
             "261b180b3b7c28ddd3e706b1": "f991382e9dd7e9bb17b9ece29c3df3035a1a299270779d80de0c596b6000be43",
             "3658520a8204523dd60907c7": "4cdcdaaf96d50273404be0dd2b9088cbd413c6f7f3fabf3735760318fb89f2d9",
+            "43baafb78aa8fd17c8817bfe": "189b40f6740f462ea228378d8509ef2612ff40c411cf20e93fba9ecdbb108cc9",
             "72e276909df46ce5f339957e": "1322b2057ee3ff65f2de47edb6c56e44281a50c30726510437170ee84b9d1081",
             "7ac6846a256592d161581912": "485effc2a17cb88e055b686d5fffce4768b45837ec641337ae5cf9fe88022665",
             "811a719449ee61bc3f120c43": "4607a5d9426738428d0971d74ad4ca69a86db53145a5e7e05fcde3f9a18de5ae",
@@ -6418,7 +6970,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-aa04e62e0c465f58a4bc1a",
-            "key": "70a8c1e6925179ffe440db10",
+            "key": "eac700c935ed1338e0be68d8",
             "quote": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
             "status": "open",
             "title": "cn_01_001 · 111 · 2018-03-11 · 2"
@@ -6499,6 +7051,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 36,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreas",
+            "paragraph": "1",
+            "pointId": "05d4cf40d913bfc021ecce8b",
+            "start": 0,
+            "term": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousRegion,\n  CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousPrefecture,\n  CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousCounty]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
           "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
@@ -6631,6 +7195,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 36,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembers",
+            "paragraph": "1",
+            "pointId": "f93d232b47457c8b2650bff3",
+            "start": 0,
+            "term": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.localCongressType,\n  CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
           "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
@@ -6762,6 +7338,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 36,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganRole",
+            "paragraph": "1",
+            "pointId": "8f727b611bc0cc41b54959b4",
+            "start": 0,
+            "term": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "values": [
+              "{ key := \"prc.ethnic_autonomous_area.autonomy_organ\" }"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
           "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
           "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
@@ -6963,7 +7551,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-4978e91da854ac65d6b786",
-            "key": "21f4c0f4485a1ab52a34398f",
+            "key": "26c94a52141ea496f96f8feb",
             "points": [
               {
                 "anchors": [
@@ -6980,11 +7568,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+                    "start": 0
+                  }
+                ],
+                "id": "05d4cf40d913bfc021ecce8b",
+                "prompt": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "人民代表大会和人民政府",
                     "start": 24
                   }
                 ],
                 "id": "e58e6c4be74e3188bfa8a881",
+                "prompt": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+                    "start": 0
+                  }
+                ],
+                "id": "f93d232b47457c8b2650bff3",
                 "prompt": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。"
               },
               {
@@ -7006,6 +7616,17 @@
                     "start": 0
                   }
                 ],
+                "id": "8f727b611bc0cc41b54959b4",
+                "prompt": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+                    "start": 0
+                  }
+                ],
                 "id": "ddedbb16ecd69e49a307b3e5",
                 "prompt": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。"
               }
@@ -7014,16 +7635,19 @@
           },
           "paragraph": "1",
           "pointKeys": {
+            "05d4cf40d913bfc021ecce8b": "d66206cd702347678186aa528489ee2c955f95808a3e33f009ff1bb656b2b3a1",
+            "8f727b611bc0cc41b54959b4": "bd5987e324751393f675c864b97c419df030b783071b52d74fed6e2024f65320",
             "9237590f0c53b4cbc4ef4422": "ae330ffc9e5e7c25cfea5dce39381ba3cc7c9071ed4019aca6d598e2d7bcb542",
             "a3746bb753ecb5eca8d2347b": "4c43d5a6181d02285f891196ab7aeb81bcca9aca17986714fba20a6f203d24b8",
             "ddedbb16ecd69e49a307b3e5": "36e784f1f4f076f8d11054d46696a907c3989594f78dfaa7bedd032856225d3e",
-            "e58e6c4be74e3188bfa8a881": "e79610ace94f7101d20744fa7ff37f6b1efa12a9a9d04fd7a94d52bc2ad1be55"
+            "e58e6c4be74e3188bfa8a881": "e79610ace94f7101d20744fa7ff37f6b1efa12a9a9d04fd7a94d52bc2ad1be55",
+            "f93d232b47457c8b2650bff3": "645daae1f5654f7eb3387b17f6f04dad200d02f2f9969e99f582e5a677b2b60a"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-4978e91da854ac65d6b786",
-            "key": "21f4c0f4485a1ab52a34398f",
+            "key": "26c94a52141ea496f96f8feb",
             "quote": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
             "status": "open",
             "title": "cn_01_001 · 112 · 2018-03-11 · 1"
@@ -7137,6 +7761,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 70,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalVersions.case0",
+            "paragraph": "1",
+            "pointId": "25fe4cce163592a308bb54aa",
+            "start": 0,
+            "term": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.fiscalManagement]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -7240,6 +7876,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 70,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueVersions.case0",
+            "paragraph": "1",
+            "pointId": "317af20fe73850d82b81d18b",
+            "start": 0,
+            "term": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.localRevenueUse]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -7263,7 +7911,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-dc14528dbf7481ec6f6f07",
-            "key": "0a0e9f572b135465e164ca58",
+            "key": "7aab5466819d73a67f0013d4",
             "points": [
               {
                 "anchors": [
@@ -7295,6 +7943,17 @@
                     "start": 0
                   }
                 ],
+                "id": "25fe4cce163592a308bb54aa",
+                "prompt": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+                    "start": 0
+                  }
+                ],
                 "id": "b6a924fa43db9511baf205b1",
                 "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
               },
@@ -7308,6 +7967,17 @@
                 ],
                 "id": "024919ddec7ab4c6c2d00c1b",
                 "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+                    "start": 0
+                  }
+                ],
+                "id": "317af20fe73850d82b81d18b",
+                "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -7315,6 +7985,8 @@
           "paragraph": "1",
           "pointKeys": {
             "024919ddec7ab4c6c2d00c1b": "69bc02dc32ac306f3f9c099a870b7e0caff600b48f4f28efde178f3034cde668",
+            "25fe4cce163592a308bb54aa": "ca0dca3918856b1095d1c8e29c037177895c67e9e8f00a744049764ab5e66757",
+            "317af20fe73850d82b81d18b": "ba2692c2a59d5870b57017783f07c3f5221c7b3f59e9a4d31123d30e7bff1437",
             "58fe6758702581f7d0a1949a": "a525e423fb7b3bdd83112a4ee57c14fa0613dd761fba95ed42aa15a315f1f978",
             "b6a924fa43db9511baf205b1": "808dd1afaec35521ca48d7495dcaefc3262cebd814849e0e54eaee4b943c0683",
             "d8a003ffbdbf6cc76ffe790c": "b37345817a630d60c8b9a8ac56a3d90b2eb278078bc2ee591ed1dd3ca4afe26f"
@@ -7323,7 +7995,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-dc14528dbf7481ec6f6f07",
-            "key": "0a0e9f572b135465e164ca58",
+            "key": "7aab5466819d73a67f0013d4",
             "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
             "status": "open",
             "title": "cn_01_001 · 117 · 1982-12-04 · 1"
@@ -7947,6 +8619,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 70,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalVersions.case4",
+            "paragraph": "1",
+            "pointId": "098e125850f6501dfdf0b4e3",
+            "start": 0,
+            "term": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.fiscalManagement]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -8050,6 +8734,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 70,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueVersions.case4",
+            "paragraph": "1",
+            "pointId": "006c6ff841c26a788247b28b",
+            "start": 0,
+            "term": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.localRevenueUse]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -8073,7 +8769,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-993f1e515e697017ed0c3f",
-            "key": "12e13f7db8132e0aaea54419",
+            "key": "29577f2f60a2257d74781a61",
             "points": [
               {
                 "anchors": [
@@ -8105,6 +8801,17 @@
                     "start": 0
                   }
                 ],
+                "id": "098e125850f6501dfdf0b4e3",
+                "prompt": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+                    "start": 0
+                  }
+                ],
                 "id": "b6a924fa43db9511baf205b1",
                 "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
               },
@@ -8118,12 +8825,25 @@
                 ],
                 "id": "5d3c55414ae2c8bdf1f62fcc",
                 "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+                    "start": 0
+                  }
+                ],
+                "id": "006c6ff841c26a788247b28b",
+                "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
           },
           "paragraph": "1",
           "pointKeys": {
+            "006c6ff841c26a788247b28b": "abbe21f77fb1314bb34ed6673de44249904087785c630722999e9be906e64bae",
+            "098e125850f6501dfdf0b4e3": "c335747670e05ce75a39abfa3a55b9fbe67241b068d1f5b8d054ee64049f668e",
             "1c5c3aedb1681b14bcd1d2bd": "d2e04b2a783702dca20ee8ce7a1d11b62aa154694f838d9c4c1d04edda411c68",
             "5d3c55414ae2c8bdf1f62fcc": "39290be45d776868ad95736a82ce0a6b9d9b5f9e1c7c80207c21daf5c286ecf2",
             "b6a924fa43db9511baf205b1": "808dd1afaec35521ca48d7495dcaefc3262cebd814849e0e54eaee4b943c0683",
@@ -8133,7 +8853,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-993f1e515e697017ed0c3f",
-            "key": "12e13f7db8132e0aaea54419",
+            "key": "29577f2f60a2257d74781a61",
             "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
             "status": "open",
             "title": "cn_01_001 · 117 · 2004-03-14 · 1"
@@ -8205,6 +8925,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 70,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalBinding",
+            "paragraph": "1",
+            "pointId": "7a76e7706a1a4a1f0e81e4cd",
+            "start": 0,
+            "term": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.fiscalManagement]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -8396,6 +9128,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 70,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueBinding",
+            "paragraph": "1",
+            "pointId": "d23e711e69785d092f569b59",
+            "start": 0,
+            "term": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.localRevenueUse]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -8503,7 +9247,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-8cecb1141061e8e8d01dfe",
-            "key": "2bc2a3d61fe12fe00b42d585",
+            "key": "5b09cfed35ea391331a5bb1e",
             "points": [
               {
                 "anchors": [
@@ -8514,6 +9258,17 @@
                   }
                 ],
                 "id": "39428286544cc5e04dbebf12",
+                "prompt": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+                    "start": 0
+                  }
+                ],
+                "id": "7a76e7706a1a4a1f0e81e4cd",
                 "prompt": "固定版原文是否支持现有读法「财政管理自治权不等于确认具体收入归属。」？请核对判断范围及适用条件。"
               },
               {
@@ -8568,6 +9323,17 @@
                     "start": 0
                   }
                 ],
+                "id": "d23e711e69785d092f569b59",
+                "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
+                    "start": 0
+                  }
+                ],
                 "id": "94f7c05143d770192d580177",
                 "prompt": "固定版原文是否支持现有读法「依国家财政体制归属本地的财政收入应由自治机关自主安排使用。」？请核对判断范围及适用条件。"
               },
@@ -8589,8 +9355,10 @@
           "pointKeys": {
             "39428286544cc5e04dbebf12": "0a42b6b7d218f0d27f578ddb8fdebbe906d57d58f4e476ca518ecf8bb1b405f5",
             "3f7a14aa0ce3a3b9c91c4e45": "8d294113459cc764d434a831659af4f889fc9fe6ba6208b77bf77581f5082548",
+            "7a76e7706a1a4a1f0e81e4cd": "b46ffc40f169a7792d6ecd6ddc02bccc57c6335b70ea677f31fcd9fa965dbe39",
             "94f7c05143d770192d580177": "f8afb05879e19561c616e72f7f80221614c1dce624db58161987d059c373674b",
             "b6a924fa43db9511baf205b1": "808dd1afaec35521ca48d7495dcaefc3262cebd814849e0e54eaee4b943c0683",
+            "d23e711e69785d092f569b59": "6decc3b721d2c42be6f347009d0600367cfb67a583bb112c81483e04dca8d1ce",
             "d8a003ffbdbf6cc76ffe790c": "b37345817a630d60c8b9a8ac56a3d90b2eb278078bc2ee591ed1dd3ca4afe26f",
             "e773dd30d5ce7707b00a9df0": "59875748751ff8f28d232acffeb1c55d5c67715f9d47d54979e29c72585cef7c",
             "f44558f9fc1e35f95691608c": "0b98053e98072ca487fc877c124c6839f35bb03acf34ced65f7b1d8b9ec49aa5"
@@ -8599,7 +9367,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-8cecb1141061e8e8d01dfe",
-            "key": "2bc2a3d61fe12fe00b42d585",
+            "key": "5b09cfed35ea391331a5bb1e",
             "quote": "民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。",
             "status": "open",
             "title": "cn_01_001 · 117 · 2018-03-11 · 1"
@@ -8713,6 +9481,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 40,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyVersions.case0",
+            "paragraph": "1",
+            "pointId": "ee68a55297c1636c41ffaa9d",
+            "start": 0,
+            "term": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.localEconomicConstruction]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -8816,6 +9596,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 36,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestVersions.case0",
+            "paragraph": "2",
+            "pointId": "881511196c246ffb719e371c",
+            "start": 0,
+            "term": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.considerLocalInterest]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -8839,7 +9631,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-0f4131e4d502b57a6f787c",
-            "key": "ba58a87471a4d075d6411e2f",
+            "key": "6251140565eec2908406b8d9",
             "points": [
               {
                 "anchors": [
@@ -8862,6 +9654,17 @@
                 ],
                 "id": "45bf2e9419b533490728b40c",
                 "prompt": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
+                    "start": 0
+                  }
+                ],
+                "id": "ee68a55297c1636c41ffaa9d",
+                "prompt": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -8869,13 +9672,14 @@
           "paragraph": "1",
           "pointKeys": {
             "45bf2e9419b533490728b40c": "28b6dfd4236c9175470854a06e01c28120736aa23a4f52d307a2e3942130d545",
-            "9ff4c9ab561aeab909987bad": "b80eeef08cfc77f9277b6575b5759e583ce1e56206057d7d283c4340d338f6d0"
+            "9ff4c9ab561aeab909987bad": "b80eeef08cfc77f9277b6575b5759e583ce1e56206057d7d283c4340d338f6d0",
+            "ee68a55297c1636c41ffaa9d": "b8797fa69b5362ef640066e60e8a46e90fa39a80f38444b8d0dac8103f9a5a0e"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-0f4131e4d502b57a6f787c",
-            "key": "ba58a87471a4d075d6411e2f",
+            "key": "6251140565eec2908406b8d9",
             "quote": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
             "status": "open",
             "title": "cn_01_001 · 118 · 1982-12-04 · 1"
@@ -8886,7 +9690,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-9cdd9862b4e1db9ce2794d",
-            "key": "2e4166b8825e57e9370a9e7a",
+            "key": "96ba16cd7bdc5a35704f4d1e",
             "points": [
               {
                 "anchors": [
@@ -8909,6 +9713,17 @@
                 ],
                 "id": "07444bd9ced0624593621728",
                 "prompt": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
+                    "start": 0
+                  }
+                ],
+                "id": "881511196c246ffb719e371c",
+                "prompt": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -8916,13 +9731,14 @@
           "paragraph": "2",
           "pointKeys": {
             "07444bd9ced0624593621728": "f2fe6fd36ad836ce41db7ce51be9e4a0f64fa916d0a594ad5dad9663dd85cd88",
+            "881511196c246ffb719e371c": "6af02e4e5c7176e9838df0756b12d50367857cde378dbe736c31d566ef2921a6",
             "f8881a948f2cc534b6dcf679": "18eefff283d15809c046d4eb01e682aab0b4eaafb12a299a377382a53241b88e"
           },
           "question": {
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-9cdd9862b4e1db9ce2794d",
-            "key": "2e4166b8825e57e9370a9e7a",
+            "key": "96ba16cd7bdc5a35704f4d1e",
             "quote": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
             "status": "open",
             "title": "cn_01_001 · 118 · 1982-12-04 · 2"
@@ -9551,6 +10367,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 40,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyVersions.case4",
+            "paragraph": "1",
+            "pointId": "52bdeef038c6fc833aa787ce",
+            "start": 0,
+            "term": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.localEconomicConstruction]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -9654,6 +10482,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 36,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestVersions.case4",
+            "paragraph": "2",
+            "pointId": "d7a670932c86d21d9a316f23",
+            "start": 0,
+            "term": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.considerLocalInterest]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -9677,7 +10517,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-8de0e92a82a1e5cf59f30d",
-            "key": "d48f693cd488816a64f54ee4",
+            "key": "16b7dae521b21387d581625d",
             "points": [
               {
                 "anchors": [
@@ -9700,12 +10540,24 @@
                 ],
                 "id": "81584ae62d053e15791d09b0",
                 "prompt": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
+                    "start": 0
+                  }
+                ],
+                "id": "52bdeef038c6fc833aa787ce",
+                "prompt": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
           },
           "paragraph": "1",
           "pointKeys": {
+            "52bdeef038c6fc833aa787ce": "5fe913d11843c4d5d9dd1227967f50ca5370b865d03121efa813015e0b7bd128",
             "81584ae62d053e15791d09b0": "08ef3ade954b98d31a541102603cb32a5a9421b3d3c3c537b5142afb7e614dd8",
             "9ff4c9ab561aeab909987bad": "b80eeef08cfc77f9277b6575b5759e583ce1e56206057d7d283c4340d338f6d0"
           },
@@ -9713,7 +10565,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-8de0e92a82a1e5cf59f30d",
-            "key": "d48f693cd488816a64f54ee4",
+            "key": "16b7dae521b21387d581625d",
             "quote": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
             "status": "open",
             "title": "cn_01_001 · 118 · 2004-03-14 · 1"
@@ -9724,7 +10576,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-7c954b32b18481c0e93d81",
-            "key": "f28cc1657a5937248a9e46fd",
+            "key": "874d81d78fdd93367dbf902f",
             "points": [
               {
                 "anchors": [
@@ -9747,12 +10599,24 @@
                 ],
                 "id": "d833ad73afbbf49f6fa9fb3e",
                 "prompt": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
+                    "start": 0
+                  }
+                ],
+                "id": "d7a670932c86d21d9a316f23",
+                "prompt": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
           },
           "paragraph": "2",
           "pointKeys": {
+            "d7a670932c86d21d9a316f23": "426220ff8ecd1d55ae60e0b237b634a9668a2864efec0931e3000957290ea387",
             "d833ad73afbbf49f6fa9fb3e": "561f663b4bda29fe482647c79334d2cca80d6df5eba9c2632aa6f52427639e6d",
             "f8881a948f2cc534b6dcf679": "18eefff283d15809c046d4eb01e682aab0b4eaafb12a299a377382a53241b88e"
           },
@@ -9760,7 +10624,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-7c954b32b18481c0e93d81",
-            "key": "f28cc1657a5937248a9e46fd",
+            "key": "874d81d78fdd93367dbf902f",
             "quote": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
             "status": "open",
             "title": "cn_01_001 · 118 · 2004-03-14 · 2"
@@ -10009,6 +10873,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 40,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyBinding",
+            "paragraph": "1",
+            "pointId": "59dfd5c54899b2d62a2f8a50",
+            "start": 0,
+            "term": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.localEconomicConstruction]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -10112,6 +10988,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 36,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestBinding",
+            "paragraph": "2",
+            "pointId": "177b00f572aa3e955f04269b",
+            "start": 0,
+            "term": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.considerLocalInterest]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -10177,7 +11065,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-fe875076607d1ff5f95a38",
-            "key": "47e9b7bad7e3d86e57ef744f",
+            "key": "27bfb623342dc152331ddf84",
             "points": [
               {
                 "anchors": [
@@ -10231,6 +11119,17 @@
                     "start": 0
                   }
                 ],
+                "id": "59dfd5c54899b2d62a2f8a50",
+                "prompt": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
+                    "start": 0
+                  }
+                ],
                 "id": "9ff4c9ab561aeab909987bad",
                 "prompt": "固定版原文是否支持现有读法「国家计划指导下的地方性经济建设事业。」？请核对判断范围及适用条件。"
               }
@@ -10241,6 +11140,7 @@
           "pointKeys": {
             "0a245e0df38911c64359daf2": "0d09837cc31933dcaa6c58523e128b7499a4261abc170031aa283c74e6811486",
             "54e2b45897afdd88c1740fec": "13df5948cd678b0501405346207ddfe23f4266ea3f813f62a71b7599cf0cdc36",
+            "59dfd5c54899b2d62a2f8a50": "3a3dc676f5e1838ecf5859111595fd50836c29190bb1bdbe57e742bc6d5a91bd",
             "9ff4c9ab561aeab909987bad": "b80eeef08cfc77f9277b6575b5759e583ce1e56206057d7d283c4340d338f6d0",
             "cd6a610b299213bdc218373d": "a8b7d0deb694da81c68feb155c9327a5788c21c2333b39bb1c8e3b3df2e1cc46",
             "ecef04e82e3675191226270c": "4628c8bc4386e5e078fb740c82e00186cfd0023229e1148e05feb2dbf940b147"
@@ -10249,7 +11149,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-fe875076607d1ff5f95a38",
-            "key": "47e9b7bad7e3d86e57ef744f",
+            "key": "27bfb623342dc152331ddf84",
             "quote": "民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。",
             "status": "open",
             "title": "cn_01_001 · 118 · 2018-03-11 · 1"
@@ -10260,7 +11160,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-8a2448aa4d0ee22376d4ea",
-            "key": "48bcf5d5d3c98792f4bd8b8d",
+            "key": "12220c1526f89ecd08946407",
             "points": [
               {
                 "anchors": [
@@ -10292,6 +11192,17 @@
                     "start": 0
                   }
                 ],
+                "id": "177b00f572aa3e955f04269b",
+                "prompt": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
+                    "start": 0
+                  }
+                ],
                 "id": "f8881a948f2cc534b6dcf679",
                 "prompt": "固定版原文是否支持现有读法「国家开发资源或建设企业时的利益照顾义务。」？请核对判断范围及适用条件。"
               }
@@ -10300,6 +11211,7 @@
           },
           "paragraph": "2",
           "pointKeys": {
+            "177b00f572aa3e955f04269b": "097238654b7e27fcec098ae9c03d34944aa995425980ceba8268260230592c59",
             "301c8c6e5c6adf7c866857d1": "84f1676cc1c8df9a41e408d0714e82091f822d1dffa5d2ceac9edb19cff3ba17",
             "66e4fb68f0a1953a8b581029": "318dd7e07a1516c13f1cbb388619d5f00b6aff4b91ea1de73a48680289d67834",
             "f8881a948f2cc534b6dcf679": "18eefff283d15809c046d4eb01e682aab0b4eaafb12a299a377382a53241b88e"
@@ -10308,7 +11220,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-8a2448aa4d0ee22376d4ea",
-            "key": "48bcf5d5d3c98792f4bd8b8d",
+            "key": "12220c1526f89ecd08946407",
             "quote": "国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。",
             "status": "open",
             "title": "cn_01_001 · 118 · 2018-03-11 · 2"
@@ -10524,6 +11436,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureVersions.case0",
+            "paragraph": "1",
+            "pointId": "95d9af3c901a9eecef780739",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.education,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.science,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culture,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.health,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.sports,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culturalHeritage,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culturalDevelopment]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -10547,7 +11471,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-b5fbb185c621ff2a93d5de",
-            "key": "13943edc6a70b68647cb9be6",
+            "key": "880d931b39553efd61bcba48",
             "points": [
               {
                 "anchors": [
@@ -10625,6 +11549,17 @@
                 ],
                 "id": "1779b1a656cd5fd9fa383f35",
                 "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "95d9af3c901a9eecef780739",
+                "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -10633,6 +11568,7 @@
           "pointKeys": {
             "1779b1a656cd5fd9fa383f35": "ddd7c7d932b5d8ee7701d76f07120ef0dbbc165acfdc56f4884a2224b63ea651",
             "2ec8fba14daba0e15cfea239": "6996119115b8e3445d2e8a3ab53bcb0bdd32846caeefdfb722e034564b5087d6",
+            "95d9af3c901a9eecef780739": "0cef03739dd4ecb42eec7d23cbeab42b310d9cc362d8ef725b32c4cdca02be18",
             "c8f830a18d45dd10bb674b97": "e5d5e1d39c161ce34b294f1126d9ec0fec097e0c43a8ba010c28e47d816c52a6",
             "d3ec3461051740b376ce9f11": "b28f64e4ac8a603489e58b57fd5333ec9bc8fda2a0abae742d8e5f973996671e",
             "e6528fb720d5c5d44f222f60": "341998a74d5be0e9398ff4c03770b8fa993c92e987b8ab51b3a352ab910962af",
@@ -10643,7 +11579,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-b5fbb185c621ff2a93d5de",
-            "key": "13943edc6a70b68647cb9be6",
+            "key": "880d931b39553efd61bcba48",
             "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
             "status": "open",
             "title": "cn_01_001 · 119 · 1982-12-04 · 1"
@@ -11253,6 +12189,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureVersions.case4",
+            "paragraph": "1",
+            "pointId": "44c965803deae237d15296c6",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.education,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.science,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culture,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.health,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.sports,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culturalHeritage,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culturalDevelopment]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -11276,7 +12224,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-fd099254e35e1bc5e75c60",
-            "key": "85a60921c72372162751704a",
+            "key": "89a4c5e112c39605e52b4332",
             "points": [
               {
                 "anchors": [
@@ -11354,6 +12302,17 @@
                 ],
                 "id": "d08daf9114eb6032c37910bb",
                 "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "44c965803deae237d15296c6",
+                "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
               }
             ],
             "schema": "review-points/1"
@@ -11363,6 +12322,7 @@
             "022d81ddfe4205f1378dcc6a": "d06b6d95c13f94a0ee128199f95308cb68ebe2a4c941e68616d08e9735c6c3e7",
             "2071899e550f4495e1ffe0e9": "79bce219a2f907d3ad0751c169bd06d7296ecf1fd913298266fee9b535dcb3cc",
             "2ec8fba14daba0e15cfea239": "6996119115b8e3445d2e8a3ab53bcb0bdd32846caeefdfb722e034564b5087d6",
+            "44c965803deae237d15296c6": "bffbfc33d611c9949e9a6de754f8771b5022ec65daa370b5fe5fba2a8998df9e",
             "6d05da1495ff696b2c0de56c": "53aa3a2c2a353a6ccb5103f08a9d8ef8e1f3a115eb67b996722daf42ff8eb5ab",
             "97922757aaea80635996369d": "6360bd01c47f20b4682ad2e4e53d0882bea7e9709eb24f1e54e053103d40ea4c",
             "bff27c7c381a4549e249e948": "5c791211afed8ee579986cd12945829071ad07fb32471d60694599cc20981cea",
@@ -11372,7 +12332,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-fd099254e35e1bc5e75c60",
-            "key": "85a60921c72372162751704a",
+            "key": "89a4c5e112c39605e52b4332",
             "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
             "status": "open",
             "title": "cn_01_001 · 119 · 2004-03-14 · 1"
@@ -11447,6 +12407,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementActionTerms",
+            "paragraph": "1",
+            "pointId": "aacef7df07fdcb0d3cbe6bb3",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "(CnLaw.Semantics.Shared.ActionVocabulary.Action.manage, CnLaw.Semantics.Shared.ActionManners.Manner.autonomous).fst ::\n  List.map Prod.fst []"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。",
           "scopeNote": "只核验这一必要方面；不裁定所有监督、审批或代理规则，亦不把自主等同自由。",
@@ -11511,6 +12483,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementAdverbTerms",
+            "paragraph": "1",
+            "pointId": "60ddf76821db620843d12291",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "(CnLaw.Semantics.Shared.ActionVocabulary.Action.manage, CnLaw.Semantics.Shared.ActionManners.Manner.autonomous).snd ::\n  List.map Prod.snd []"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。",
           "scopeNote": "只核验这一必要方面；不裁定所有监督、审批或代理规则，亦不把自主等同自由。",
@@ -11574,6 +12558,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementManner",
+            "paragraph": "1",
+            "pointId": "4e887cfc2c48a0439442c1a4",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.manage, CnLaw.Semantics.Shared.ActionManners.Manner.autonomous)]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。",
           "scopeNote": "只核验这一必要方面；不裁定所有监督、审批或代理规则，亦不把自主等同自由。",
@@ -11722,6 +12718,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureActor",
+            "paragraph": "1",
+            "pointId": "bab6dd204b229b33b4af20bc",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganRoleType]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -11934,6 +12942,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureBinding",
+            "paragraph": "1",
+            "pointId": "bbb12e1cf2fa8de81c9c991b",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.education,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.science,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culture,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.health,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.sports,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culturalHeritage,\n  CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culturalDevelopment]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -12098,6 +13118,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureFieldFunctions",
+            "paragraph": "1",
+            "pointId": "60a6371b9cf4c63f21c17ded",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[(CnLaw.Semantics.Shared.PublicAffairs.Field.education,\n    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.education),\n  (CnLaw.Semantics.Shared.PublicAffairs.Field.science,\n    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.science),\n  (CnLaw.Semantics.Shared.PublicAffairs.Field.culture,\n    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.culture),\n  (CnLaw.Semantics.Shared.PublicAffairs.Field.health,\n    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.health),\n  (CnLaw.Semantics.Shared.PublicAffairs.Field.sports,\n    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function.sports)]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「本地方教育、科学、文化、卫生、体育五领域分别对应本条管理职能。」？请核对判断范围及适用条件。",
           "scopeNote": "共享主题不是统一法律定义；本条自主性、地域及其他文化职责继续由原模型核对。",
@@ -12159,6 +13191,18 @@
             "literal",
             "systematic"
           ],
+          "modelReview": {
+            "category": "whole-model",
+            "end": 60,
+            "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureScope",
+            "paragraph": "1",
+            "pointId": "fc3ef33ee6d767da0dfa3df7",
+            "start": 0,
+            "term": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+            "values": [
+              "[CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.CultureScope.autonomousLocalManagement]"
+            ]
+          },
           "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
           "reviewQuestion": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。",
           "scopeNote": "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。",
@@ -12224,7 +13268,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-9ce715ab0603d46ebb8b61",
-            "key": "f9af303c5f112e707da7889e",
+            "key": "177062c714095f9fa7454298",
             "points": [
               {
                 "anchors": [
@@ -12235,6 +13279,17 @@
                   }
                 ],
                 "id": "ff863640b4b71a04d5f06d01",
+                "prompt": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "aacef7df07fdcb0d3cbe6bb3",
                 "prompt": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。"
               },
               {
@@ -12252,11 +13307,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "60ddf76821db620843d12291",
+                "prompt": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "自主地管理本地方的",
                     "start": 11
                   }
                 ],
                 "id": "e0cc927b8cae148ed46ade38",
+                "prompt": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "4e887cfc2c48a0439442c1a4",
                 "prompt": "固定版原文是否支持现有读法「自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。」？请核对判断范围及适用条件。"
               },
               {
@@ -12290,6 +13367,17 @@
                   }
                 ],
                 "id": "213877ab0e5066a78b11df4b",
+                "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "bab6dd204b229b33b4af20bc",
                 "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
               },
               {
@@ -12377,6 +13465,17 @@
                     "start": 0
                   }
                 ],
+                "id": "bbb12e1cf2fa8de81c9c991b",
+                "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
                 "id": "7a9710fa261d2953ccc49ed1",
                 "prompt": "固定版原文是否支持现有读法「本地方教育、科学、文化、卫生、体育五领域分别对应本条管理职能。」？请核对判断范围及适用条件。"
               },
@@ -12428,11 +13527,33 @@
                 "anchors": [
                   {
                     "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "60a6371b9cf4c63f21c17ded",
+                "prompt": "固定版原文是否支持现有读法「本地方教育、科学、文化、卫生、体育五领域分别对应本条管理职能。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
                     "quote": "自主地管理本地方的",
                     "start": 11
                   }
                 ],
                 "id": "ec9209272127ccb6154e9475",
+                "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
+              },
+              {
+                "anchors": [
+                  {
+                    "field": "quote",
+                    "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
+                    "start": 0
+                  }
+                ],
+                "id": "fc3ef33ee6d767da0dfa3df7",
                 "prompt": "固定版原文是否支持现有读法「地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。」？请核对判断范围及适用条件。"
               },
               {
@@ -12455,20 +13576,27 @@
             "213877ab0e5066a78b11df4b": "eb211f2447c3de3eed69e2c455bdd7ea42a0d683f24d56bbb25a36bb1d80f897",
             "28090c945c002116070a133c": "99988692d534b811b60eef18ad7a30a4d20d6c2035a24fff96271e41b0fb3d91",
             "2ec8fba14daba0e15cfea239": "6996119115b8e3445d2e8a3ab53bcb0bdd32846caeefdfb722e034564b5087d6",
+            "4e887cfc2c48a0439442c1a4": "b6a70f19a4f2bef01978a344b629fed3d4415e465f3fbc2877df5e78233b1afa",
             "5a27ade039760644c3f1a2a6": "3f88ca580d8f28dd2ca4721b0ca84d5c91625a1cf6a997cb5840682d8940e16a",
             "5e2b4ac90d076da11d37bcd7": "547b3ca924008d908ac8368bfbc593c9b42aabe5e0dbeddc11e62915f0f5e4fe",
+            "60a6371b9cf4c63f21c17ded": "0e0e2f7f8abf840f4fdbb1b1d8ea39f2ef9db353abfb883dd9b0201f1fb3bbb4",
+            "60ddf76821db620843d12291": "4e97930b10cbd41a9a4fa3172e6c8fe505a5c8f3a180f24396cd5741d33a1f85",
             "752d23d655be856865b69dcf": "2730bda3eec1a7c9b6d922818ca8cb8db1836bfb329e096101749d8f3f509a65",
             "7a9710fa261d2953ccc49ed1": "5dc35f02066a994d40bbf578a6ad034f7dd92827db428db4e4dd24e97e9bcd58",
             "7bbd259af10186647b5a4c4f": "87f7aff64525c395782d6936051005eb3ae9762637c5193e24c70bf89788d720",
             "7c960fff30069b4af646500a": "eaaf9fe796e5bb7d32c4fd2b6921a2b590ce79e6bb83df317be9de2c3bf278d4",
             "7d1e316222bc9952f3262179": "28d7077570545af8c507d868de84ed51bbcef9268a4eed5c46afb6a4f3ac8aa3",
             "838f3cdfcb6edd204c3c1f90": "3e4373120ba6b194ce14ada8c044210972861e135928849e59b149fd7d3429f7",
+            "aacef7df07fdcb0d3cbe6bb3": "3db01af7bdc15b441b55d101a07c4c956771443ac1ec0e24532bd67815a4aaf2",
             "ade9253c07ea837fbeb1d51a": "b27d6980f5c2b8c629624ecdb273b7bc5e89df2ef806086cca13c76adffca967",
+            "bab6dd204b229b33b4af20bc": "1ae63ac72551d083986745e31144023c142ba1b39cc6ff5e007acd99c0f74a6a",
+            "bbb12e1cf2fa8de81c9c991b": "aa7ba3061973a55ad52f85edf87d9da5a9ccd15c9a011f79a58ddd1852e0ad85",
             "c0507fe0b3180038125bc752": "306fe3e79e7cb2dc3658bce1ed774de20cd44bc948bd85c83a5b230a6f151997",
             "d738cff219db7d106840c23e": "196b6f04af88788c4f0dbae2c69e1fcfe0f2191f69ca00dddd1025a94215915b",
             "e0cc927b8cae148ed46ade38": "31ed12da570a41651da447cc142b5fc04641ff3baa9490c06fc7ea364f0acb66",
             "e58a5e76862cc9dfbc7edb33": "24f366777132423b1bfdacf40878ae2f04f4db7898313b8900569c2c06f0093b",
             "ec9209272127ccb6154e9475": "baf7491d04dd7d3eaa9b56969ef6575a7bb422e7735e7e88f13043eee225bc6c",
+            "fc3ef33ee6d767da0dfa3df7": "929ae8fb974508743c6a0129359988058cc57b6f5fdf7df098c51c34120ae8be",
             "fe19da143364876df36fd3c6": "74dbd4a3a969d797a689754aff81fbca6f2d4bedb99f49dd58f36793375d9322",
             "ff863640b4b71a04d5f06d01": "3e8e007e283bcd34ba3532a1b289ffdc954cfeef1570fa25b4bfa1a3328b6b4e"
           },
@@ -12476,7 +13604,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-9ce715ab0603d46ebb8b61",
-            "key": "f9af303c5f112e707da7889e",
+            "key": "177062c714095f9fa7454298",
             "quote": "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。",
             "status": "open",
             "title": "cn_01_001 · 119 · 2018-03-11 · 1"
@@ -12499,6 +13627,59 @@
   "modules": [
     "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture",
     "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+  ],
+  "reviewIssueTypes": [
+    {
+      "kind": "norm.record-diagnostic",
+      "layer": "norm-review",
+      "reportField": "normExtractionReview"
+    },
+    {
+      "kind": "semantics.definite-omission",
+      "layer": "semantics",
+      "reportField": "definiteOmissions"
+    },
+    {
+      "kind": "coverage.unchecked-norm-record",
+      "layer": "coverage",
+      "reportField": "uncheckedRecords"
+    },
+    {
+      "kind": "coverage.unmapped-source",
+      "layer": "coverage",
+      "reportField": "unmappedSourceSpans"
+    },
+    {
+      "kind": "alignment.ambiguous-source",
+      "layer": "alignment",
+      "reportField": "ambiguousSourceSpans"
+    },
+    {
+      "kind": "coverage.unverified-span",
+      "layer": "coverage",
+      "reportField": "unverifiedSourceSpans"
+    },
+    {
+      "kind": "review.approved-deferral",
+      "layer": "review",
+      "reportField": "deferredOmissions"
+    },
+    {
+      "kind": "source.heading-in-article-body",
+      "layer": "source-parser"
+    },
+    {
+      "kind": "alignment.unresolved-mapping",
+      "layer": "alignment"
+    },
+    {
+      "kind": "alignment.model-without-coverage-row",
+      "layer": "alignment"
+    },
+    {
+      "kind": "coverage.evidence-not-established",
+      "layer": "coverage"
+    }
   ],
   "schema": "formalization-preview/1",
   "sourceRef": "02b68f6d4340664c04a65e7fedee2ec1e07da579"

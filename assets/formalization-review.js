@@ -93,8 +93,29 @@
     link(t("完整 Lean 源码", "Full Lean source"), r.module.replaceAll(".", "/") + ".lean", reveal);
   }
   const localRecords = new Map();
-  const labels = {yes:t("原文支持","Supported"), no:t("原文不支持","Not supported"),
-    depends:t("取决于条件","Conditional"), unknown:t("材料不足","Insufficient evidence")};
+  // These are reviewer judgments, not an automated NormVerify result.
+  const decisions = {
+    matched: [t("模型与原文相符","Model matches source"),"yes"],
+    mismatch: [t("模型与原文不符","Model differs from source"),"no"],
+    interpretationNeeded: [t("需要解释复核","Interpretation needs review"),"depends"],
+    evidenceInsufficient: [t("证据不足","Insufficient evidence"),"unknown"],
+  };
+  const labels=Object.fromEntries(Object.values(decisions).map(([label, t01])=>[t01,label]));
+  const issueLabels={
+    "semantics.definite-omission":t("Semantics 遗漏法条成分","Statutory component omitted by Semantics"),
+    "source.heading-in-article-body":t("原文解析：外部标题进入正文","Source parsing: heading entered article body"),
+    "norm.record-diagnostic":t("Norm 抽取差异","Norm extraction difference"),
+    "alignment.unresolved-mapping":t("模型与原文关联待核","Source-to-model binding requires review"),
+    "alignment.model-without-coverage-row":t("模型没有对应 Norm 覆盖行","No Norm coverage row for model"),
+    "coverage.evidence-not-established":t("覆盖证据未建立","Coverage evidence not established"),
+    "coverage.unchecked-norm-record":t("Norm 记录未经对照","Unchecked Norm record"),
+    "coverage.unmapped-source":t("原文片段未映射","Source span without a mapping"),
+    "coverage.unverified-span":t("选区证据未核实","Unverified span"),
+    "alignment.ambiguous-source":t("原文选区不唯一","Ambiguous source span"),
+    "review.approved-deferral":t("已有批准的暂缓记录","Existing approved deferral"),
+  };
+  const toT01=({decision, issueType, layer, reportField, modelDeclaration, selectedAnchor, selectedPointId, ...r})=>r;
+  const toNative=({schema, assessment, ...r})=>({...r,schema:"cnlaw-formalization-review/1"});
   function download(name, value, mime) {
     const url = URL.createObjectURL(new Blob([value], {type:mime}));
     const a = el("a", null, document.body); a.href = url; a.download = name;
@@ -109,32 +130,60 @@
         question: {...q.question, group:"premises", choices:labels},
         data: {edition:q.manifest.edition, groups:[[q.question],[],[],[]]},
         manifest: {...q.manifest, points},
-        records: (localRecords.get(q.manifest.id)||[]).filter(r=>ids.has(r.point_id)),
+        records: (localRecords.get(q.manifest.id)||[]).filter(r=>ids.has(r.point_id)).map(toT01),
+        formalizationReviews:(localRecords.get(q.manifest.id)||[]).filter(r=>ids.has(r.point_id)).map(toNative),
       };
     });
     const name = only ? "point-"+only.point : ["article",group.location.article,group.location.edition].join("-");
     download(name+".json",JSON.stringify({schema:"formalization-review-export/1",demo:true,
       source:group.location,
       status:packets.length ? "source-anchored" : "missing-verified-anchored-question",
+      formalizations:group.readings.filter(r=>!only ||
+        r.modelReview?.pointId===only.point || r.anchors.some(a=>a.pointId===only.point)),
       readingsWithoutQuestion:group.readings.filter(r=>!r.modelReview && !r.anchors.length)
         .map(r=>({declaration:r.declaration,source:r.source,conclusion:r.conclusion})),
       packets},null,2),"application/json");
   }
-  function reviewEditor(group, span, card) {
+  function reviewEditor(group, span, card, reading) {
     const q = (group.reviewQuestions || []).find(x => x.paragraph === span.paragraph);
-    const point = q?.manifest.points.find(p => p.id === span.pointId);
+    const target=reading?.modelReview || span;
+    const point = q?.manifest.points.find(p => p.id === target.pointId);
     if (!point) return;
     const panel = el("details", null, card);
     el("summary", t("我的复核", "My review"), panel);
     el("p", point.prompt, panel);
+    pair(el("dl",null,panel),t("审核模型","Model under review"),reading?.declaration);
+    if (target !== span) el("p",t("选区：","Selected text: ")+span.term,panel);
+    const history=el("details",null,panel);
+    el("summary",t("本模型的复核记录","Review history for this model"),history);
+    const past=el("ol",null,history);
+    const renderHistory=()=>{
+      past.replaceChildren();
+      const revisions=(localRecords.get(q.manifest.id)||[]).filter(r=>r.point_id===point.id);
+      if (!revisions.length) el("li",t("暂无已保存意见。","No saved reviews."),past);
+      for (const row of revisions) {
+        const item=el("li",row.actor+" · "+t("修订 ","Revision ")+row.revision+" · "+
+          (decisions[row.decision]?.[0]||row.decision),past);
+        el("p",row.reason,item);
+        if (row.issueType) el("small",issueLabels[row.issueType]||row.issueType,item);
+        if (row.selectedAnchor?.quote) el("p",t("选区：","Selected text: ")+row.selectedAnchor.quote,item);
+      }
+    };
+    renderHistory();
     const controls = el("form", null, panel);
     const field = (label, tag) => el(tag, null, el("label", label, controls));
     const user = field(t("复核人标识", "Reviewer ID"), "input");
     user.required=true; user.pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}"; user.maxLength=64;
-    const verdict = field(t("判断", "Assessment"), "select");
-    verdict.required=true;
+    const verdict = field(t("对照判断", "Formalization assessment"), "select");
+    verdict.name="decision"; verdict.required=true;
     el("option",t("请选择", "Choose"),verdict).value="";
-    for (const [k,v] of Object.entries(labels)) el("option",v,verdict).value=k;
+    for (const [k,[v]] of Object.entries(decisions)) el("option",v,verdict).value=k;
+    const issue = field(t("问题类型", "Issue type"), "select");
+    issue.name="issueType";
+    el("option",t("不选问题类型", "No issue type selected"),issue).value="";
+    for (const x of data.reviewIssueTypes||[]) el("option",issueLabels[x.kind]||x.kind,issue).value=x.kind;
+    const noPreset=t("没有合适类型时，注明理由，不强行归类。","If no existing type fits, explain why without forcing a classification.");
+    el("small",noPreset,controls);
     const reason = field(t("理由", "Reason"), "textarea"); reason.required=true;
     const sources = field(t("依据（每行一项）", "Sources (one per line)"), "textarea");
     const save=el("button",t("保存本轮意见","Save assessment"),controls); save.type="submit";
@@ -142,21 +191,42 @@
     controls.addEventListener("submit", e => {
       e.preventDefault();
       const refs=sources.value.split(/\n/).map(x=>x.trim()).filter(Boolean);
-      if (!reason.value.trim() || (!refs.length && verdict.value!=="unknown")) {
+      if (!reason.value.trim() || (!refs.length && verdict.value!=="evidenceInsufficient")) {
         note.textContent=t("请填写理由；不是「材料不足」时还须填写依据。","Enter a reason; assessments other than insufficient evidence also need sources."); return;
       }
       const m=q.manifest, rows=localRecords.get(m.id)||[];
       const pkey=q.pointKeys[point.id];
       const revision=1+rows.filter(r=>r.actor===user.value && r.point_key===pkey).length;
+      const problem=(data.reviewIssueTypes||[]).find(x=>x.kind===issue.value);
       rows.push({schema:"review-point-record/1",demo:true,id:m.id,key:m.key,edition:m.edition,
         point_id:point.id,point_key:pkey,actor:user.value,kind:"human",round:1,revision,
-        assessment:verdict.value,reason:reason.value.trim(),sources:refs});
+        decision:verdict.value,assessment:decisions[verdict.value][1],issueType:problem?.kind||null,
+        layer:problem?.layer||null,reportField:problem?.reportField||null,
+        modelDeclaration:reading?.declaration||span.mapping,selectedPointId:span.pointId,
+        selectedAnchor:{field:"quote",start:span.start,quote:span.term},
+        reason:reason.value.trim(),sources:refs});
       localRecords.set(m.id, rows);
       markLocalDisagreements(group);
+      renderHistory();
       note.textContent=t("已暂存在本页，可导出；没有发送。","Saved in this page. You can export it; nothing was sent.");
     });
     button(t("导出这一争点","Export this point"),panel,()=>exportPacket(group,{q:q.manifest.id,point:point.id}));
     button(t("下载争点清单","Download points"),panel,()=>download("points.json",JSON.stringify(q.manifest,null,2),"application/json"));
+    const right=$("formalization-editor");
+    if (right) {
+      const start=button(t("在右侧复核","Review in side panel"),card,()=>{
+        right.replaceChildren(el("h2",t("我的复核","My review")));
+        right.append(panel);
+        panel.open=true;
+        const dialog=$("cr-editor");
+        if (!dialog.open) {
+          if (matchMedia("(min-width: 1200px)").matches) dialog.open=true;
+          else dialog.showModal();
+        }
+        right.querySelector("input")?.focus();
+      });
+      card.insertBefore(start,panel);
+    }
     button(t("下载题目","Download question"),panel,()=>
       download("questions.jsonl",JSON.stringify({ ...q.question, group:"premises", choices:labels })+"\n","application/x-ndjson"));
     button(t("下载校验材料","Download validation data"),panel,()=>
@@ -164,7 +234,7 @@
     button(t("导出本题意见","Export assessment"),panel,()=>{
       const rows=localRecords.get(q.manifest.id)||[];
       if (!rows.length) { note.textContent=t("尚无已保存意见。","No saved assessment yet."); return; }
-      download("records.jsonl",rows.map(r=>JSON.stringify(r)).join("\n")+"\n","application/x-ndjson");
+      download("records.jsonl",rows.map(r=>JSON.stringify(toT01(r))).join("\n")+"\n","application/x-ndjson");
     });
   }
   function markLocalDisagreements(group) {
@@ -173,7 +243,7 @@
       const latest = new Map();
       for (const row of localRecords.get(q.manifest.id) || [])
         latest.set(row.actor + ":" + row.point_id, row);
-      for (const row of latest.values()) if (row.assessment==="no") disputed.add(row.point_id);
+      for (const row of latest.values()) if (row.decision==="mismatch") disputed.add(row.selectedPointId || row.point_id);
     }
     for (const node of statute.querySelectorAll("[data-points]")) {
       const flag=(node.dataset.points||"").split(" ").some(p=>disputed.has(p));
@@ -183,7 +253,7 @@
       else {node.removeAttribute("title"); node.removeAttribute("aria-label");}
     }
   }
-  function show(group, entries, pressed, move = false) {
+  function show(group, entries, pressed, move = false, visibleText="") {
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
     if (!entries.length) {
@@ -192,9 +262,10 @@
       return;
     }
     const location = group.location;
-    el("h2", entries[0].span.term, models);
+    el("h2",visibleText || entries[0].span.term,models);
     for (const { span, reading } of entries) {
       const card = el("article", null, models);
+      card.dataset.declaration=reading.declaration;
       const dl = el("dl", null, card);
       pair(dl, t("出处", "Source"), t("第", "Article ") + location.article +
         t("条，第", ", paragraph ") + span.paragraph + t("款 · ", " · ") + location.edition);
@@ -203,12 +274,14 @@
       pair(dl, t("词项类别", "Term category"), categories[span.category] || t("模型中的映射项","Mapped model entry"));
       pair(dl, t("登记名称", "Registered name"), span.registeredTerm);
       pair(dl, t("映射声明", "Mapping declaration"), span.mapping);
+      if (span.category==="whole-model") pair(dl,t("原文绑定层级","Source binding level"),
+        t("整句引文，不表示词项逐一核对","Whole quotation, not a term-by-term check"));
       pair(dl, t("词项定位依据", "Term location evidence"), span.subjectProjection);
       el("h3", t("映射值", "Mapped values"), card);
       const ul = el("ul", null, card);
       for (const v of span.values) el("code", v, el("li", null, ul));
       readingCard(reading, card);
-      reviewEditor(group, span, card);
+      reviewEditor(group, span, card, reading);
     }
     if (move && matchMedia("(max-width: 780px)").matches) models.scrollIntoView({block:"nearest"});
   }
@@ -222,8 +295,8 @@
     heading.className="fr-section-head";
     el("h2", t("第", "Article ") + l.article + t("条", ""), heading);
     button(t("导出本条","Export this article"),heading,()=>exportPacket(g));
-    el("p", t("蓝色：模型对应；绿色：组织名称；橙色：本页有人提出异议（未提交）。",
-      "Blue: model mapping; green: organization name; orange: an unsubmitted objection recorded on this page."),statute).className="fr-legend";
+    el("p", t("彩色为词项映射，浅灰为整句绑定，橙色为尚未提交的异议。点任一处可查看所有对应模型。",
+      "Colored terms have specific mappings; light gray marks whole-quotation links; orange marks unsent objections. Select any location to see all linked models."),statute).className="fr-legend";
     if (!g.source) {
       el("p", t("该版本暂无经校验原文。", "No verified source text for this edition."), statute);
     } else {
@@ -231,41 +304,28 @@
       for (const p of g.source.paragraphs) {
         const chars = [...p.text], line = el("p", null, statute);
         line.className = "fr-text";
-        const terms = new Map();
-        for (const reading of g.readings) for (const span of reading.anchors) {
-          if (span.paragraph !== p.number || chars.slice(span.start, span.end).join("") !== span.term) continue;
-          const key = span.start + ":" + span.end;
-          if (!terms.has(key)) terms.set(key, []);
-          terms.get(key).push({span, reading});
-        }
-        const byLength = [...terms.values()].sort((a,b) =>
-          (a[0].span.end-a[0].span.start) - (b[0].span.end-b[0].span.start) || a[0].span.start-b[0].span.start);
-        const inline = [], overlaps = [];
-        for (const entries of byLength) {
-          const {start, end} = entries[0].span;
-          if (inline.some(g => g[0].span.start < end && start < g[0].span.end)) overlaps.push(entries);
-          else inline.push(entries);
-        }
-        inline.sort((a,b) => a[0].span.start-b[0].span.start);
-        let pos = 0;
-        for (const entries of inline) {
-          const {start, end, term} = entries[0].span;
-          line.append(document.createTextNode(chars.slice(pos,start).join("")));
-          const marker = button(term, line, () => show(g, entries, marker, true));
-          const specialized=entries.find(x=>["organization","action","manner"].includes(x.span.category));
-          if (specialized) marker.dataset.kind=specialized.span.category;
-          marker.dataset.points = entries.map(x=>x.span.pointId||"").join(" ");
-          marker.className = "fr-term"; marker.setAttribute("aria-pressed", "false");
-          pos = end;
-        }
-        line.append(document.createTextNode(chars.slice(pos).join("")));
-        if (overlaps.length) {
-          const details = el("details", null, statute);
-          el("summary", t("重叠术语", "Overlapping mapped terms"), details);
-          for (const entries of overlaps) {
-            const s = entries[0].span;
-            button(s.term + " (" + (s.start + 1) + "–" + s.end + ")", details, () => show(g, entries, null, true));
+        const terms = [];
+        for (const reading of g.readings) {
+          for (const span of [...reading.anchors, ...(reading.modelReview ? [reading.modelReview] : [])]) {
+            if (span.paragraph !== p.number || chars.slice(span.start, span.end).join("") !== span.term) continue;
+            terms.push({span,reading});
           }
+        }
+        const cuts=[...new Set([0,chars.length,...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
+        for(let i=0;i+1<cuts.length;i++){
+          const start=cuts[i],end=cuts[i+1],term=chars.slice(start,end).join("");
+          const entries=terms.filter(e=>e.span.start<=start && e.span.end>=end).sort((a,b)=>
+            Number(a.span.category==="whole-model")-Number(b.span.category==="whole-model") ||
+            (a.span.end-a.span.start)-(b.span.end-b.span.start));
+          if (!entries.length) {line.append(document.createTextNode(term)); continue;}
+          const marker=button(term,line,()=>show(g,entries,marker,true,term));
+          marker.dataset.points=entries.map(x=>x.span.pointId||"").join(" ");
+          // A whole-quotation link is deliberately weaker than a typed term.
+          const typed=entries.find(x=>["organization","action","manner"].includes(x.span.category));
+          if (typed) marker.dataset.kind=typed.span.category;
+          else if (entries.every(x=>x.span.category==="whole-model")) marker.dataset.kind="whole-model";
+          marker.dataset.modelCount=String(new Set(entries.map(x=>x.reading.declaration)).size);
+          marker.className="fr-term";marker.setAttribute("aria-pressed","false");
         }
       }
     }
@@ -276,7 +336,7 @@
       for (const r of unmarked) {
         const card=el("article",null,extra);
         readingCard(r,card);
-        if (r.modelReview) reviewEditor(g,r.modelReview,card);
+        if (r.modelReview) reviewEditor(g,r.modelReview,card,r);
         else el("p",t("未能在固定版本中唯一核对引文，暂不生成题包。","The quotation could not be located uniquely in the pinned edition; no question was generated."),card);
       }
     }

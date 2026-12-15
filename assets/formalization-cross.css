@@ -17,3 +17,15 @@
 #cross-review #formalization-review pre {white-space:pre-wrap;overflow:auto;max-height:24rem}
 #cross-review #formalization-review form label {display:grid;margin:8px 0;gap:3px}
 #cross-review #formalization-review form textarea {min-height:65px;padding:5px}
+
+#cross-review #cr-list {min-height:0;overflow-y:scroll;overscroll-behavior:contain;scrollbar-gutter:stable;max-height:calc(100dvh - 230px);padding-right:5px}
+#cross-review #formalization-review .fr-term[data-kind=whole-model] {background:#eef0f3;color:#383b40}
+#cross-review #formalization-review .fr-term[data-kind=whole-model].fr-disputed {background:#ffe1be;color:#5c2a00}
+#cross-review .fr-native-review{display:none!important}
+#formalization-editor{padding:12px 10px}
+#formalization-editor form label{display:grid;gap:4px;margin-block:9px}
+#formalization-editor :is(input,select,textarea){width:100%;padding:6px}
+#formalization-editor textarea{min-height:60px}
+
+#cross-review #cr-editor[open] {overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 64px);scrollbar-gutter:stable}
+#cross-review #cr-editor[open] #formalization-editor {padding-bottom:28px}

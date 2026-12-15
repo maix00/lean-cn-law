@@ -15,6 +15,14 @@
   document.body.append(host);
   const center = byId("cr-content");
   const drawer = byId("cr-list");
+  const editor = byId("cr-editor");
+  const nativeForm = byId("comments");
+  if (nativeForm) nativeForm.classList.add("fr-native-review");
+  const right = document.createElement("section");
+  right.id = "formalization-editor";
+  editor?.append(right);
+  const reminder = () => t("点选原文里的模型，再选择在右侧复核。","Select a model in the source, then choose Review in side panel.");
+  right.textContent = reminder();
   let last = null;
   function update() {
     const id = new URLSearchParams(location.hash.slice(1)).get("q");
@@ -27,6 +35,7 @@
     host.hidden = key === null;
     if (key !== null && key !== last && byId("provision").options.length) {
       last = key;
+      right.textContent=reminder();
       byId("provision").value = key;
       byId("provision").dispatchEvent(new Event("change"));
     }

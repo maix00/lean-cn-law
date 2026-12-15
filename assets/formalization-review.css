@@ -48,3 +48,6 @@ details button{margin:3px}
 
 #model blockquote{margin:.5rem 0;padding:6px 10px;background:var(--band);color:#414149}
 #model dt+dd ul{margin:0;padding-inline-start:1.3rem}
+
+.fr-term[data-kind=whole-model]{background:#eef0f3;color:#383b40}
+.fr-term[data-kind=whole-model].fr-disputed{background:#ffe1be;color:#5c2a00}
