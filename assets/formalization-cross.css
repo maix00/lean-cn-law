@@ -60,7 +60,7 @@
 #cross-review #formalization-review #fr-stats {margin-block-start:4px;padding-block-start:0}
 #cross-review #formalization-review #model > .fr-section-head:has(>button) {margin-block-end:2px}
 #cross-review #formalization-review .fr-term[data-kind=collective] {background:#eaf2e0;color:#37491e}
-#cross-review #formalization-review .fr-term[data-kind=qualifier] {background:#f4ebdd;color:#654717}
+#cross-review #formalization-review .fr-term:is([data-kind=qualifier],[data-kind=degreeAdverb]) {background:#f4ebdd;color:#654717}
 #cross-review #formalization-review .fr-term:is([data-kind=modification],[data-kind=coordination],[data-kind=punctuation]) {background:#f0f1f3;color:#43454a}
 #cross-review #formalization-review .fr-term:is([data-kind=system],[data-kind=ideology]) {background:#f1e9f8;color:#52396c}
 
