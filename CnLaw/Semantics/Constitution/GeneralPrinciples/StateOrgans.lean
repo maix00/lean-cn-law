@@ -265,11 +265,36 @@ example : decodeStateNatureStatement
     (value : PoliticalSystemId) : Prop :=
   attributeSpec.admissibleClass.members systems hasProperty value
 
-/-- 属性取值是一个具体制度，以及该制度满足类别限制的证据。
-法律资料尚未说明具体制度时，不构造取值。 -/
+@[legal_model, legal_non_action] inductive StateSystemValueKind where
+  | family | concreteSystem
+  deriving DecidableEq
+
+/-- 集合值的每个成员必须满足原属性的类别限制；不据此断言任意集合具有根本地位。 -/
+@[legal_model] def StateSystemAttribute.admitsFamily (attributeSpec : StateSystemAttribute)
+    (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop)
+    (family : PoliticalSystemSet) : Prop :=
+  ∀ id, family id → attributeSpec.admitsValue systems hasProperty id
+
+/-- 属性取值按类别区分为制度族或具体制度，均携带成员条件的证明。 -/
 @[legal_model] def StateSystemAttribute.Value (attributeSpec : StateSystemAttribute)
-    (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop) : Type :=
-  { id : PoliticalSystemId // attributeSpec.admitsValue systems hasProperty id }
+    (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop) :
+    StateSystemValueKind → Type
+  | .family =>
+    { family : PoliticalSystemSet // attributeSpec.admitsFamily systems hasProperty family }
+  | .concreteSystem =>
+    { id : PoliticalSystemId // attributeSpec.admitsValue systems hasProperty id }
+
+@[legal_model, legal_non_action] inductive SystemDenotationReading where
+  | generalSocialistFamily | chineseCharacteristicFamily | datedChineseCharacteristicMember
+  deriving DecidableEq
+
+@[legal_model] def SystemDenotationReading.valueKind : SystemDenotationReading → StateSystemValueKind
+  | .generalSocialistFamily | .chineseCharacteristicFamily => .family
+  | .datedChineseCharacteristicMember => .concreteSystem
+
+/-- 系词对齐左侧读法与同类型的右侧属性值；不决定某个解释的采纳。 -/
+@[legal_model] def systemAttributionMatches (reading : SystemDenotationReading)
+    (slot : StateSystemValueKind) : Prop := reading.valueKind = slot
 
 /-- 行为主体是具体的组织或个人，不是两个类别标签。 -/
 @[legal_model] abbrev SystemProhibitionActor := OrgId ⊕ CnLaw.Objects.PersonId
@@ -324,8 +349,11 @@ example : decodeStateNatureStatement
   | predication (statement : Article1Paragraph2Statement)
   | possessive (state : OrgId) (statement : Article1Paragraph2Statement)
   | fundamentalRole (role : SystemRole)
+  | systemAttribution (designation : StateSystemAttribute)
+      (correspondence : SystemDenotationReading → StateSystemValueKind → Prop)
   | systemAttribute (designation : StateSystemAttribute)
       (allowedValue : PoliticalSystemSet → (PoliticalSystemId → Ideology → Prop) → PoliticalSystemId → Prop)
+      (allowedFamily : PoliticalSystemSet → (PoliticalSystemId → Ideology → Prop) → PoliticalSystemSet → Prop)
   | essentialDegree (statement : Article1Paragraph2Statement)
   | characteristicRole (statement : Article1Paragraph2Statement)
   | universalScope (formula : (SystemProhibitionActor → Prop) → (ProhibitedSystemAct → Prop) → Prop)
@@ -363,9 +391,23 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
     [.doctrine .socialismWithChineseCharacteristics, .institutionalFamily, .datedInstitutionalMember]⟩
 
 example (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop)
-    (value : prcFundamentalSystemAttribute.Value systems hasProperty) :
+    (value : prcFundamentalSystemAttribute.Value systems hasProperty .concreteSystem) :
     systems value.val ∧ hasProperty value.val .socialism :=
   value.property
+
+example (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop)
+    (value : prcFundamentalSystemAttribute.Value systems hasProperty .family)
+    (id : PoliticalSystemId) (membership : value.val id) :
+    systems id ∧ hasProperty id .socialism :=
+  value.property id membership
+
+example : systemAttributionMatches .generalSocialistFamily .family := rfl
+example : systemAttributionMatches .chineseCharacteristicFamily .family := rfl
+example : systemAttributionMatches .datedChineseCharacteristicMember .concreteSystem := rfl
+example : ¬ systemAttributionMatches .generalSocialistFamily .concreteSystem := by
+  simp [systemAttributionMatches, SystemDenotationReading.valueKind]
+example : ¬ systemAttributionMatches .datedChineseCharacteristicMember .family := by
+  simp [systemAttributionMatches, SystemDenotationReading.valueKind]
 
 @[legal_model] def prcSystemProhibitionRule : SystemProhibitionRule :=
   ⟨prcFundamentalSystemAttribute.state, .undermine, prcFundamentalSystemAttribute.admissibleClass⟩
@@ -709,11 +751,11 @@ example : exampleSystemHistory prcOrgId 20000103 = none := rfl
   { components := [
     ⟨"社会主义", "setCriterion", "这是制度子集的成员条件：该对象属于制度全集，并具有社会主义性质。", .ordinary (.setMembershipCriterion socialistSystemClass socialistSystemClass.members)⟩,
     ⟨"制度", "system", "左侧表示满足社会主义性质的制度子集，是右侧根本制度属性的值；不是某个未经识别的单一制度。", socialistSystemDefinitionReadings⟩,
-    ⟨"是", "relation", "断定制度在该国的地位，不是设立机构。", .ordinary (.predication fundamentalSystemStatement.expected)⟩,
+    ⟨"是", "relation", "赋值要求两端类型一致：一般集合或中国特色子集对应集合值；按日识别的成员对应具体制度值。不主张两集合相等，也不替读者选择解释。", .ordinary (.systemAttribution prcFundamentalSystemAttribute systemAttributionMatches)⟩,
     ⟨"中华人民共和国", "organization", "复用第1款的国家身份。", .ordinary (.organization prcOrgId)⟩,
     ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .ordinary (.possessive prcOrgId fundamentalSystemStatement.expected)⟩,
     ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位。", .ordinary (.fundamentalRole prcFundamentalSystemAttribute.role)⟩,
-    ⟨"制度", "systemAttribute", "中华人民共和国的根本制度属性，值必须是一个具体制度（PoliticalSystemId）。社会主义制度集合只限制可取的值，不是属性值；本模型不在无依据时选定某个对象。", .ordinary (.systemAttribute prcFundamentalSystemAttribute prcFundamentalSystemAttribute.admitsValue)⟩,
+    ⟨"制度", "systemAttribute", "中华人民共和国的根本制度属性有两类可能的值：制度集合（PoliticalSystemSet），或一个具体制度（PoliticalSystemId）。所选解释必须与取值类别相符，并满足社会主义性质的成员限制。", .ordinary (.systemAttribute prcFundamentalSystemAttribute prcFundamentalSystemAttribute.admitsValue prcFundamentalSystemAttribute.admitsFamily)⟩,
     ⟨"。", "punctuation", "结束制度地位陈述。", .ordinary (.sentenceEnd)⟩] }
 
 @[legal_model] def partyLeadershipComponents :
