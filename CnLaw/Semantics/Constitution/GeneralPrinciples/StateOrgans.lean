@@ -340,15 +340,21 @@ structure Article1StateNatureContext where
   concepts : Article1SystemFacts
   followsMeaning : Day → OrgId → ConceptReading → Prop
 
-private def appliesTo (record : StateNatureRecord Value)
-    (organization : TemporalOrganization) (day : Day) : Prop :=
-  record.subject = organization.id ∧ record.period.contains day = true
+/-- 查询同一组织在指定时点有据的性质。记录仍归条文所有，组织身份不复制。 -/
+@[legal_auxiliary "从时变组织按日查询本款登记的原值"]
+def stateNaturePropertyAt (organization : TemporalOrganization)
+    (record : StateNatureRecord Value) (day : Day) : Option Value :=
+  match (organization.withEvidence [] [record]).attributesAt (fun _ _ => false) () day with
+  | [entry] => some entry.value
+  | _ => none
 
 @[legal_auxiliary "国家类别和四项性质都在该时点归于同一个组织"]
 def hasRecordedStateNature (organization : TemporalOrganization) (day : Day) : Prop :=
-  appliesTo prcStateCategory organization day ∧ appliesTo prcLeadership organization day ∧
-  appliesTo prcFoundation organization day ∧ appliesTo prcPoliticalSystem organization day ∧
-  appliesTo prcIdeology organization day
+  (stateNaturePropertyAt organization prcStateCategory day).isSome = true ∧
+  (stateNaturePropertyAt organization prcLeadership day).isSome = true ∧
+  (stateNaturePropertyAt organization prcFoundation day).isSome = true ∧
+  (stateNaturePropertyAt organization prcPoliticalSystem day).isSome = true ∧
+  (stateNaturePropertyAt organization prcIdeology day).isSome = true
 
 @[legal_auxiliary "原文直接记载四项性质；不以另行选择主义的解释为前提"]
 def stateNatureOn (day : Day) : Prop :=
@@ -368,11 +374,19 @@ example (context : Article1StateNatureContext) (a b : ConceptReading) (day : Day
   ⟨⟨recorded, by simp [readings], first⟩, ⟨recorded, by simp [readings], second⟩⟩
 
 example : prcOrgId = (⟨"cn-prc"⟩ : OrgId) := rfl
-example : hasRecordedStateNature PRC 20180311 := by unfold hasRecordedStateNature appliesTo; decide
-example : hasRecordedStateNature PRC 19821204 := by unfold hasRecordedStateNature appliesTo; decide
-example : ¬ hasRecordedStateNature PRC 19821203 := by unfold hasRecordedStateNature appliesTo; decide
+example : hasRecordedStateNature PRC 20180311 := by unfold hasRecordedStateNature; decide
+example : hasRecordedStateNature PRC 19821204 := by unfold hasRecordedStateNature; decide
+example : ¬ hasRecordedStateNature PRC 19821203 := by unfold hasRecordedStateNature; decide
 example (other : TemporalOrganization) (different : other.id ≠ PRC.id) (day : Day) :
-    ¬ hasRecordedStateNature other day := fun has => different has.1.1.symm
+    ¬ hasRecordedStateNature other day := by
+  intro has
+  have missing : stateNaturePropertyAt other prcStateCategory day = none := by
+    simp [stateNaturePropertyAt, TemporalOrganization.withEvidence, TemporalObject.attributesAt,
+      TemporalProperty.entriesAt, prcStateCategory, recordStateNature, Ne.symm different]
+  simpa [missing] using has.1
+
+example : stateNaturePropertyAt PRC prcIdeology 19821204 = some .socialism := by decide
+example : stateNaturePropertyAt PRC prcIdeology 19821203 = none := by decide
 
 @[legal_model] def constitutionalStateNatureInForce :
     LegalModel (Article1StateNatureContext → Prop) :=
@@ -900,7 +914,7 @@ open CnLaw.Interpretation (Candidate)
   | .inl org => (Article1ActorScope.mk restricted false).conditionAt c.evidence c.unresolved c.day (.inl org)
   | .inr _ => False
 
-@[legal_model] def allPersonsScope : LegalModel (Candidate SystemProhibitionCase) :=
+@[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def allPersonsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "所有个人"
       scopeNote := "不要求中国国籍；也不单凭本款判断个案管辖。"
@@ -916,7 +930,7 @@ open CnLaw.Interpretation (Candidate)
       applies := personDomain false
       holds := fun c => personDomain false c ∧ isSystemProtectionCase c }⟩
 
-@[legal_model] def chineseNationalsScope : LegalModel (Candidate SystemProhibitionCase) :=
+@[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def chineseNationalsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "具有中国国籍的个人"
       scopeNote := "按行为日核对中国国籍。没有当日依据时保留条件，不按无国籍处理；候选未采纳。"
@@ -932,7 +946,7 @@ open CnLaw.Interpretation (Candidate)
       applies := personDomain true
       holds := fun c => personDomain true c ∧ isSystemProtectionCase c }⟩
 
-@[legal_model] def allOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
+@[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def allOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "所有组织"
       scopeNote := "不以在中国注册为主体条件。"
@@ -948,7 +962,7 @@ open CnLaw.Interpretation (Candidate)
       applies := organizationDomain false
       holds := fun c => organizationDomain false c ∧ isSystemProtectionCase c }⟩
 
-@[legal_model] def chinaRegisteredOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
+@[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def chinaRegisteredOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "在中国注册的组织"
       scopeNote := "按行为日核对在中国的登记。找不到当日依据不等于未注册；登记不直接决定管辖权。"
@@ -998,6 +1012,26 @@ structure Article1ProhibitionInputs where
   evidence : Article1ActorEvidence
   unresolved : Day → SystemProhibitionActor → Prop
   prohibited : Day → SystemProhibitionActor → Action → PoliticalSystemId → Prop
+
+/-- 对具体行为给出本款禁令的适用条件；不把前提不足解释为许可。 -/
+@[legal_auxiliary "按行为日核对主体、所选解释及具体制度"]
+def Article1ProhibitionInputs.appliesTo (inputs : Article1ProhibitionInputs)
+    (day : Day) (actor : SystemProhibitionActor) (action : Action) (system : PoliticalSystemId) : Prop :=
+  article1RetainedWindow.statusAt day = .inForce ∧
+    action = prcSystemProhibitionRule.action ∧
+    inputs.scope.conditionAt inputs.evidence inputs.unresolved day actor ∧
+    inputs.reading.includes inputs.interpretation day system
+
+example (inputs : Article1ProhibitionInputs) (day : Day) (actor : SystemProhibitionActor)
+    (action : Action) (system : PoliticalSystemId) (outside : article1RetainedWindow.statusAt day ≠ .inForce) :
+    ¬ inputs.appliesTo day actor action system := fun h => outside h.1
+
+example (inputs : Article1ProhibitionInputs) (day : Day) (actor : SystemProhibitionActor)
+    (action : Action) (system : PoliticalSystemId)
+    (missing : ∀ members, ¬ inputs.reading.selectsSystemsAt inputs.interpretation day members) :
+    ¬ inputs.appliesTo day actor action system := by
+  rintro ⟨_, _, _, members, selected, _⟩
+  exact missing members selected
 
 example (e : Article1ActorEvidence) (day : Day) (actor : SystemProhibitionActor) :
     (Article1ActorScope.mk false false).evidenceAt e day actor = .established := by
@@ -1050,11 +1084,11 @@ def protectionTargetCandidate (tag conclusion note : String) (reading : Article1
       applies := targetScope reading
       holds := targetScope reading }⟩
 
-@[legal_model] def generalSocialistSystemScope : LegalModel (Candidate Article1ProtectionTargetCase) :=
+@[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def generalSocialistSystemScope : LegalModel (Candidate Article1ProtectionTargetCase) :=
   protectionTargetCandidate "art1.2.system.general" "社会主义制度集合中的任何制度"
     "沿用首句同一个按时点选择的社会主义解释和归类判据；每个选择单独判断，不限定为中国当时的一项制度。" .socialistClass
 
-@[legal_model] def datedChineseCharacteristicSystemScope : LegalModel (Candidate Article1ProtectionTargetCase) :=
+@[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def datedChineseCharacteristicSystemScope : LegalModel (Candidate Article1ProtectionTargetCase) :=
   protectionTargetCandidate "art1.2.system.chinese-characteristics-at-date" "行为日的中国特色社会主义制度"
     "须识别行为日实行的制度，并同时符合所选社会主义解释和中国特色社会主义归类；只有确认后才形成单元素对象范围。" .chineseSystemAtDate
 
@@ -1265,14 +1299,42 @@ private def retainComponents {α : Type} {β : Type u} {base target : LegalModel
     OrderedSourceMapping target β :=
   ⟨mapping.components, mapping.nonempty, mapping.exactQuotation.trans same.symm⟩
 
-/-- 旧版卡片不引用2018版候选的身份；词项、查询及受保护范围仍由同一个模型定义。 -/
-private def historicProhibitionComponents : OrderedSourceMapping fundamentalSystemProhibition
-    Article1Paragraph2ReviewComponent :=
-  { components := fundamentalSystemProhibitionComponents.components.map fun c => { c with value := match c.value with
-      | .alternatives value .. | .targetAlternatives value .. => .ordinary value
-      | original => original }
-    nonempty := by decide
-    exactQuotation := by decide }
+/-- 竞争读法的判断公式可跨版复用，候选身份及引用则由所绑定的版本生成。 -/
+private def candidateInEdition (source : CnLaw.LawSource.SourceText)
+    (model : LegalModel (Candidate C)) : LegalModel (Candidate C) :=
+  let edition := source.provision.edition
+  let candidate := model.expected
+  ⟨{ model.reading with source := source },
+    { candidate with
+      id := candidate.id ++ "@" ++ edition
+      provisionId := candidate.provisionId.replace model.reading.source.provision.edition edition }⟩
+
+private def prohibitionComponentsInEdition (source : CnLaw.LawSource.SourceText) :
+    List (SourceComponent Article1Paragraph2ReviewComponent) :=
+  fundamentalSystemProhibitionComponents.components.map fun c =>
+    { c with value := match c.value with
+        | .alternatives value first second =>
+          .alternatives value (candidateInEdition source first) (candidateInEdition source second)
+        | .targetAlternatives value first second =>
+          .targetAlternatives value (candidateInEdition source first) (candidateInEdition source second)
+        | original => original }
+
+private def prohibitionAlternativesCount (source : CnLaw.LawSource.SourceText) : Nat :=
+  (prohibitionComponentsInEdition source).countP fun c => match c.value with
+    | .alternatives .. | .targetAlternatives .. => true
+    | _ => false
+
+example (source : CnLaw.LawSource.SourceText) : prohibitionAlternativesCount source = 3 := rfl
+
+example (source : CnLaw.LawSource.SourceText) (c : Article1ProtectionTargetCase) :
+    (candidateInEdition source datedChineseCharacteristicSystemScope).expected.holds c ↔
+      datedChineseCharacteristicSystemScope.expected.holds c := Iff.rfl
+
+example (first second : CnLaw.LawSource.SourceText)
+    (distinct : first.provision.edition ≠ second.provision.edition) :
+    (candidateInEdition first datedChineseCharacteristicSystemScope).reading.source.provision.edition ≠
+      (candidateInEdition second datedChineseCharacteristicSystemScope).reading.source.provision.edition :=
+  distinct
 
 @[legal_versioned_model] def article1StateNatureHistory :=
   LegalModel.Versioned.fromEditions constitutionFamily id [
@@ -1328,15 +1390,15 @@ private def historicProhibitionComponents : OrderedSourceMapping fundamentalSyst
   ] (namedProjections := [(.enacted1982, "article1ProhibitionHistory1982"), (.amended1988, "article1ProhibitionHistory1988"), (.amended1993, "article1ProhibitionHistory1993"), (.amended1999, "article1ProhibitionHistory1999"), (.amended2004, "article1ProhibitionHistory2004"), (.amended2018, "article1ProhibitionHistory2018")])
 
 @[legal_model] def article1ProhibitionHistory1982Components :
-    OrderedSourceMapping article1ProhibitionHistory1982 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory1982) historicProhibitionComponents rfl
+    OrderedSourceMapping article1ProhibitionHistory1982 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsInEdition article1ProhibitionHistory1982.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory1988Components :
-    OrderedSourceMapping article1ProhibitionHistory1988 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory1988) historicProhibitionComponents rfl
+    OrderedSourceMapping article1ProhibitionHistory1988 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsInEdition article1ProhibitionHistory1988.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory1993Components :
-    OrderedSourceMapping article1ProhibitionHistory1993 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory1993) historicProhibitionComponents rfl
+    OrderedSourceMapping article1ProhibitionHistory1993 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsInEdition article1ProhibitionHistory1993.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory1999Components :
-    OrderedSourceMapping article1ProhibitionHistory1999 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory1999) historicProhibitionComponents rfl
+    OrderedSourceMapping article1ProhibitionHistory1999 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsInEdition article1ProhibitionHistory1999.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory2004Components :
-    OrderedSourceMapping article1ProhibitionHistory2004 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory2004) historicProhibitionComponents rfl
+    OrderedSourceMapping article1ProhibitionHistory2004 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsInEdition article1ProhibitionHistory2004.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory2018Components :
     OrderedSourceMapping article1ProhibitionHistory2018 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory2018) fundamentalSystemProhibitionComponents rfl
 
@@ -1382,9 +1444,10 @@ private def historicProhibitionComponents : OrderedSourceMapping fundamentalSyst
 
 /-- 第1条第二款的禁止适用于任意组织或者个人。何谓具体破坏行为
 须有适用解释和事实，缺证时不认定发生违法。 -/
-@[legal_model] def fundamentalSystemProhibitedConduct (disruptsSystem : FactStatus) := disruptsSystem
+@[legal_auxiliary "迁移期兼容：仅匹配旧结构，不核对时点或解释，不得作法律判断"] def fundamentalSystemProhibitedConduct (disruptsSystem : FactStatus) := disruptsSystem
 
-@[legal_model] def fundamentalSystemProhibitionBinding : LegalModel (FactStatus → FactStatus) :=
+/-- 迁移期间的旧接口；只传递调用方判断，不判定宪法禁令。 -/
+@[legal_auxiliary "仅兼容旧结构匹配，不能用于法律结论"] def fundamentalSystemProhibitionBinding : LegalModel (FactStatus → FactStatus) :=
   ⟨fundamentalSystemProhibition.reading,fundamentalSystemProhibitedConduct⟩
 
 @[legal_model] def fundamentalSystemSubjects : LegalModel (List FundamentalSystemSubject) :=
@@ -1404,7 +1467,7 @@ private def historicProhibitionComponents : OrderedSourceMapping fundamentalSyst
 /-! ### 第1条第2款：同一制度的根本地位、领导特征与禁止破坏 -/
 
 
-@[legal_model] def fundamentalSystemProhibitionApplies (subject : FundamentalSystemSubject)
+@[legal_auxiliary "迁移期兼容：仅匹配旧结构，不核对时点或解释，不得作法律判断"] def fundamentalSystemProhibitionApplies (subject : FundamentalSystemSubject)
     (action : Action) (target : PoliticalSystem) (conduct : FactStatus) : FactStatus :=
   match fundamentalSystemProhibition.expected with
   | .prohibition rule =>
@@ -1412,13 +1475,13 @@ private def historicProhibitionComponents : OrderedSourceMapping fundamentalSyst
         action == rule.action && target == rule.systemKind.category then conduct else .negated
   | _ => .negated
 
-@[legal_model] def scopedSystemProhibitionApplies (instance_ : ProhibitedSystemAct)
+@[legal_auxiliary "迁移期兼容：仅匹配旧结构，不核对时点或解释，不得作法律判断"] def scopedSystemProhibitionApplies (instance_ : ProhibitedSystemAct)
     (conduct : FactStatus) : FactStatus :=
   if instance_.state == prcSystemProhibitionRule.normState &&
       instance_.action == prcSystemProhibitionRule.action &&
       instance_.target == prcSystemProhibitionRule.systemKind then conduct else .negated
 
-@[legal_model] def scopedSystemProhibitionApplicability : LegalModel (ProhibitedSystemAct → FactStatus → FactStatus) :=
+@[legal_auxiliary "迁移期兼容：仅匹配旧结构，不核对时点或解释，不得作法律判断"] def scopedSystemProhibitionApplicability : LegalModel (ProhibitedSystemAct → FactStatus → FactStatus) :=
   ⟨fundamentalSystemProhibition.reading, scopedSystemProhibitionApplies⟩
 
 example (actor : SystemProhibitionActor) (fact : FactStatus) :
@@ -1429,7 +1492,7 @@ example (actor : SystemProhibitionActor) :
       ({ prcSystemProhibitionRule.forActor actor with state := ⟨"example.other-state"⟩ }) .established =
       .negated := rfl
 
-@[legal_model] def fundamentalSystemApplicability :
+@[legal_auxiliary "迁移期兼容：仅匹配旧结构，不核对时点或解释，不得作法律判断"] def fundamentalSystemApplicability :
     LegalModel (FundamentalSystemSubject → Action → PoliticalSystem → FactStatus → FactStatus) :=
   ⟨fundamentalSystemProhibition.reading, fundamentalSystemProhibitionApplies⟩
 
@@ -1632,5 +1695,11 @@ example : fundamentalSystemProhibitionApplies .person .undermine .peoplesDemocra
 
 example : publicManagementPermitted .stateAffairs .undetermined = .undetermined := rfl
 example : fundamentalSystemProhibitedConduct .undetermined = .undetermined := rfl
+
+-- 保留到宪法迁移完成；不再为新调用方注册这些不带时点的判断。
+attribute [deprecated "Use Article1ProhibitionInputs.appliesTo with the date and selected interpretation." (since := "2026-12-16")]
+  fundamentalSystemProhibitedConduct fundamentalSystemProhibitionBinding
+  fundamentalSystemProhibitionApplies scopedSystemProhibitionApplies
+  scopedSystemProhibitionApplicability fundamentalSystemApplicability
 
 end CnLaw.Semantics.Constitution.StateInstitutions

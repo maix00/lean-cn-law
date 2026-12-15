@@ -226,7 +226,7 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
   | [ty] => return some ty
   | _ => throwError "Multiple explicit review types at the same source component"
 
-private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) := do
+private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List Json) := do
   let mut xs ← Meta.mkAppM ``LegalModel.OrderedSourceMapping.components #[mkConst decl]
   let mut rows := []
   repeat
@@ -269,12 +269,22 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
         for ref in ty.getUsedConstants ++ field.getUsedConstants do
           unless definitions.contains ref do definitions := definitions ++ [ref]
     for field in fields do
-      if let some ref := field.constName? then
-        let modelType ← Meta.whnf (← getConstInfo ref).type
-        if modelType.isAppOf ``LegalModel then
-          let payload ← Meta.whnf modelType.getAppArgs[0]!
-          if payload.isAppOf ``CnLaw.Interpretation.Candidate then
-            optionRefs := optionRefs ++ [ref.toString]
+      let modelType ← Meta.whnf (← Meta.inferType field)
+      if modelType.isAppOf ``LegalModel then
+        let candidateType ← Meta.whnf modelType.getAppArgs[0]!
+        if candidateType.isAppOf ``CnLaw.Interpretation.Candidate then
+          let v ← Meta.mkAppM ``LegalModel.expected #[field]
+          let key ← Meta.mkAppM ``CnLaw.Interpretation.Candidate.id #[v]
+          let candidateId ← Meta.evalExpr String (mkConst ``String) key
+          let known := field.constName?
+          if let some ref := known then
+            if modelTag.hasTag env ref then
+              optionRefs := optionRefs ++ [ref.toString]
+              continue
+          let ref := known.getD (.str decl candidateId)
+          let row ← exportReading field module ref modelType.getAppArgs[0]!
+          IO.println ("REVIEW EVIDENCE " ++ row.compress)
+          optionRefs := optionRefs ++ [ref.toString]
     let mut definitionRows : List Json := []
     for ref in definitions do
       if let some ix := env.getModuleIdxFor? ref then
@@ -331,7 +341,7 @@ unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := d
           IO.println ("REVIEW EVIDENCE " ++ row.compress)
       else if ty.isAppOf ``LegalModel.OrderedSourceMapping then
         if let some name := ty.getAppArgs[1]?.bind Expr.constName? then
-          let entries ← orderedSourceMappingJson decl
+          let entries ← orderedSourceMappingJson module decl
           let row := Json.mkObj [("kind", toJson ("orderedSourceMapping" : String)),
             ("module", toJson module.toString), ("declaration", toJson decl.toString),
             ("target", toJson name.toString), ("entries", toJson entries)]
