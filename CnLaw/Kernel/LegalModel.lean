@@ -374,10 +374,37 @@ structure SourceComponent (α : Type u) where
   explanation : String
   value : α
 
+/-- 同一个概念保留稳定的身份，含义由有法源的解释提供。 -/
+structure TemporalConcept (Id Meaning : Type) where
+  id : Id
+  meanings : List (LegalModel Meaning)
+
+/-- 效力窗口由法源解析器提供，缺窗口不能视为适用；
+    同日命中的解释全部保留，不在此决定优先顺位。 -/
+def TemporalConcept.meaningAt {Key Meaning : Type} (concept : TemporalConcept Key Meaning)
+    (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+    (day : TemporalValidity.Day) : List (LegalModel Meaning) :=
+  concept.meanings.filter fun model =>
+    match validity model.provision with
+    | some window => window.validInterval && decide (window.statusAt day = .inForce)
+    | none => false
+
+example {Key Meaning : Type} (concept : TemporalConcept Key Meaning) (day : TemporalValidity.Day) :
+    concept.meaningAt (fun _ => none) day = [] := by
+  simp [TemporalConcept.meaningAt]
+
+example {Key Meaning : Type} (id : Key) (left right : LegalModel Meaning) (window : TemporalValidity.ProvisionWindow)
+    (day : TemporalValidity.Day) (valid : window.validInterval = true)
+    (active : window.statusAt day = .inForce) :
+    (TemporalConcept.mk id [left, right]).meaningAt (fun _ => some window) day =
+      [left, right] := by
+  simp [TemporalConcept.meaningAt, valid, active]
+
 /-- Optional type evidence on a source component. The author supplies a real
     term, referent resolver, or dated predicate; clients do not guess from punctuation. -/
 inductive ReviewTypeBinding where
   | term {α : Type} (value : α)
+  | termInContext {Context α : Type} (value : Context → α)
   | referent {Context α : Type} (resolve : Context → Option α)
   | clauseEnd {Context : Type} (holdsAt : Context → TemporalValidity.Day → Prop)
 

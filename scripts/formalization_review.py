@@ -161,7 +161,10 @@ def display_readings(reading, paragraphs, models=None):
                          objectDefinitions=entry.get("objectDefinitions", []))
         if (review_type := entry.get("reviewType")) is not None:
             if (not isinstance(review_type, dict) or review_type.get("kind") not in {"term", "clause"}
-                    or not isinstance(review_type.get("type"), str) or not review_type["type"].strip()):
+                    or not isinstance(review_type.get("type"), str) or not review_type["type"].strip()
+                    or (review_type.get("value") is not None and not isinstance(review_type["value"], str))
+                    or not isinstance(review_type.get("parameters", []), list)
+                    or not all(isinstance(p, str) for p in review_type.get("parameters", []))):
                 raise ValueError("Invalid explicit Lean review type")
             component["reviewType"] = review_type
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',

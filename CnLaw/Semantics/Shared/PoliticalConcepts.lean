@@ -11,7 +11,7 @@ namespace CnLaw.Semantics.Shared.PoliticalConcepts
 open CnLaw.Organization
 
 @[legal_auxiliary "政治思想的共享概念，不断言任何国家奉行特定主义"]
-inductive Ideology where
+inductive IdeologyId where
   | socialism | socialismWithChineseCharacteristics
   deriving DecidableEq, Repr
 
@@ -62,6 +62,16 @@ structure PoliticalSystemId where
   key : String
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "法源绑定的主义含义：定义、必要特征和目标分别记录；制度判据由该解释给出"]
+structure IdeologyMeaning where
+  definition : String
+  necessaryTraits : List String
+  aims : List String
+  characterizes : PoliticalSystemId → Prop
+
+@[legal_auxiliary "全部主义共用同一时变概念接口"]
+abbrev Ideology := CnLaw.LegalModel.TemporalConcept IdeologyId IdeologyMeaning
+
 @[legal_auxiliary "由成员谓词表示的制度集合；不预设成员名单"]
 abbrev PoliticalSystemSet := PoliticalSystemId → Prop
 
@@ -79,17 +89,17 @@ theorem PoliticalSystemSet.restrict_subset (family : PoliticalSystemSet)
 @[legal_auxiliary "把制度集合按其具有的主义性质筛出子集；不决定成员事实"]
 structure IdeologicalSystemClass where
   category : PoliticalSystem
-  requiredProperty : Ideology
+  requiredProperty : IdeologyId
   deriving DecidableEq, Repr
 
 @[legal_auxiliary "制度类别的外延是满足该主义性质的制度子集"]
 def IdeologicalSystemClass.members (cls : IdeologicalSystemClass) (systems : PoliticalSystemSet)
-    (hasProperty : PoliticalSystemId → Ideology → Prop) : PoliticalSystemSet :=
+    (hasProperty : PoliticalSystemId → IdeologyId → Prop) : PoliticalSystemSet :=
   systems.restrict (fun id => hasProperty id cls.requiredProperty)
 
 @[legal_auxiliary "筛出的制度子集包含于制度全集"]
 theorem IdeologicalSystemClass.members_subset (cls : IdeologicalSystemClass) (systems : PoliticalSystemSet)
-    (hasProperty : PoliticalSystemId → Ideology → Prop) :
+    (hasProperty : PoliticalSystemId → IdeologyId → Prop) :
     ∀ id, cls.members systems hasProperty id → systems id :=
   systems.restrict_subset _
 

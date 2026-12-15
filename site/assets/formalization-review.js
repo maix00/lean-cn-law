@@ -113,6 +113,11 @@
     const label = explicit?.kind === "clause" ?
       t("分句类型（按日）","Clause type (by day)") : t("Lean 类型","Lean type");
     codeBlock(pair(dl,label),type);
+    if (explicit?.value) {
+      const value = pair(dl,t("Lean 值","Lean value"));
+      const inputs = explicit.parameters || [];
+      codeBlock(value,inputs.length ? inputs.join("\n")+"\n\n"+explicit.value : explicit.value);
+    }
   }
   function readingCard(r, parent, spans, editionValidity) {
     if (r.norm) {

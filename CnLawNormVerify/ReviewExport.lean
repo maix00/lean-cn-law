@@ -114,26 +114,38 @@ private unsafe def subjectEvidence (module decl : Name) (ty : Expr) : MetaM Unit
 /-- Explicit review hints carry typed Lean values. A clause's display type
     excludes its supplied context but keeps the date coordinate. -/
 private def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
+  let emit (kind : String) (ty : Expr) (value : Option String := none)
+      (parameters : List String := []) : MetaM Json := do
+    let doc ← Meta.ppExpr ty
+    pure <| Json.mkObj [("kind", toJson kind), ("type", toJson doc.pretty),
+      ("value", toJson value), ("parameters", toJson parameters)]
   let mut types : Array Json := #[]
   for field in fields do
     if (← Meta.inferType field).isConstOf ``LegalModel.ReviewTypeBinding then
       let evidence ← Meta.whnf field
       let args := evidence.getAppArgs
-      let (kind, ty) ←
-        if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then
-          pure ("term", ← Meta.inferType args.back!)
+      let row ←
+        if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then do
+          let value := args.back!
+          emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty)
+        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termInContext then do
+          Meta.lambdaTelescope args.back! fun params body => do
+            let inputs ← params.toList.mapM fun param => do
+              let decl ← param.fvarId!.getDecl
+              let rendered ← Meta.ppExpr decl.type
+              pure (decl.userName.toString ++ " : " ++ rendered.pretty)
+            emit "term" (← Meta.inferType body) (some (← Meta.ppExpr body).pretty) inputs
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.referent then
-          pure ("term", args[1]!)
+          emit "term" args[1]!
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.clauseEnd then do
           let .forallE _ _ body _ ← Meta.inferType args.back!
             | throwError "Clause type must have a context argument"
           if body.hasLooseBVars then
             throwError "Clause type must not depend on the context argument"
-          pure ("clause", body)
+          emit "clause" body
         else
           throwError "Unknown review type binding"
-      let doc ← Meta.ppExpr ty
-      types := types.push (Json.mkObj [("kind", toJson kind), ("type", toJson doc.pretty)])
+      types := types.push row
   match types.toList with
   | [] => return none
   | [ty] => return some ty
