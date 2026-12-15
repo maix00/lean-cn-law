@@ -108,7 +108,7 @@ example : communistPartyId ≠ politicalConsultativeConferenceId := by decide
 相应条文、配套法律以及外部事实另行证明。 -/
 
 open CnLaw.LegalModel
-open CnLaw.Objects (ObjectProfile PersonCollection PropertyAttribution PropertyCoordination)
+open CnLaw.Objects (PersonCollection PropertyAttribution PropertyCoordination)
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 open CnLaw.Semantics.Shared.PoliticalConcepts
 
@@ -200,6 +200,7 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
   | .workerClass => population.workerClassMembers
   | .workerPeasantAlliance => population.workerPeasantAllianceMembers
 
+/-- 只用于兼容整款 Norm 投影；逐项记录不使用这个联合类型。 -/
 @[legal_model, legal_non_action] inductive StateNatureProperty where
   | leadership (group : CollectiveConcept) (act : Action)
   | basedOn (relation : FoundationRelation OrgId CollectiveConcept) (qualifier : BasisQualifier)
@@ -214,55 +215,52 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
   | centralUnifiedLeadership | localInitiative | localEnthusiasm
   deriving DecidableEq
 
-/-- 既有的 OrgId / OrgType 不变。国家类别不算成第五项性质。 -/
-@[legal_model] abbrev StateNature := ObjectProfile OrgId OrgType StateNatureProperty
-
-@[legal_model, legal_non_action] inductive StateNatureKey where
-  | organizationType | leadership | foundation | politicalSystem | ideology
-  deriving DecidableEq
-
-@[legal_auxiliary "同一状态属性的时变键不包含属性值本身"]
-def StateNatureProperty.key : StateNatureProperty → StateNatureKey
-  | .leadership .. => .leadership
-  | .basedOn .. => .foundation
-  | .politicalSystem .. => .politicalSystem
-  | .ideology .. => .ideology
-
-@[legal_model, legal_non_action] inductive StateNatureValue where
-  | organizationType (tag : OrgType)
-  | property (value : StateNatureProperty)
-  deriving DecidableEq
-
-@[legal_auxiliary "第1款法源下对共享国家对象的属性查询视图"]
-abbrev Article1StateNatureView :=
-  TemporalObject Day OrgId StateNatureKey StateNatureValue CnLaw.LawSource.SourceText
-
 @[legal_model, legal_non_action] structure StateNatureComponent where
   binding : ReviewTypeBinding
 
 @[legal_model] def workerClass : CollectiveConcept := .workerClass
 @[legal_model] def workerPeasantAlliance : CollectiveConcept := .workerPeasantAlliance
 
-@[legal_model] def workerLeadershipProperty : StateNatureProperty := .leadership workerClass .lead
 @[legal_model] def workerPeasantFoundation : FoundationRelation OrgId CollectiveConcept :=
-  ⟨prcOrgId, workerPeasantAlliance⟩
+  ⟨PRC.id, workerPeasantAlliance⟩
 
-@[legal_model] def workerPeasantBasisProperty : StateNatureProperty :=
-  .basedOn workerPeasantFoundation .foundation
-@[legal_model] def peoplesDemocraticSystemProperty : StateNatureProperty :=
-  .politicalSystem .peoplesDemocraticDictatorship
-@[legal_model] def socialistIdeologyProperty : StateNatureProperty := .ideology .socialism
+private def stateNatureReading : ConceptReading :=
+  { source := constitutionFamily.source .amended2018 1 "1" "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
+    methods := [.literal]
+    conclusion := "中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。"
+    scopeNote := "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。" }
 
-@[legal_model] def stateNatureArticle1 : StateNature :=
-  ⟨prcOrgId, stateOrgType, [workerLeadershipProperty, workerPeasantBasisProperty,
-    peoplesDemocraticSystemProperty, socialistIdeologyProperty]⟩
+@[legal_auxiliary "只记录本版宪法表述的属性适用期间，不把版本生效日当作国家成立日"]
+def prcStateNaturePeriod : PropertyPeriod Day :=
+  PropertyPeriod.ofDays edition2018.firstDay (edition2018.ending.map Prod.fst)
+
+@[legal_auxiliary "该款指称人民民主专政这个制度概念，不要求给出某日的具体制度标识"]
+def peoplesDemocraticDictatorshipConcept : PoliticalSystemConcept :=
+  ⟨.peoplesDemocraticDictatorship, [stateNatureReading]⟩
+
+private abbrev StateNatureRecord (Value : Type) :=
+  TemporalProperty Day OrgId _root_.Unit Value CnLaw.LawSource.SourceText
+
+private def recordStateNature (value : Value) : StateNatureRecord Value :=
+  ⟨PRC.id, (), value, prcStateNaturePeriod, .recorded stateNatureReading.source⟩
+
+@[legal_auxiliary "国家类别记录，独立于四项性质"]
+def prcStateCategory := recordStateNature stateOrgType
+@[legal_auxiliary "领导性质记录：领导者与动作"]
+def prcLeadership := recordStateNature (workerClass, Action.lead)
+@[legal_auxiliary "基础性质记录：对象与构成基础的人的集合"]
+def prcFoundation := recordStateNature workerPeasantFoundation
+@[legal_auxiliary "制度性质记录"]
+def prcPoliticalSystem := recordStateNature peoplesDemocraticDictatorshipConcept.id
+@[legal_auxiliary "主义性质记录：身份固定，含义另按时点和法源查阅"]
+def prcIdeology := recordStateNature IdeologyId.socialism
 
 @[legal_model] def constitutionalStateNature : LegalModel (List StatePrinciple) :=
-  ⟨{ source := constitutionFamily.source .amended2018 1 "1" "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
-     methods := [.literal]
-     conclusion := "中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。"
-     scopeNote := "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。" },
-    stateNatureArticle1.properties.map .stateNatureProperty⟩
+  ⟨stateNatureReading, [
+    .stateNatureProperty (.leadership prcLeadership.value.1 prcLeadership.value.2),
+    .stateNatureProperty (.basedOn prcFoundation.value .foundation),
+    .stateNatureProperty (.politicalSystem prcPoliticalSystem.value),
+    .stateNatureProperty (.ideology prcIdeology.value)]⟩
 
 /-- 现有组织名称接口的两个只读视图，沿用整款的同一个 Reading，
 不新增独立引文、解释或生效日期。 -/
@@ -278,59 +276,33 @@ abbrev Article1StateNatureView :=
 @[legal_model, legal_organization] def stateOrgTypeNames : IdentityNames stateOrgTypeView :=
   ⟨["国家"], by decide, by decide, by decide, false, []⟩
 
-@[legal_auxiliary "只记录本版宪法表述的属性适用期间，不把版本生效日当作国家成立日"]
-def prcStateNaturePeriod : PropertyPeriod Day :=
-  PropertyPeriod.ofDays edition2018.firstDay (edition2018.ending.map Prod.fst)
-
-@[legal_auxiliary "第1款同一法源支持一个国家类别与四项属性，均挂接到同一稳定身份"]
-def prcStateObject : Article1StateNatureView :=
-  let subject := PRC.id
-  let basis := PropertyBasis.recorded constitutionalStateNature.reading.source
-  PRC.withEvidence [constitutionalStateNature.reading]
-    (⟨subject, .organizationType, .organizationType stateNatureArticle1.classification, prcStateNaturePeriod, basis⟩ ::
-      stateNatureArticle1.properties.map
-        (fun property => ⟨subject, property.key, .property property, prcStateNaturePeriod, basis⟩))
-
-@[legal_auxiliary "第1款按日解释所需的上下文；对象属性不再由独立回调重复提供"]
+@[legal_auxiliary "第1款按日解释所需的上下文"]
 structure Article1StateNatureContext where
   concepts : Article1SystemFacts
   followsMeaning : Day → OrgId → ConceptReading → Prop
 
-@[legal_auxiliary "按日从同一个国家对象取得各项性质；主义性质的具体含义仍须核对当日解释"]
+private def appliesTo (record : StateNatureRecord Value)
+    (organization : TemporalOrganization) (day : Day) : Prop :=
+  record.subject = organization.id ∧ record.period.contains day = true
+
+@[legal_auxiliary "国家类别和四项性质都在该时点归于同一个组织"]
+def hasRecordedStateNature (organization : TemporalOrganization) (day : Day) : Prop :=
+  appliesTo prcStateCategory organization day ∧ appliesTo prcLeadership organization day ∧
+  appliesTo prcFoundation organization day ∧ appliesTo prcPoliticalSystem organization day ∧
+  appliesTo prcIdeology organization day
+
+@[legal_auxiliary "已记录的性质与主义的当日解释分别核验"]
 def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
-  let applies := fun reading onDay => sourceInForce context.concepts.validity onDay reading.source
-  stateNatureArticle1.holds
-    (fun _ tag => prcStateObject.uniqueAttributeAt applies .organizationType day =
-      some (.organizationType tag))
-    (fun subject property =>
-      prcStateObject.uniqueAttributeAt applies property.key day = some (.property property) ∧
-        match property with
-        | .ideology id =>
-          ∃ interpretation : ConceptReading,
-            context.concepts.meaningsAt id day = [interpretation] ∧
-            context.followsMeaning day subject interpretation
-        | _ => True)
+  hasRecordedStateNature PRC day ∧
+    ∃ interpretation : ConceptReading,
+      context.concepts.meaningsAt prcIdeology.value day = [interpretation] ∧
+      context.followsMeaning day PRC.id interpretation
 
 example : prcOrgId = (⟨"cn-prc"⟩ : OrgId) := rfl
-example : prcStateObject.id = PRC.id := rfl
-example : prcStateObject.attributes.length = 5 := by decide
-example :
-    prcStateObject.uniqueAttributeAt (fun _ _ => false) .organizationType 20180311 =
-      some (.organizationType stateOrgType) := by decide
-example :
-    prcStateObject.uniqueAttributeAt (fun _ _ => false) .leadership 20180311 =
-      some (.property workerLeadershipProperty) := by decide
-example :
-    prcStateObject.uniqueAttributeAt (fun _ _ => false) .foundation 20180311 =
-      some (.property workerPeasantBasisProperty) := by decide
-example :
-    prcStateObject.uniqueAttributeAt (fun _ _ => false) .politicalSystem 20180311 =
-      some (.property peoplesDemocraticSystemProperty) := by decide
-example :
-    prcStateObject.uniqueAttributeAt (fun _ _ => false) .ideology 20180311 =
-      some (.property socialistIdeologyProperty) := by decide
-example :
-    prcStateObject.uniqueAttributeAt (fun _ _ => false) .organizationType 20180310 = none := by decide
+example : hasRecordedStateNature PRC 20180311 := by unfold hasRecordedStateNature appliesTo; decide
+example : ¬ hasRecordedStateNature PRC 20180310 := by unfold hasRecordedStateNature appliesTo; decide
+example (other : TemporalOrganization) (different : other.id ≠ PRC.id) (day : Day) :
+    ¬ hasRecordedStateNature other day := fun has => different has.1.1.symm
 
 @[legal_model] def constitutionalStateNatureInForce :
     LegalModel (Article1StateNatureContext → Prop) :=
@@ -341,31 +313,28 @@ example :
 def foundationQualifier : TemporalQualifier :=
   ⟨.foundation, [constitutionalStateNature.reading]⟩
 
-@[legal_auxiliary "该款指称人民民主专政这个制度概念，不要求给出某日的具体制度标识"]
-def peoplesDemocraticDictatorshipConcept : PoliticalSystemConcept :=
-  ⟨.peoplesDemocraticDictatorship, [constitutionalStateNature.reading]⟩
-
 @[legal_auxiliary "领导性质修饰中华人民共和国"]
-def workerLeadershipAttribution : PropertyAttribution OrgId StateNatureProperty :=
-  ⟨PRC.id, workerLeadershipProperty⟩
+def workerLeadershipAttribution : PropertyAttribution OrgId (CollectiveConcept × Action) :=
+  ⟨prcLeadership.subject, prcLeadership.value⟩
 
 @[legal_auxiliary "基础性质修饰中华人民共和国"]
-def workerPeasantBasisAttribution : PropertyAttribution OrgId StateNatureProperty :=
-  ⟨PRC.id, workerPeasantBasisProperty⟩
+def workerPeasantBasisAttribution : PropertyAttribution OrgId (FoundationRelation OrgId CollectiveConcept) :=
+  ⟨prcFoundation.subject, prcFoundation.value⟩
 
 @[legal_auxiliary "制度性质修饰中华人民共和国"]
-def peoplesDemocraticSystemAttribution : PropertyAttribution OrgId StateNatureProperty :=
-  ⟨PRC.id, peoplesDemocraticSystemProperty⟩
+def peoplesDemocraticSystemAttribution : PropertyAttribution OrgId PoliticalSystem :=
+  ⟨prcPoliticalSystem.subject, prcPoliticalSystem.value⟩
 
-@[legal_auxiliary "并列两项性质，不设二者优先级"]
-def leadershipBasisCoordination : PropertyCoordination OrgId StateNatureProperty :=
-  ⟨PRC.id, workerLeadershipProperty, workerPeasantBasisProperty⟩
+@[legal_auxiliary "并列领导与基础性质，保留两者各自的类型和顺序"]
+def leadershipBasisCoordination :
+    PropertyCoordination OrgId (CollectiveConcept × Action) (FoundationRelation OrgId CollectiveConcept) :=
+  ⟨PRC.id, prcLeadership.value, prcFoundation.value⟩
 
 @[legal_model] def constitutionalStateNatureComponents :
     OrderedSourceMapping constitutionalStateNature StateNatureComponent :=
   { components := [
       ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", ⟨.term PRC⟩⟩,
-      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term stateNatureArticle1.holds⟩⟩,
+      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term hasRecordedStateNature⟩⟩,
       ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", ⟨.termInContext (fun (population : StateNaturePopulation CnLaw.Objects.PersonId) =>
         membersOfStateNatureCollective population workerClass)⟩⟩,
       ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", ⟨.term (Action.lead)⟩⟩,
@@ -400,9 +369,9 @@ def leadershipBasisCoordination : PropertyCoordination OrgId StateNatureProperty
     decode := decodeStateNatureStatement }
 
 example : constitutionalStateNature.expected.length = 4 := by decide
-example : workerPeasantFoundation.subject = stateNatureArticle1.subject ∧
+example : workerPeasantFoundation.subject = PRC.id ∧
     workerPeasantFoundation.basis = workerPeasantAlliance := by decide
-example : workerPeasantFoundation ≠ ⟨stateNatureArticle1.subject, workerClass⟩ := by decide
+example : workerPeasantFoundation ≠ ⟨PRC.id, workerClass⟩ := by decide
 
 example : workerClass.kind ≠ workerPeasantAlliance.kind := by decide
 example {Person : Type} (population : StateNaturePopulation Person) (p : Person) :

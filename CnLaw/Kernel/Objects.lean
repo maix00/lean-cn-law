@@ -29,13 +29,6 @@ structure ObjectProfile (Identity : Type u) (Classification : Type v) (Property 
   classification : Classification
   properties : List Property
 
-/-- 对象的类别和性质归属关系；类别与性质的判准由调用方提供。 -/
-def ObjectProfile.holds (profile : ObjectProfile Identity Classification Property)
-    (hasClass : Identity → Classification → Prop)
-    (hasProperty : Identity → Property → Prop) : Prop :=
-  hasClass profile.subject profile.classification ∧
-    ∀ property ∈ profile.properties, hasProperty profile.subject property
-
 /-- 将一个有类型的性质指向它所修饰的对象，不自动推出事实或法律效果。 -/
 structure PropertyAttribution (Identity : Type u) (Property : Type v) where
   subject : Identity
@@ -43,10 +36,11 @@ structure PropertyAttribution (Identity : Type u) (Property : Type v) where
   deriving DecidableEq
 
 /-- 同一对象的两项并列性质，保留原文顺序，不强加逻辑运算或优先顺位。 -/
-structure PropertyCoordination (Identity : Type u) (Property : Type v) where
+structure PropertyCoordination (Identity : Type u) (Property : Type v)
+    (Next : Type v := Property) where
   subject : Identity
   previous : Property
-  next : Property
+  next : Next
   deriving DecidableEq
 
 end CnLaw.Objects
