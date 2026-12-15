@@ -1,0 +1,52 @@
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const en = document.documentElement.lang.startsWith("en");
+  const t = (zh, english) => en ? english : zh;
+  const index = JSON.parse(byId("formalization-cross-index").textContent);
+  const catalogue = JSON.parse(byId("cross-data").textContent);
+  const names = new Map(catalogue.batches.map(batch => [batch.id, batch.displayName]));
+  const host = document.createElement("section");
+  host.id = "formalization-review";
+  // This is an evidence mount, not a second application shell.
+  host.innerHTML = '<p id="review-scope" hidden></p><select id="provision" hidden></select>' +
+    '<div id="question-list" hidden></div><div id="statute"></div><div id="model"></div>';
+  host.hidden = true;
+  document.body.append(host);
+  const center = byId("cr-content");
+  const drawer = byId("cr-list");
+  let last = null;
+  function update() {
+    const id = new URLSearchParams(location.hash.slice(1)).get("q");
+    const next = index[id];
+    const key = next === undefined ? null : String(next);
+    const quote = Array.from(center.children).find(n => n.tagName === "BLOCKQUOTE");
+    if (key !== null && quote && !host.contains(quote)) quote.replaceWith(host);
+    else if (key !== null && !center.contains(host) && byId("cr-title")) byId("cr-title").after(host);
+    if (!host.isConnected) document.body.append(host);
+    host.hidden = key === null;
+    if (key !== null && key !== last && byId("provision").options.length) {
+      last = key;
+      byId("provision").value = key;
+      byId("provision").dispatchEvent(new Event("change"));
+    }
+    const chip = center.querySelector(".cr-demo");
+    const draft = t("形式化复核草稿", "Formalization review draft");
+    if (chip && chip.textContent !== draft) chip.textContent = draft;
+    const oldCitation = center.querySelector(".cr-citation a");
+    if (oldCitation) oldCitation.hidden = true;
+    const refresh = byId("cr-refresh");
+    if (refresh) refresh.hidden = true;
+    for (const opt of byId("cr-batch").options) {
+      const label = names.get(opt.value);
+      if (label && opt.textContent !== label) opt.textContent = label;
+    }
+  }
+  const watcher = new MutationObserver(update);
+  // Track original question navigation without watching our own evidence controls.
+  watcher.observe(center, {childList:true});
+  if (drawer) watcher.observe(byId("cr-batch"), {childList:true});
+  document.addEventListener("DOMContentLoaded", update, {once:true});
+  addEventListener("hashchange",update);
+  update();
+})();
