@@ -79,3 +79,7 @@ details button{margin:3px}
 #model { overflow-anchor: none; }
 
 body { min-height: var(--fr-retained-page-height, 100vh); }
+
+.fr-lean-projection { list-style: none; margin: .35rem 0 0; padding-inline-start: .75rem; border-inline-start: 1px solid #dfe3ec; min-width: 0; }
+.fr-lean-projection > li { margin: .25rem 0; min-width: 0; }
+.fr-lean-projection summary { cursor: pointer; font-size: .85rem; }

@@ -802,6 +802,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -871,6 +872,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.ActionVocabulary.Action",
+                    "value": "CnLaw.Semantics.Shared.ActionVocabulary.Action.lead"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipReading✝]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipAction"
             },
@@ -901,6 +919,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1013,6 +1032,27 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "feature",
+                    "premise": false,
+                    "type": "Option (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action)"
+                  },
+                  {
+                    "name": "leader",
+                    "premise": false,
+                    "type": "CnLaw.Organization.OrgId"
+                  },
+                  {
+                    "name": "act",
+                    "premise": false,
+                    "type": "CnLaw.Semantics.Shared.ActionVocabulary.Action"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "Option (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action) →\n  CnLaw.Organization.OrgId → CnLaw.Semantics.Shared.ActionVocabulary.Action → Prop",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.isLeadershipFeature"
             },
@@ -1043,6 +1083,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1135,6 +1176,23 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts"
               ],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialismWithChineseCharacteristics"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "context.2 CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialismWithChineseCharacteristics"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.Ideology",
               "value": "context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialismWithChineseCharacteristics"
             },
@@ -1165,6 +1223,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1234,6 +1293,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.Qualifiers.DegreeAdverbKind",
+                    "value": "CnLaw.Semantics.Shared.Qualifiers.DegreeAdverbKind.superlative"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.reading]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.Qualifiers.TemporalDegreeAdverb",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.superlativeAdverb"
             },
@@ -1264,6 +1340,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1333,6 +1410,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind",
+                    "value": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind.essential"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.reading]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.Qualifiers.TemporalQualifier",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.essentialQualifier"
             },
@@ -1363,6 +1457,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1438,6 +1533,55 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "degree",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "id",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.Qualifiers.DegreeAdverbKind",
+                          "value": "CnLaw.Semantics.Shared.Qualifiers.DegreeAdverbKind.superlative"
+                        },
+                        {
+                          "name": "readings",
+                          "projection": null,
+                          "type": "List CnLaw.LegalModel.ConceptReading",
+                          "value": "[CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.reading]"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.Qualifiers.TemporalDegreeAdverb",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.superlativeAdverb"
+                  },
+                  {
+                    "name": "qualifier",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "id",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind",
+                          "value": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind.essential"
+                        },
+                        {
+                          "name": "readings",
+                          "projection": null,
+                          "type": "List CnLaw.LegalModel.ConceptReading",
+                          "value": "[CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.reading]"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.Qualifiers.TemporalQualifier",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.essentialQualifier"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.Qualifiers.DegreeQualification",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.essentialFeatureQualification"
             },
@@ -1468,6 +1612,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1584,6 +1729,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1675,6 +1821,17 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts ×\n  (CnLaw.TemporalValidity.Day →\n    CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemId →\n      Option (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action))"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "day",
+                    "premise": false,
+                    "type": "CnLaw.TemporalValidity.Day"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.TemporalValidity.Day → Prop",
               "value": "(fun c => CnLaw.Semantics.Constitution.StateInstitutions.leadershipEssentialOn c.fst c.snd) context"
             },
@@ -1705,6 +1862,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
           "scopeNote": "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。",
           "source": {
@@ -1787,6 +1945,23 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts"
               ],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "context.2 CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.Ideology",
               "value": "context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
             },
@@ -1817,6 +1992,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -1916,6 +2092,17 @@
                 "reading : CnLaw.LegalModel.ConceptReading",
                 "classification : CnLaw.Semantics.Shared.PoliticalConcepts.SystemClassification reading"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "a✝",
+                    "premise": false,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemId"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemId → Prop",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.fundamentalComparisonSet systems reading classification"
             },
@@ -1946,6 +2133,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2123,6 +2311,22 @@
               ],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "socialist",
+                    "premise": false,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemSet"
+                  },
+                  {
+                    "name": "fundamental",
+                    "premise": false,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemSet"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemSet →\n  CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemSet → Prop",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.systemSetsEqual"
             },
@@ -2153,6 +2357,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2222,6 +2427,27 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "{ key := \"cn-prc\" }"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Organization.TemporalOrganization",
               "value": "CnLaw.Semantics.Shared.StateOrganizations.PRC"
             },
@@ -2252,6 +2478,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2332,6 +2559,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2407,6 +2635,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind",
+                    "value": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind.fundamental"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemStatement.reading]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.Qualifiers.TemporalQualifier",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.fundamentalQualifier"
             },
@@ -2437,6 +2682,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2519,6 +2765,7 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts × CnLaw.TemporalValidity.Day"
               ],
+              "projection": null,
               "type": "Option CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemSet",
               "value": "(fun input => input.fst.fundamentalSetOn input.snd) context"
             },
@@ -2549,6 +2796,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2625,6 +2873,17 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemStatementInputs"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "day",
+                    "premise": false,
+                    "type": "CnLaw.TemporalValidity.Day"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.TemporalValidity.Day → Prop",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemAt context"
             },
@@ -2655,6 +2914,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
           "scopeNote": "制度性质为宪法规范表述，不定义任何具体组织或制裁。",
           "source": {
@@ -2713,6 +2973,27 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "{ key := \"cn-prc\" }"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Organization.TemporalOrganization",
               "value": "CnLaw.Semantics.Shared.StateOrganizations.PRC"
             },
@@ -2743,6 +3024,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -2806,6 +3088,22 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "organization",
+                    "premise": false,
+                    "type": "CnLaw.Organization.TemporalOrganization"
+                  },
+                  {
+                    "name": "day",
+                    "premise": false,
+                    "type": "CnLaw.TemporalValidity.Day"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.Organization.TemporalOrganization → CnLaw.TemporalValidity.Day → Prop",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.hasRecordedStateNature"
             },
@@ -2836,6 +3134,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -2906,6 +3205,17 @@
               "parameters": [
                 "population : CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation CnLaw.Objects.PersonId"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "a✝",
+                    "premise": false,
+                    "type": "CnLaw.Objects.PersonId"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.Objects.PersonCollection CnLaw.Objects.PersonId",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n  CnLaw.Semantics.Constitution.StateInstitutions.workerClass"
             },
@@ -2936,6 +3246,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -2994,6 +3305,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.ActionVocabulary.Action",
+                    "value": "CnLaw.Semantics.Shared.ActionVocabulary.Action.lead"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipAction"
             },
@@ -3024,6 +3352,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3097,6 +3426,49 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "subject",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcLeadership.subject"
+                  },
+                  {
+                    "name": "property",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "fst",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass"
+                        },
+                        {
+                          "name": "snd",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
+                          "value": "{ id := CnLaw.Semantics.Shared.ActionVocabulary.Action.lead,\n  readings := [CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝] }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcLeadership.value"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipAttribution"
             },
@@ -3127,6 +3499,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3205,6 +3578,71 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "subject",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Shared.StateOrganizations.PRC.id"
+                  },
+                  {
+                    "name": "previous",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "fst",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass"
+                        },
+                        {
+                          "name": "snd",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
+                          "value": "{ id := CnLaw.Semantics.Shared.ActionVocabulary.Action.lead,\n  readings := [CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝] }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcLeadership.value"
+                  },
+                  {
+                    "name": "next",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "subject",
+                          "projection": null,
+                          "type": "CnLaw.Organization.OrgId",
+                          "value": "{ key := \"cn-prc\" }"
+                        },
+                        {
+                          "name": "basis",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcFoundation.value"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Objects.PropertyCoordination CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.leadershipBasisCoordination"
             },
@@ -3235,6 +3673,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3298,6 +3737,33 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "subject",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Shared.StateOrganizations.PRC.id"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantFoundation"
             },
@@ -3328,6 +3794,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3398,6 +3865,17 @@
               "parameters": [
                 "population : CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation CnLaw.Objects.PersonId"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "a✝",
+                    "premise": false,
+                    "type": "CnLaw.Objects.PersonId"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.Objects.PersonCollection CnLaw.Objects.PersonId",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance"
             },
@@ -3428,6 +3906,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3491,6 +3970,33 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "subject",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Shared.StateOrganizations.PRC.id"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantFoundation"
             },
@@ -3521,6 +4027,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3579,6 +4086,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind",
+                    "value": "CnLaw.Semantics.Shared.Qualifiers.QualifierKind.foundation"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNature.reading]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.Qualifiers.TemporalQualifier",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.foundationQualifier"
             },
@@ -3609,6 +4133,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3682,6 +4207,49 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "subject",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcFoundation.subject"
+                  },
+                  {
+                    "name": "property",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "subject",
+                          "projection": null,
+                          "type": "CnLaw.Organization.OrgId",
+                          "value": "{ key := \"cn-prc\" }"
+                        },
+                        {
+                          "name": "basis",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcFoundation.value"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisAttribution"
             },
@@ -3712,6 +4280,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3770,6 +4339,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem.peoplesDemocraticDictatorship"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemConcept",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticDictatorshipConcept"
             },
@@ -3800,6 +4386,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3868,6 +4455,33 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "subject",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcPoliticalSystem.subject"
+                  },
+                  {
+                    "name": "property",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem.peoplesDemocraticDictatorship"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemAttribution"
             },
@@ -3898,6 +4512,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -3963,6 +4578,23 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts"
               ],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "context.2 CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.Ideology",
               "value": "context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
             },
@@ -3993,6 +4625,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -4051,6 +4684,27 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "key",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    ((((#[].push (UInt8.ofNat 's'.val.toNat)).push (UInt8.ofNat 't'.val.toNat)).push (UInt8.ofNat 'a'.val.toNat)).push\n          (UInt8.ofNat 't'.val.toNat)).push\n      (UInt8.ofNat 'e'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"state\""
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Organization.OrgType",
               "value": "CnLaw.Semantics.Shared.PoliticalConcepts.stateOrgType"
             },
@@ -4081,6 +4735,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -4146,6 +4801,17 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1StateNatureContext"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "day",
+                    "premise": false,
+                    "type": "CnLaw.TemporalValidity.Day"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.TemporalValidity.Day → Prop",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.stateNatureOn context"
             },
@@ -4176,6 +4842,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
           "source": {
@@ -4235,6 +4902,55 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "normState",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "key",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"cn-prc\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Organization.OrgId",
+                    "value": "CnLaw.Semantics.Shared.StateOrganizations.PRC.id"
+                  },
+                  {
+                    "name": "action",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.ActionVocabulary.Action",
+                    "value": "CnLaw.Semantics.Shared.ActionVocabulary.Action.undermine"
+                  },
+                  {
+                    "name": "systemKind",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "category",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystem.socialistSystem"
+                        },
+                        {
+                          "name": "requiredProperty",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologicalSystemClass",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcFundamentalSystemAttribute.admissibleClass"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionRule",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcSystemProhibitionRule"
             },
@@ -4267,6 +4983,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -4379,6 +5096,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -4464,6 +5182,133 @@
               },
               "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+              "reviewProjection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    ((((((((((((((((((((((#[].push (UInt8.ofNat 'a'.val.toNat)).push (UInt8.ofNat 'r'.val.toNat)).push\n                                                                                      (UInt8.ofNat 't'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '.'.val.toNat)).push\n                                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                                      (UInt8.ofNat '.'.val.toNat)).push\n                                                                  (UInt8.ofNat 'o'.val.toNat)).push\n                                                              (UInt8.ofNat 'r'.val.toNat)).push\n                                                          (UInt8.ofNat 'g'.val.toNat)).push\n                                                      (UInt8.ofNat 'a'.val.toNat)).push\n                                                  (UInt8.ofNat 'n'.val.toNat)).push\n                                              (UInt8.ofNat 'i'.val.toNat)).push\n                                          (UInt8.ofNat 'z'.val.toNat)).push\n                                      (UInt8.ofNat 'a'.val.toNat)).push\n                                  (UInt8.ofNat 't'.val.toNat)).push\n                              (UInt8.ofNat 'i'.val.toNat)).push\n                          (UInt8.ofNat 'o'.val.toNat)).push\n                      (UInt8.ofNat 'n'.val.toNat)).push\n                  (UInt8.ofNat '.'.val.toNat)).push\n              (UInt8.ofNat 'a'.val.toNat)).push\n          (UInt8.ofNat 'l'.val.toNat)).push\n      (UInt8.ofNat 'l'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"art1.2.organization.all\""
+                  },
+                  {
+                    "name": "provisionId",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((#[].push (UInt8.ofNat 'c'.val.toNat)).push (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            '_'.val.toNat)).push\n                                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '_'.val.toNat)).push\n                                                                          (UInt8.ofNat '0'.val.toNat)).push\n                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                              (UInt8.ofNat ':'.val.toNat)).push\n                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                              (UInt8.ofNat '8'.val.toNat)).push\n                                          (UInt8.ofNat '-'.val.toNat)).push\n                                      (UInt8.ofNat '0'.val.toNat)).push\n                                  (UInt8.ofNat '3'.val.toNat)).push\n                              (UInt8.ofNat '-'.val.toNat)).push\n                          (UInt8.ofNat '1'.val.toNat)).push\n                      (UInt8.ofNat '1'.val.toNat)).push\n                  (UInt8.ofNat ':'.val.toNat)).push\n              (UInt8.ofNat '1'.val.toNat)).push\n          (UInt8.ofNat ':'.val.toNat)).push\n      (UInt8.ofNat '2'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"cn_01_001:2018-03-11:1:2\""
+                  },
+                  {
+                    "name": "methods",
+                    "projection": null,
+                    "type": "List CnLaw.Interpretation.Method",
+                    "value": "[CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic]"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "kind",
+                          "projection": null,
+                          "type": "CnLaw.Interpretation.AuthorityKind",
+                          "value": "CnLaw.Interpretation.AuthorityKind.statutoryText"
+                        },
+                        {
+                          "name": "sourceTitle",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"中华人民共和国宪法第1条第2款\""
+                        },
+                        {
+                          "name": "documentNumber",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        },
+                        {
+                          "name": "effectiveDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "endDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "scopeNote",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"此处仅据条文提出竞争读法，不作为有权解释。\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Interpretation.AuthorityBasis",
+                    "value": "{ kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n  scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" }"
+                  },
+                  {
+                    "name": "status",
+                    "projection": null,
+                    "type": "CnLaw.Interpretation.CandidateStatus",
+                    "value": "CnLaw.Interpretation.CandidateStatus.unverified"
+                  },
+                  {
+                    "name": "applies",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ false"
+                  },
+                  {
+                    "name": "holds",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "fun c =>\n  CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ false c ∧\n    CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c"
+                  }
+                ],
+                "kind": "structure"
+              },
               "reviewQuestion": "固定版原文是否支持现有读法「所有组织」？请核对判断范围及适用条件。",
               "scopeNote": "不以在中国注册为主体条件。",
               "sharedInterpretation": false,
@@ -4548,6 +5393,133 @@
               },
               "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+              "reviewProjection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((((((((((((((#[].push (UInt8.ofNat 'a'.val.toNat)).push (UInt8.ofNat 'r'.val.toNat)).push\n                                                                                                                                          (UInt8.ofNat\n                                                                                                                                            't'.val.toNat)).push\n                                                                                                                                      (UInt8.ofNat\n                                                                                                                                        '1'.val.toNat)).push\n                                                                                                                                  (UInt8.ofNat\n                                                                                                                                    '.'.val.toNat)).push\n                                                                                                                              (UInt8.ofNat\n                                                                                                                                '2'.val.toNat)).push\n                                                                                                                          (UInt8.ofNat\n                                                                                                                            '.'.val.toNat)).push\n                                                                                                                      (UInt8.ofNat\n                                                                                                                        'o'.val.toNat)).push\n                                                                                                                  (UInt8.ofNat\n                                                                                                                    'r'.val.toNat)).push\n                                                                                                              (UInt8.ofNat\n                                                                                                                'g'.val.toNat)).push\n                                                                                                          (UInt8.ofNat\n                                                                                                            'a'.val.toNat)).push\n                                                                                                      (UInt8.ofNat\n                                                                                                        'n'.val.toNat)).push\n                                                                                                  (UInt8.ofNat\n                                                                                                    'i'.val.toNat)).push\n                                                                                              (UInt8.ofNat\n                                                                                                'z'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            'a'.val.toNat)).push\n                                                                                      (UInt8.ofNat 't'.val.toNat)).push\n                                                                                  (UInt8.ofNat 'i'.val.toNat)).push\n                                                                              (UInt8.ofNat 'o'.val.toNat)).push\n                                                                          (UInt8.ofNat 'n'.val.toNat)).push\n                                                                      (UInt8.ofNat '.'.val.toNat)).push\n                                                                  (UInt8.ofNat 'c'.val.toNat)).push\n                                                              (UInt8.ofNat 'h'.val.toNat)).push\n                                                          (UInt8.ofNat 'i'.val.toNat)).push\n                                                      (UInt8.ofNat 'n'.val.toNat)).push\n                                                  (UInt8.ofNat 'a'.val.toNat)).push\n                                              (UInt8.ofNat '-'.val.toNat)).push\n                                          (UInt8.ofNat 'r'.val.toNat)).push\n                                      (UInt8.ofNat 'e'.val.toNat)).push\n                                  (UInt8.ofNat 'g'.val.toNat)).push\n                              (UInt8.ofNat 'i'.val.toNat)).push\n                          (UInt8.ofNat 's'.val.toNat)).push\n                      (UInt8.ofNat 't'.val.toNat)).push\n                  (UInt8.ofNat 'e'.val.toNat)).push\n              (UInt8.ofNat 'r'.val.toNat)).push\n          (UInt8.ofNat 'e'.val.toNat)).push\n      (UInt8.ofNat 'd'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"art1.2.organization.china-registered\""
+                  },
+                  {
+                    "name": "provisionId",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((#[].push (UInt8.ofNat 'c'.val.toNat)).push (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            '_'.val.toNat)).push\n                                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '_'.val.toNat)).push\n                                                                          (UInt8.ofNat '0'.val.toNat)).push\n                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                              (UInt8.ofNat ':'.val.toNat)).push\n                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                              (UInt8.ofNat '8'.val.toNat)).push\n                                          (UInt8.ofNat '-'.val.toNat)).push\n                                      (UInt8.ofNat '0'.val.toNat)).push\n                                  (UInt8.ofNat '3'.val.toNat)).push\n                              (UInt8.ofNat '-'.val.toNat)).push\n                          (UInt8.ofNat '1'.val.toNat)).push\n                      (UInt8.ofNat '1'.val.toNat)).push\n                  (UInt8.ofNat ':'.val.toNat)).push\n              (UInt8.ofNat '1'.val.toNat)).push\n          (UInt8.ofNat ':'.val.toNat)).push\n      (UInt8.ofNat '2'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"cn_01_001:2018-03-11:1:2\""
+                  },
+                  {
+                    "name": "methods",
+                    "projection": null,
+                    "type": "List CnLaw.Interpretation.Method",
+                    "value": "[CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic]"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "kind",
+                          "projection": null,
+                          "type": "CnLaw.Interpretation.AuthorityKind",
+                          "value": "CnLaw.Interpretation.AuthorityKind.statutoryText"
+                        },
+                        {
+                          "name": "sourceTitle",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"中华人民共和国宪法第1条第2款\""
+                        },
+                        {
+                          "name": "documentNumber",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        },
+                        {
+                          "name": "effectiveDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "endDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "scopeNote",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"此处仅据条文提出竞争读法，不作为有权解释。\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Interpretation.AuthorityBasis",
+                    "value": "{ kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n  scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" }"
+                  },
+                  {
+                    "name": "status",
+                    "projection": null,
+                    "type": "CnLaw.Interpretation.CandidateStatus",
+                    "value": "CnLaw.Interpretation.CandidateStatus.unverified"
+                  },
+                  {
+                    "name": "applies",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ true"
+                  },
+                  {
+                    "name": "holds",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "fun c =>\n  CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ true c ∧\n    CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c"
+                  }
+                ],
+                "kind": "structure"
+              },
               "reviewQuestion": "固定版原文是否支持现有读法「在中国注册的组织」？请核对判断范围及适用条件。",
               "scopeNote": "按行为日核对在中国的登记。找不到当日依据不等于未注册；登记不直接决定管辖权。",
               "sharedInterpretation": false,
@@ -4632,6 +5604,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -4702,6 +5675,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -4787,6 +5761,133 @@
               },
               "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+              "reviewProjection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    ((((((((((((((((#[].push (UInt8.ofNat 'a'.val.toNat)).push (UInt8.ofNat 'r'.val.toNat)).push\n                                                              (UInt8.ofNat 't'.val.toNat)).push\n                                                          (UInt8.ofNat '1'.val.toNat)).push\n                                                      (UInt8.ofNat '.'.val.toNat)).push\n                                                  (UInt8.ofNat '2'.val.toNat)).push\n                                              (UInt8.ofNat '.'.val.toNat)).push\n                                          (UInt8.ofNat 'p'.val.toNat)).push\n                                      (UInt8.ofNat 'e'.val.toNat)).push\n                                  (UInt8.ofNat 'r'.val.toNat)).push\n                              (UInt8.ofNat 's'.val.toNat)).push\n                          (UInt8.ofNat 'o'.val.toNat)).push\n                      (UInt8.ofNat 'n'.val.toNat)).push\n                  (UInt8.ofNat '.'.val.toNat)).push\n              (UInt8.ofNat 'a'.val.toNat)).push\n          (UInt8.ofNat 'l'.val.toNat)).push\n      (UInt8.ofNat 'l'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"art1.2.person.all\""
+                  },
+                  {
+                    "name": "provisionId",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((#[].push (UInt8.ofNat 'c'.val.toNat)).push (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            '_'.val.toNat)).push\n                                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '_'.val.toNat)).push\n                                                                          (UInt8.ofNat '0'.val.toNat)).push\n                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                              (UInt8.ofNat ':'.val.toNat)).push\n                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                              (UInt8.ofNat '8'.val.toNat)).push\n                                          (UInt8.ofNat '-'.val.toNat)).push\n                                      (UInt8.ofNat '0'.val.toNat)).push\n                                  (UInt8.ofNat '3'.val.toNat)).push\n                              (UInt8.ofNat '-'.val.toNat)).push\n                          (UInt8.ofNat '1'.val.toNat)).push\n                      (UInt8.ofNat '1'.val.toNat)).push\n                  (UInt8.ofNat ':'.val.toNat)).push\n              (UInt8.ofNat '1'.val.toNat)).push\n          (UInt8.ofNat ':'.val.toNat)).push\n      (UInt8.ofNat '2'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"cn_01_001:2018-03-11:1:2\""
+                  },
+                  {
+                    "name": "methods",
+                    "projection": null,
+                    "type": "List CnLaw.Interpretation.Method",
+                    "value": "[CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic]"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "kind",
+                          "projection": null,
+                          "type": "CnLaw.Interpretation.AuthorityKind",
+                          "value": "CnLaw.Interpretation.AuthorityKind.statutoryText"
+                        },
+                        {
+                          "name": "sourceTitle",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"中华人民共和国宪法第1条第2款\""
+                        },
+                        {
+                          "name": "documentNumber",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        },
+                        {
+                          "name": "effectiveDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "endDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "scopeNote",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"此处仅据条文提出竞争读法，不作为有权解释。\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Interpretation.AuthorityBasis",
+                    "value": "{ kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n  scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" }"
+                  },
+                  {
+                    "name": "status",
+                    "projection": null,
+                    "type": "CnLaw.Interpretation.CandidateStatus",
+                    "value": "CnLaw.Interpretation.CandidateStatus.unverified"
+                  },
+                  {
+                    "name": "applies",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ false"
+                  },
+                  {
+                    "name": "holds",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "fun c =>\n  CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ false c ∧\n    CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c"
+                  }
+                ],
+                "kind": "structure"
+              },
               "reviewQuestion": "固定版原文是否支持现有读法「所有个人」？请核对判断范围及适用条件。",
               "scopeNote": "不要求中国国籍；也不单凭本款判断个案管辖。",
               "sharedInterpretation": false,
@@ -4871,6 +5972,133 @@
               },
               "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+              "reviewProjection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    ((((((((((((((((((((((((((((((((#[].push (UInt8.ofNat 'a'.val.toNat)).push (UInt8.ofNat 'r'.val.toNat)).push\n                                                                                                                              (UInt8.ofNat\n                                                                                                                                't'.val.toNat)).push\n                                                                                                                          (UInt8.ofNat\n                                                                                                                            '1'.val.toNat)).push\n                                                                                                                      (UInt8.ofNat\n                                                                                                                        '.'.val.toNat)).push\n                                                                                                                  (UInt8.ofNat\n                                                                                                                    '2'.val.toNat)).push\n                                                                                                              (UInt8.ofNat\n                                                                                                                '.'.val.toNat)).push\n                                                                                                          (UInt8.ofNat\n                                                                                                            'p'.val.toNat)).push\n                                                                                                      (UInt8.ofNat\n                                                                                                        'e'.val.toNat)).push\n                                                                                                  (UInt8.ofNat\n                                                                                                    'r'.val.toNat)).push\n                                                                                              (UInt8.ofNat\n                                                                                                's'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            'o'.val.toNat)).push\n                                                                                      (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                  (UInt8.ofNat '.'.val.toNat)).push\n                                                                              (UInt8.ofNat 'c'.val.toNat)).push\n                                                                          (UInt8.ofNat 'h'.val.toNat)).push\n                                                                      (UInt8.ofNat 'i'.val.toNat)).push\n                                                                  (UInt8.ofNat 'n'.val.toNat)).push\n                                                              (UInt8.ofNat 'e'.val.toNat)).push\n                                                          (UInt8.ofNat 's'.val.toNat)).push\n                                                      (UInt8.ofNat 'e'.val.toNat)).push\n                                                  (UInt8.ofNat '-'.val.toNat)).push\n                                              (UInt8.ofNat 'n'.val.toNat)).push\n                                          (UInt8.ofNat 'a'.val.toNat)).push\n                                      (UInt8.ofNat 't'.val.toNat)).push\n                                  (UInt8.ofNat 'i'.val.toNat)).push\n                              (UInt8.ofNat 'o'.val.toNat)).push\n                          (UInt8.ofNat 'n'.val.toNat)).push\n                      (UInt8.ofNat 'a'.val.toNat)).push\n                  (UInt8.ofNat 'l'.val.toNat)).push\n              (UInt8.ofNat 'i'.val.toNat)).push\n          (UInt8.ofNat 't'.val.toNat)).push\n      (UInt8.ofNat 'y'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"art1.2.person.chinese-nationality\""
+                  },
+                  {
+                    "name": "provisionId",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((#[].push (UInt8.ofNat 'c'.val.toNat)).push (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            '_'.val.toNat)).push\n                                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '_'.val.toNat)).push\n                                                                          (UInt8.ofNat '0'.val.toNat)).push\n                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                              (UInt8.ofNat ':'.val.toNat)).push\n                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                              (UInt8.ofNat '8'.val.toNat)).push\n                                          (UInt8.ofNat '-'.val.toNat)).push\n                                      (UInt8.ofNat '0'.val.toNat)).push\n                                  (UInt8.ofNat '3'.val.toNat)).push\n                              (UInt8.ofNat '-'.val.toNat)).push\n                          (UInt8.ofNat '1'.val.toNat)).push\n                      (UInt8.ofNat '1'.val.toNat)).push\n                  (UInt8.ofNat ':'.val.toNat)).push\n              (UInt8.ofNat '1'.val.toNat)).push\n          (UInt8.ofNat ':'.val.toNat)).push\n      (UInt8.ofNat '2'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"cn_01_001:2018-03-11:1:2\""
+                  },
+                  {
+                    "name": "methods",
+                    "projection": null,
+                    "type": "List CnLaw.Interpretation.Method",
+                    "value": "[CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic]"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "kind",
+                          "projection": null,
+                          "type": "CnLaw.Interpretation.AuthorityKind",
+                          "value": "CnLaw.Interpretation.AuthorityKind.statutoryText"
+                        },
+                        {
+                          "name": "sourceTitle",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"中华人民共和国宪法第1条第2款\""
+                        },
+                        {
+                          "name": "documentNumber",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        },
+                        {
+                          "name": "effectiveDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "endDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "scopeNote",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"此处仅据条文提出竞争读法，不作为有权解释。\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Interpretation.AuthorityBasis",
+                    "value": "{ kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n  scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" }"
+                  },
+                  {
+                    "name": "status",
+                    "projection": null,
+                    "type": "CnLaw.Interpretation.CandidateStatus",
+                    "value": "CnLaw.Interpretation.CandidateStatus.unverified"
+                  },
+                  {
+                    "name": "applies",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ true"
+                  },
+                  {
+                    "name": "holds",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.SystemProhibitionCase → Prop",
+                    "value": "fun c =>\n  CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ true c ∧\n    CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c"
+                  }
+                ],
+                "kind": "structure"
+              },
               "reviewQuestion": "固定版原文是否支持现有读法「具有中国国籍的个人」？请核对判断范围及适用条件。",
               "scopeNote": "按行为日核对中国国籍。没有当日依据时保留条件，不按无国籍处理；候选未采纳。",
               "sharedInterpretation": false,
@@ -4955,6 +6183,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -5024,6 +6253,23 @@
               "examples": [],
               "kind": "term",
               "parameters": [],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.ActionVocabulary.Action",
+                    "value": "CnLaw.Semantics.Shared.ActionVocabulary.Action.undermine"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.systemProhibitionReading✝]"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.systemUnderminingAction"
             },
@@ -5056,6 +6302,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -5138,6 +6385,23 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts"
               ],
+              "projection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List CnLaw.LegalModel.ConceptReading",
+                    "value": "context.2 CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
+                  }
+                ],
+                "kind": "structure"
+              },
               "type": "CnLaw.Semantics.Shared.PoliticalConcepts.Ideology",
               "value": "context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism"
             },
@@ -5170,6 +6434,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -5265,6 +6530,133 @@
               },
               "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+              "reviewProjection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    ((((((((((((((((((((#[].push (UInt8.ofNat 'a'.val.toNat)).push (UInt8.ofNat 'r'.val.toNat)).push\n                                                                              (UInt8.ofNat 't'.val.toNat)).push\n                                                                          (UInt8.ofNat '1'.val.toNat)).push\n                                                                      (UInt8.ofNat '.'.val.toNat)).push\n                                                                  (UInt8.ofNat '2'.val.toNat)).push\n                                                              (UInt8.ofNat '.'.val.toNat)).push\n                                                          (UInt8.ofNat 's'.val.toNat)).push\n                                                      (UInt8.ofNat 'y'.val.toNat)).push\n                                                  (UInt8.ofNat 's'.val.toNat)).push\n                                              (UInt8.ofNat 't'.val.toNat)).push\n                                          (UInt8.ofNat 'e'.val.toNat)).push\n                                      (UInt8.ofNat 'm'.val.toNat)).push\n                                  (UInt8.ofNat '.'.val.toNat)).push\n                              (UInt8.ofNat 'g'.val.toNat)).push\n                          (UInt8.ofNat 'e'.val.toNat)).push\n                      (UInt8.ofNat 'n'.val.toNat)).push\n                  (UInt8.ofNat 'e'.val.toNat)).push\n              (UInt8.ofNat 'r'.val.toNat)).push\n          (UInt8.ofNat 'a'.val.toNat)).push\n      (UInt8.ofNat 'l'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"art1.2.system.general\""
+                  },
+                  {
+                    "name": "provisionId",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((#[].push (UInt8.ofNat 'c'.val.toNat)).push (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            '_'.val.toNat)).push\n                                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '_'.val.toNat)).push\n                                                                          (UInt8.ofNat '0'.val.toNat)).push\n                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                              (UInt8.ofNat ':'.val.toNat)).push\n                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                              (UInt8.ofNat '8'.val.toNat)).push\n                                          (UInt8.ofNat '-'.val.toNat)).push\n                                      (UInt8.ofNat '0'.val.toNat)).push\n                                  (UInt8.ofNat '3'.val.toNat)).push\n                              (UInt8.ofNat '-'.val.toNat)).push\n                          (UInt8.ofNat '1'.val.toNat)).push\n                      (UInt8.ofNat '1'.val.toNat)).push\n                  (UInt8.ofNat ':'.val.toNat)).push\n              (UInt8.ofNat '1'.val.toNat)).push\n          (UInt8.ofNat ':'.val.toNat)).push\n      (UInt8.ofNat '2'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"cn_01_001:2018-03-11:1:2\""
+                  },
+                  {
+                    "name": "methods",
+                    "projection": null,
+                    "type": "List CnLaw.Interpretation.Method",
+                    "value": "[CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic]"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "kind",
+                          "projection": null,
+                          "type": "CnLaw.Interpretation.AuthorityKind",
+                          "value": "CnLaw.Interpretation.AuthorityKind.statutoryText"
+                        },
+                        {
+                          "name": "sourceTitle",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"中华人民共和国宪法第1条第2款\""
+                        },
+                        {
+                          "name": "documentNumber",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        },
+                        {
+                          "name": "effectiveDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "endDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "scopeNote",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Interpretation.AuthorityBasis",
+                    "value": "{ kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\" }"
+                  },
+                  {
+                    "name": "status",
+                    "projection": null,
+                    "type": "CnLaw.Interpretation.CandidateStatus",
+                    "value": "CnLaw.Interpretation.CandidateStatus.unverified"
+                  },
+                  {
+                    "name": "applies",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.socialistClass"
+                  },
+                  {
+                    "name": "holds",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.socialistClass"
+                  }
+                ],
+                "kind": "structure"
+              },
               "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度集合中的任何制度」？请核对判断范围及适用条件。",
               "scopeNote": "按行为日核对社会主义性质，不限定为中国当时的一项制度。",
               "sharedInterpretation": false,
@@ -5359,6 +6751,133 @@
               },
               "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+              "reviewProjection": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    ((((((((((((((((((((((((((((((((((((((((((((#[].push (UInt8.ofNat 'a'.val.toNat)).push\n                                                                                                                                                                                  (UInt8.ofNat\n                                                                                                                                                                                    'r'.val.toNat)).push\n                                                                                                                                                                              (UInt8.ofNat\n                                                                                                                                                                                't'.val.toNat)).push\n                                                                                                                                                                          (UInt8.ofNat\n                                                                                                                                                                            '1'.val.toNat)).push\n                                                                                                                                                                      (UInt8.ofNat\n                                                                                                                                                                        '.'.val.toNat)).push\n                                                                                                                                                                  (UInt8.ofNat\n                                                                                                                                                                    '2'.val.toNat)).push\n                                                                                                                                                              (UInt8.ofNat\n                                                                                                                                                                '.'.val.toNat)).push\n                                                                                                                                                          (UInt8.ofNat\n                                                                                                                                                            's'.val.toNat)).push\n                                                                                                                                                      (UInt8.ofNat\n                                                                                                                                                        'y'.val.toNat)).push\n                                                                                                                                                  (UInt8.ofNat\n                                                                                                                                                    's'.val.toNat)).push\n                                                                                                                                              (UInt8.ofNat\n                                                                                                                                                't'.val.toNat)).push\n                                                                                                                                          (UInt8.ofNat\n                                                                                                                                            'e'.val.toNat)).push\n                                                                                                                                      (UInt8.ofNat\n                                                                                                                                        'm'.val.toNat)).push\n                                                                                                                                  (UInt8.ofNat\n                                                                                                                                    '.'.val.toNat)).push\n                                                                                                                              (UInt8.ofNat\n                                                                                                                                'c'.val.toNat)).push\n                                                                                                                          (UInt8.ofNat\n                                                                                                                            'h'.val.toNat)).push\n                                                                                                                      (UInt8.ofNat\n                                                                                                                        'i'.val.toNat)).push\n                                                                                                                  (UInt8.ofNat\n                                                                                                                    'n'.val.toNat)).push\n                                                                                                              (UInt8.ofNat\n                                                                                                                'e'.val.toNat)).push\n                                                                                                          (UInt8.ofNat\n                                                                                                            's'.val.toNat)).push\n                                                                                                      (UInt8.ofNat\n                                                                                                        'e'.val.toNat)).push\n                                                                                                  (UInt8.ofNat\n                                                                                                    '-'.val.toNat)).push\n                                                                                              (UInt8.ofNat\n                                                                                                'c'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            'h'.val.toNat)).push\n                                                                                      (UInt8.ofNat 'a'.val.toNat)).push\n                                                                                  (UInt8.ofNat 'r'.val.toNat)).push\n                                                                              (UInt8.ofNat 'a'.val.toNat)).push\n                                                                          (UInt8.ofNat 'c'.val.toNat)).push\n                                                                      (UInt8.ofNat 't'.val.toNat)).push\n                                                                  (UInt8.ofNat 'e'.val.toNat)).push\n                                                              (UInt8.ofNat 'r'.val.toNat)).push\n                                                          (UInt8.ofNat 'i'.val.toNat)).push\n                                                      (UInt8.ofNat 's'.val.toNat)).push\n                                                  (UInt8.ofNat 't'.val.toNat)).push\n                                              (UInt8.ofNat 'i'.val.toNat)).push\n                                          (UInt8.ofNat 'c'.val.toNat)).push\n                                      (UInt8.ofNat 's'.val.toNat)).push\n                                  (UInt8.ofNat '-'.val.toNat)).push\n                              (UInt8.ofNat 'a'.val.toNat)).push\n                          (UInt8.ofNat 't'.val.toNat)).push\n                      (UInt8.ofNat '-'.val.toNat)).push\n                  (UInt8.ofNat 'd'.val.toNat)).push\n              (UInt8.ofNat 'a'.val.toNat)).push\n          (UInt8.ofNat 't'.val.toNat)).push\n      (UInt8.ofNat 'e'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"art1.2.system.chinese-characteristics-at-date\""
+                  },
+                  {
+                    "name": "provisionId",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "toByteArray",
+                          "projection": null,
+                          "type": "ByteArray",
+                          "value": "{\n  data :=\n    (((((((((((((((((((((((#[].push (UInt8.ofNat 'c'.val.toNat)).push (UInt8.ofNat 'n'.val.toNat)).push\n                                                                                          (UInt8.ofNat\n                                                                                            '_'.val.toNat)).push\n                                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                                              (UInt8.ofNat '_'.val.toNat)).push\n                                                                          (UInt8.ofNat '0'.val.toNat)).push\n                                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                                              (UInt8.ofNat ':'.val.toNat)).push\n                                                          (UInt8.ofNat '2'.val.toNat)).push\n                                                      (UInt8.ofNat '0'.val.toNat)).push\n                                                  (UInt8.ofNat '1'.val.toNat)).push\n                                              (UInt8.ofNat '8'.val.toNat)).push\n                                          (UInt8.ofNat '-'.val.toNat)).push\n                                      (UInt8.ofNat '0'.val.toNat)).push\n                                  (UInt8.ofNat '3'.val.toNat)).push\n                              (UInt8.ofNat '-'.val.toNat)).push\n                          (UInt8.ofNat '1'.val.toNat)).push\n                      (UInt8.ofNat '1'.val.toNat)).push\n                  (UInt8.ofNat ':'.val.toNat)).push\n              (UInt8.ofNat '1'.val.toNat)).push\n          (UInt8.ofNat ':'.val.toNat)).push\n      (UInt8.ofNat '2'.val.toNat) }"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "String",
+                    "value": "\"cn_01_001:2018-03-11:1:2\""
+                  },
+                  {
+                    "name": "methods",
+                    "projection": null,
+                    "type": "List CnLaw.Interpretation.Method",
+                    "value": "[CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic]"
+                  },
+                  {
+                    "name": "basis",
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "kind",
+                          "projection": null,
+                          "type": "CnLaw.Interpretation.AuthorityKind",
+                          "value": "CnLaw.Interpretation.AuthorityKind.statutoryText"
+                        },
+                        {
+                          "name": "sourceTitle",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"中华人民共和国宪法第1条第2款\""
+                        },
+                        {
+                          "name": "documentNumber",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        },
+                        {
+                          "name": "effectiveDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "endDate",
+                          "projection": null,
+                          "type": "Option Nat",
+                          "value": "none"
+                        },
+                        {
+                          "name": "scopeNote",
+                          "projection": null,
+                          "type": "String",
+                          "value": "\"\""
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Interpretation.AuthorityBasis",
+                    "value": "{ kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\" }"
+                  },
+                  {
+                    "name": "status",
+                    "projection": null,
+                    "type": "CnLaw.Interpretation.CandidateStatus",
+                    "value": "CnLaw.Interpretation.CandidateStatus.unverified"
+                  },
+                  {
+                    "name": "applies",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.chineseSystemAtDate"
+                  },
+                  {
+                    "name": "holds",
+                    "projection": {
+                      "binders": [
+                        {
+                          "name": "a✝",
+                          "premise": false,
+                          "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase"
+                        }
+                      ],
+                      "kind": "function",
+                      "result": "Prop"
+                    },
+                    "type": "CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTargetCase → Prop",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.chineseSystemAtDate"
+                  }
+                ],
+                "kind": "structure"
+              },
               "reviewQuestion": "固定版原文是否支持现有读法「行为日的中国特色社会主义制度」？请核对判断范围及适用条件。",
               "scopeNote": "须识别同日的一项制度并确认其性质；缺该日身份时不能默认成立。",
               "sharedInterpretation": false,
@@ -5453,6 +6972,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {
@@ -5534,6 +7054,17 @@
               "parameters": [
                 "context : CnLaw.Semantics.Constitution.StateInstitutions.Article1ProhibitionInputs"
               ],
+              "projection": {
+                "binders": [
+                  {
+                    "name": "day",
+                    "premise": false,
+                    "type": "CnLaw.TemporalValidity.Day"
+                  }
+                ],
+                "kind": "function",
+                "result": "Prop"
+              },
               "type": "CnLaw.TemporalValidity.Day → Prop",
               "value": "(fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.article1ProhibitionOn c.facts c.reading\n      (c.scope.conditionAt c.evidence c.unresolved) c.prohibited)\n  context"
             },
@@ -5566,6 +7097,7 @@
           },
           "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
+          "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
           "scopeNote": "是否构成具体破坏及法律责任须另依法源认定。",
           "source": {

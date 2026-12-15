@@ -104,6 +104,34 @@
     if (outcome.source) link(t("效力依据","Validity source"),outcome.source,line);
     return line;
   }
+  function renderLeanProjection(parent, projection) {
+    if (!projection) return;
+    if (projection.kind === "structure") {
+      const fields = el("ul",null,parent);
+      fields.className = "fr-lean-projection";
+      for (const field of projection.fields) {
+        const row = el("li",null,fields);
+        codeBlock(row, `${field.name} : ${field.type}\n${field.value}`);
+        if (field.projection) {
+          const details = el("details",null,row);
+          el("summary",t("展开字段","Expand field"),details);
+          renderLeanProjection(details,field.projection);
+        }
+      }
+    } else if (projection.kind === "function" || projection.kind === "proposition") {
+      const proposition = projection.kind === "proposition";
+      const signature = el("ul",null,parent);
+      signature.className = "fr-lean-projection";
+      for (const binder of projection.binders) {
+        const row = el("li",null,signature);
+        el("span",binder.premise ? t("前提","Premise") : t("参数","Parameter"),row);
+        codeBlock(row,binder.premise ? binder.type : `${binder.name} : ${binder.type}`);
+      }
+      const result = el("li",null,signature);
+      el("span",proposition ? t("结论","Conclusion") : t("返回类型","Return type"),result);
+      codeBlock(result,projection.result);
+    }
+  }
   function leanField(dl, reading) {
     const component = reading.component;
     const explicit = component?.reviewType;
@@ -112,7 +140,11 @@
     const value = explicit ? explicit.value : reading.expectedExpression;
     const inputs = explicit?.parameters || [];
     const missing = t("未导出","Not exported");
-    codeBlock(pair(dl,t("Lean 类型","Lean type")),type || missing);
+    const typeField = pair(dl,t("Lean 类型","Lean type"));
+    codeBlock(typeField,type || missing);
+    const projection = explicit ? explicit.projection :
+      (!component || reading.candidateContextType ? reading.reviewProjection : null);
+    renderLeanProjection(typeField,projection);
     codeBlock(pair(dl,t("Lean 值","Lean value")),
       value ? (inputs.length ? inputs.join("\n")+"\n\n"+value : value) : missing);
   }
