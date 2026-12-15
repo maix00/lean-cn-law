@@ -19,7 +19,7 @@ namespace CnLaw.Semantics.Constitution.StateInstitutions
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Shared.StateOrganizations (PRC)
-open CnLaw.Semantics.Shared.Qualifiers (TemporalQualifier)
+open CnLaw.Semantics.Shared.Qualifiers (TemporalQualifier TemporalDegreeAdverb DegreeQualification)
 
 /-! ## 第1条第2款：中国共产党的指称 -/
 
@@ -679,7 +679,9 @@ def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Arti
       (formula : FundamentalSystemStatementInputs → Prop)
   | systemAttribute (designation : StateSystemAttribute)
   | datedSystemReference (reference : Article1SystemFacts → Day → PoliticalSystemId → Prop)
-  | essentialDegree (statement : Article1Paragraph2Statement)
+  | degreeAdverb (value : TemporalDegreeAdverb)
+  | essentialQualifier (value : TemporalQualifier)
+  | degreeQualification (qualification : DegreeQualification) (statement : Article1Paragraph2Statement)
   | characteristicRole (statement : Article1Paragraph2Statement) (window : ProvisionWindow)
       (formula : Article1SystemFacts → (Day → PoliticalSystemId → Option (OrgId × Action)) → Prop)
   | universalScope (window : ProvisionWindow) (formula : Article1SystemFacts → Article1ProtectionTarget →
@@ -968,14 +970,26 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
 def fundamentalQualifier : TemporalQualifier :=
   ⟨.fundamental, [fundamentalSystemStatement.reading]⟩
 
-@[legal_auxiliary "以第2款第二句的解释确定最本质一词的定性含义"]
-def mostEssentialQualifier : TemporalQualifier :=
-  ⟨.mostEssential, [partyLeadershipStatement.reading]⟩
+@[legal_auxiliary "本质性限定的是特征；其具体含义由第2款第二句的解释给出"]
+def essentialQualifier : TemporalQualifier :=
+  ⟨.essential, [partyLeadershipStatement.reading]⟩
+
+@[legal_auxiliary "最是修饰本质性的程度副词，不指定数值刻度或唯一最高项"]
+def superlativeAdverb : TemporalDegreeAdverb :=
+  ⟨.superlative, [partyLeadershipStatement.reading]⟩
+
+@[legal_auxiliary "同一法源下由程度副词与本质性限定组合而成"]
+def essentialFeatureQualification : DegreeQualification :=
+  ⟨superlativeAdverb, essentialQualifier⟩
+
+example : essentialFeatureQualification.degree.id = .superlative := rfl
+example : essentialFeatureQualification.qualifier.id = .essential := rfl
 
 -- 三个词的解释都不能从缺省的法源效力推断。
 example : foundationQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
 example : fundamentalQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
-example : mostEssentialQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
+example : essentialQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
+example : superlativeAdverb.meaningAt (fun _ => none) 20180311 = [] := rfl
 example :
     (foundationQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
 example :
@@ -983,7 +997,7 @@ example :
 example :
     (fundamentalQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
 example :
-    (mostEssentialQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
+    (essentialQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
 
 @[legal_model] def fundamentalSystemComponents :
     OrderedSourceMapping fundamentalSystemStatement Article1Paragraph2ReviewComponent :=
@@ -1010,8 +1024,9 @@ example :
     ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .ordinary (.action .lead)⟩,
     ⟨"是", "relation", "在宪法本版效力区间内的任意日期，党的领导是该日所指制度的最本质特征。", .typed (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt) (.term isLeadershipFeature)⟩,
     ⟨"中国特色社会主义", "referent", "同时核对同日中国特色社会主义的含义与当日制度身份；缺依据不补造指代。", .typed (.datedSystemReference Article1SystemFacts.chineseSystemAt) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialismWithChineseCharacteristics))⟩,
-    ⟨"最本质", "qualifier", "对特征的定性限定；按时点读取第二句解释，不转成数值门槛。", .typed (.essentialDegree partyLeadershipStatement.expected) (.term mostEssentialQualifier)⟩,
-    ⟨"的", "modification", "把最本质这一限定接到特征上。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
+    ⟨"最", "degreeAdverb", "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。", .typed (.degreeAdverb superlativeAdverb) (.term superlativeAdverb)⟩,
+    ⟨"本质", "qualifier", "本质性是对特征的定性限定；本句另由程度副词修饰它。", .typed (.essentialQualifier essentialQualifier) (.term essentialQualifier)⟩,
+    ⟨"的", "modification", "把由最和本质组合成的限定接到特征上。", .typed (.degreeQualification essentialFeatureQualification partyLeadershipStatement.expected) (.term essentialFeatureQualification)⟩,
     ⟨"特征", "relation", "明确党的领导与同日制度之间的最本质特征关系。", .ordinary (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt)⟩,
     ⟨"。", "punctuation", "领导特征分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1SystemFacts × (Day → PoliticalSystemId → Option (OrgId × Action))) => leadershipEssentialOn c.1 c.2))⟩] }
 
