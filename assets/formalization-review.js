@@ -106,12 +106,13 @@
   }
   function leanField(dl, reading) {
     const component = reading.component;
-    const types = reading.candidateContextType ? [reading.type] :
-      component?.objectTypes?.length ? component.objectTypes : [component?.valueType || reading.type];
-    const unique = [...new Set(types.filter(Boolean))];
-    if (!unique.length) return;
-    const section = pair(dl,t("Lean 类型","Lean type"));
-    for (const type of unique) codeBlock(section,type);
+    const explicit = component?.reviewType;
+    const type = explicit?.type || (reading.candidateContextType ? reading.type :
+      component?.objectTypes?.length === 1 ? component.objectTypes[0] : component?.valueType || reading.type);
+    if (!type) return;
+    const label = explicit?.kind === "clause" ?
+      t("分句类型（按日）","Clause type (by day)") : t("Lean 类型","Lean type");
+    codeBlock(pair(dl,label),type);
   }
   function readingCard(r, parent, spans, editionValidity) {
     if (r.norm) {
