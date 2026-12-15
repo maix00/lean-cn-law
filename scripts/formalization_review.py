@@ -132,7 +132,7 @@ def anchors_for(reading, paragraphs):
     return spans
 
 
-def display_readings(reading, paragraphs):
+def display_readings(reading, paragraphs, models=None):
     ordered = [m for m in reading.get("mappings", []) if m["kind"] == "orderedSourceMapping"]
     if not ordered:
         return [dict(reading, anchors=anchors_for(reading, paragraphs))]
@@ -161,6 +161,19 @@ def display_readings(reading, paragraphs):
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
                           conclusion=entry["explanation"], component=component, mappings=[],
                           expectedExpression="\n".join(entry["values"]), anchors=[anchor]))
+        declared_options = entry.get("interpretationOptions", [])
+        if declared_options and models is not None:
+            if len(declared_options) != len(set(declared_options)):
+                raise ValueError("Repeated interpretation option on the same source component")
+            options = []
+            for name in declared_options:
+                option = models.get(name)
+                if not option or option["source"] != source or "Candidate" not in option["type"]:
+                    raise ValueError(f"Interpretation {name} is not a compiled candidate with the same source")
+                options.append(dict(option, component=component, modelRevision=reading.get("modelRevision"),
+                                    anchors=[dict(anchor, mapping=name, values=[option["expectedExpression"]])],
+                                    interpretationLabel=option["conclusion"]))
+            cards[-1]["alternatives"] = options
         pos = anchor["end"]
     return cards
 
@@ -263,7 +276,9 @@ def review_question(group, paragraph, source_ref):
     l = group["location"]
     title = f'{l["law"]} · {l["article"]} · {l["edition"]} · {paragraph["number"]}'
     points = {}
-    for reading in group["readings"] + group.get("norms", []):
+    expanded_readings = [item for reading in group["readings"]
+                         for item in [reading, *reading.get("alternatives", [])]]
+    for reading in expanded_readings + group.get("norms", []):
         spans = [s for s in reading["anchors"] if s["paragraph"] == paragraph["number"]]
         source = reading["source"]
         exact_parent = source["paragraph"] == paragraph["number"]
@@ -345,13 +360,19 @@ def make_preview(root, packet, source_ref, mirror=None):
         titles.update({r["law_id"]:(r.get("short_title") or r["title_zh"])
                        for r in json.loads(catalog.read_bytes())["statutes"]})
     groups = {}
+    models = {r["declaration"]: r for r in packet["readings"] if "Candidate" in r.get("type", "")}
+    option_refs = {ref for r in packet["readings"] for m in r.get("mappings", [])
+                   if m["kind"] == "orderedSourceMapping"
+                   for e in m["entries"] for ref in e.get("interpretationOptions", [])}
     for reading in packet["readings"]:
+        if reading["declaration"] in option_refs:
+            continue
         source = reading["source"]
         key = tuple(source[k] for k in LEGAL_ID)
         group = groups.setdefault(key, dict(
             location=dict(zip(LEGAL_ID, key)), lawTitle=titles.get(key[0],key[0]), source=articles.get(key), readings=[]))
         paragraphs = (group["source"] or {}).get("paragraphs", [])
-        group["readings"].extend(display_readings(reading, paragraphs))
+        group["readings"].extend(display_readings(reading, paragraphs, models))
     for record in packet.get("normRecords", []):
         loc = {**record["location"], "edition":record["edition"]}
         key = tuple(loc[k] for k in LEGAL_ID)

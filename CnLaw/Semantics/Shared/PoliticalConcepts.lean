@@ -51,4 +51,16 @@ structure FoundationRelation (Subject Basis : Type) where
   basis : Basis
   deriving DecidableEq
 
+/-- A political system and its ideological qualifier are distinct objects. -/
+@[legal_auxiliary "制度对象与修饰它的主义；不规定任何国家的制度"]
+structure IdeologicallyQualifiedSystem where
+  system : PoliticalSystem
+  ideology : Ideology
+  deriving DecidableEq, Repr
+
+@[legal_auxiliary "在特定组织名下赋予制度地位的共享限定"]
+inductive SystemRole where
+  | fundamental
+  deriving DecidableEq, Repr
+
 end CnLaw.Semantics.Shared.PoliticalConcepts

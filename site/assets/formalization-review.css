@@ -74,3 +74,6 @@ details button{margin:3px}
 
 .fr-term[data-kind=whole-model]{background:#eef0f3;color:#383b40}
 .fr-term[data-kind=whole-model].fr-disputed{background:#ffe1be;color:#5c2a00}
+
+/* Competing readings share one source hit and independent review points. */
+.fr-term.fr-competing { text-decoration: underline dotted; text-underline-offset: 0.22em; }

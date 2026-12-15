@@ -68,7 +68,7 @@ def overlay(snapshot, rows, revision):
             binding = {**(old or {}), **fresh, "mappings": [ordered[target]], "modelRevision": revision}
             for k in ("anchors", "modelReview", "fieldProvenance"):
                 binding.pop(k, None)
-            components = display_readings(binding, paragraphs)
+            components = display_readings(binding, paragraphs, models)
             if not components or any(not c.get("component") for c in components):
                 raise ValueError(f"cannot locate the independently pinned quotation for {target}")
             readings.extend(components)

@@ -126,17 +126,30 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
     let valueDoc ← withOptions (fun o => o.setBool `pp.fullNames true) (Meta.ppExpr reduced)
     let mut objectTypes : List String := []
     let mut definitions : List Name := []
+    let mut optionRefs : List String := []
     let env ← getEnv
-    if let some ctor := reduced.getAppFn.constName? then
-      if let some (.ctorInfo info) := (← getEnv).find? ctor then
-        let fields := reduced.getAppArgs.extract info.numParams (info.numParams + info.numFields)
-        for field in fields do
-          if !(← Meta.isProof field) then
-            let ty ← Meta.inferType field
-            let fieldType ← Meta.ppExpr ty
-            objectTypes := objectTypes ++ [fieldType.pretty]
-            for ref in ty.getUsedConstants ++ field.getUsedConstants do
-              unless definitions.contains ref do definitions := definitions ++ [ref]
+    let constructorFields (e : Expr) : Array Expr := Id.run do
+      if let some ctor := e.getAppFn.constName? then
+        if let some (.ctorInfo info) := env.find? ctor then
+          return e.getAppArgs.extract info.numParams (info.numParams + info.numFields)
+      return #[]
+    let fields := constructorFields reduced
+    let nested := fields.flatMap constructorFields
+    for field in fields ++ nested do
+      if !(← Meta.isProof field) then
+        let ty ← Meta.inferType field
+        let fieldType ← Meta.ppExpr ty
+        unless objectTypes.contains fieldType.pretty do
+          objectTypes := objectTypes ++ [fieldType.pretty]
+        for ref in ty.getUsedConstants ++ field.getUsedConstants do
+          unless definitions.contains ref do definitions := definitions ++ [ref]
+    for field in fields do
+      if let some ref := field.constName? then
+        let modelType ← Meta.whnf (← getConstInfo ref).type
+        if modelType.isAppOf ``LegalModel then
+          let payload ← Meta.whnf modelType.getAppArgs[0]!
+          if payload.isAppOf ``CnLaw.Interpretation.Candidate then
+            optionRefs := optionRefs ++ [ref.toString]
     let mut definitionRows : List Json := []
     for ref in definitions do
       if let some ix := env.getModuleIdxFor? ref then
@@ -148,7 +161,8 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
             ("auxiliary", toJson note)]]
     rows := Json.mkObj [("term", toJson term), ("category", toJson category),
       ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty),
-      ("objectTypes", toJson objectTypes), ("objectDefinitions", toJson definitionRows), ("values", toJson [valueDoc.pretty])] :: rows
+      ("objectTypes", toJson objectTypes), ("objectDefinitions", toJson definitionRows),
+      ("interpretationOptions", toJson optionRefs), ("values", toJson [valueDoc.pretty])] :: rows
     xs := list.getAppArgs[2]!
   return rows.reverse
 

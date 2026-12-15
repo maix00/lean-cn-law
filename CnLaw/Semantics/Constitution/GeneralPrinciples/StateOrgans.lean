@@ -3,6 +3,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.PoliticalConcepts
+import CnLaw.Semantics.Shared.LegalIdentityRelations
 
 /-!
 # 宪法序言、第1—3、29条：政治组织、国家机关的一般分类与武装力量
@@ -253,28 +254,65 @@ example : decodeStateNatureStatement
 @[legal_model, legal_non_action] inductive FundamentalSystemSubject where
   | organization | person deriving DecidableEq
 
+@[legal_model, legal_non_action] structure StateSystemAttribute where
+  state : OrgId
+  role : SystemRole
+  value : IdeologicallyQualifiedSystem
+  deriving DecidableEq
+
+/-- 行为主体是具体的组织或个人，不是两个类别标签。 -/
+@[legal_model] abbrev SystemProhibitionActor := OrgId ⊕ CnLaw.Objects.PersonId
+
+@[legal_model, legal_non_action] structure ProhibitedSystemAct where
+  actor : SystemProhibitionActor
+  state : OrgId
+  action : Action
+  target : IdeologicallyQualifiedSystem
+  deriving DecidableEq
+
+@[legal_model, legal_non_action] structure SystemProhibitionRule where
+  normState : OrgId
+  action : Action
+  systemKind : IdeologicallyQualifiedSystem
+  deriving DecidableEq
+
+@[legal_model] def SystemProhibitionRule.forActor (rule : SystemProhibitionRule)
+    (actor : SystemProhibitionActor) : ProhibitedSystemAct :=
+  ⟨actor, rule.normState, rule.action, rule.systemKind⟩
+
+@[legal_model] def SystemProhibitionRule.forEveryEligibleActor (rule : SystemProhibitionRule)
+    (eligible : SystemProhibitionActor → Prop) (prohibited : ProhibitedSystemAct → Prop) : Prop :=
+  ∀ actor : SystemProhibitionActor, eligible actor → prohibited (rule.forActor actor)
+
+/-- 对规则所指的行为给出全称范围，不断言该行为实际发生。 -/
+@[legal_model] def SystemProhibitionRule.forEveryActor (rule : SystemProhibitionRule)
+    (prohibited : ProhibitedSystemAct → Prop) : Prop :=
+  ∀ actor : SystemProhibitionActor, prohibited (rule.forActor actor)
+
+/-- 三句各自有明确的指向；不能把思想与制度、领导特征与授权混为一谈。 -/
 @[legal_model, legal_non_action] inductive Article1Paragraph2Statement where
-  | fundamentalSystem (system : PoliticalSystem) (state : OrgId)
+  | fundamentalSystem (designation : StateSystemAttribute)
   | essentialCharacteristic (leader : OrgId) (act : Action) (tradition : Ideology)
-  | prohibition (subjects : List FundamentalSystemSubject) (act : Action) (target : PoliticalSystem)
+  | prohibition (rule : SystemProhibitionRule)
   deriving DecidableEq
 
 @[legal_model, legal_non_action] inductive Article1Paragraph2Component where
-  | system (value : PoliticalSystem)
+  | qualifiedSystem (value : IdeologicallyQualifiedSystem)
+  | ideologyModifiesSystem (relation : IdeologicallyQualifiedSystem)
   | organization (id : OrgId)
   | ideology (value : Ideology)
   | action (value : Action)
   | subjectClass (value : FundamentalSystemSubject)
   | predication (statement : Article1Paragraph2Statement)
   | possessive (state : OrgId) (statement : Article1Paragraph2Statement)
-  | fundamentalRole (statement : Article1Paragraph2Statement)
+  | fundamentalRole (role : SystemRole)
+  | systemAttribute (designation : StateSystemAttribute)
   | essentialDegree (statement : Article1Paragraph2Statement)
   | characteristicRole (statement : Article1Paragraph2Statement)
-  | universalScope (subjects : List FundamentalSystemSubject)
+  | universalScope (formula : (SystemProhibitionActor → Prop) → (ProhibitedSystemAct → Prop) → Prop)
   | disjunction (left right : FundamentalSystemSubject)
   | prohibitiveForce (statement : Article1Paragraph2Statement)
   | sentenceEnd
-  deriving DecidableEq
 
 private def socialistFundamentalReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
   {
@@ -295,24 +333,63 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
     scopeNote := "是否构成具体破坏及法律责任须另依法源认定。"
     externalFacts := ["具体行为及适用法律的破坏行为认定。"] }
 
+@[legal_model] def prcFundamentalSystemAttribute : StateSystemAttribute :=
+  ⟨prcOrgId, .fundamental, ⟨.socialistSystem, .socialism⟩⟩
+
 @[legal_model] def fundamentalSystemStatement : LegalModel Article1Paragraph2Statement :=
-  ⟨socialistFundamentalReading, .fundamentalSystem .socialistSystem prcOrgId⟩
+  ⟨socialistFundamentalReading, .fundamentalSystem prcFundamentalSystemAttribute⟩
 
 @[legal_model] def partyLeadershipStatement : LegalModel Article1Paragraph2Statement :=
   ⟨partyLeadershipReading, .essentialCharacteristic communistPartyId .lead .socialismWithChineseCharacteristics⟩
 
+@[legal_model] def prcSystemProhibitionRule : SystemProhibitionRule :=
+  ⟨prcFundamentalSystemAttribute.state, .undermine, prcFundamentalSystemAttribute.value⟩
+
 @[legal_model] def fundamentalSystemProhibition : LegalModel Article1Paragraph2Statement :=
-  ⟨systemProhibitionReading,
-    .prohibition [.organization, .person] .undermine .socialistSystem⟩
+  ⟨systemProhibitionReading, .prohibition prcSystemProhibitionRule⟩
+
+/-- 第二款的三句是同一法源下的整体；分句视图保留各自的 Norm 定位。 -/
+@[legal_model] def constitutionalArticle1Paragraph2 : LegalModel (List Article1Paragraph2Statement) :=
+  ⟨{ source := constitutionFamily.source .amended2018 1 "2"
+       (fundamentalSystemStatement.quotation ++ partyLeadershipStatement.quotation ++
+         fundamentalSystemProhibition.quotation)
+     methods := [.literal]
+     conclusion := "本款同时陈述制度地位、领导特征和保护该制度的禁止规范。"
+     scopeNote := "三句的法源和模型共同登记；本款不据此认定具体行为或制裁。" },
+    [fundamentalSystemStatement.expected, partyLeadershipStatement.expected, fundamentalSystemProhibition.expected]⟩
+
+example : constitutionalArticle1Paragraph2.quotation =
+    fundamentalSystemStatement.quotation ++ partyLeadershipStatement.quotation ++
+      fundamentalSystemProhibition.quotation := rfl
+
+@[legal_model] def constitutionalArticle1Paragraph2Mapping : EnumerationMapping constitutionalArticle1Paragraph2 :=
+  { entries := [(constitutionalArticle1Paragraph2.quotation, constitutionalArticle1Paragraph2.expected)] }
+
+@[legal_model] def fundamentalSystemUniversalFormula : LegalModel ((ProhibitedSystemAct → Prop) → Prop) :=
+  ⟨fundamentalSystemProhibition.reading, prcSystemProhibitionRule.forEveryActor⟩
+
+example (prohibited : ProhibitedSystemAct → Prop) :
+    fundamentalSystemUniversalFormula.expected prohibited ↔
+      (∀ org : OrgId, prohibited (prcSystemProhibitionRule.forActor (.inl org))) ∧
+      (∀ person : CnLaw.Objects.PersonId, prohibited (prcSystemProhibitionRule.forActor (.inr person))) := by
+  constructor
+  · intro applies
+    exact ⟨fun org => applies (.inl org), fun person => applies (.inr person)⟩
+  · intro both actor
+    cases actor with
+    | inl org => exact both.1 org
+    | inr person => exact both.2 person
 
 @[legal_model] def fundamentalSystemComponents :
     OrderedSourceMapping fundamentalSystemStatement Article1Paragraph2Component :=
   { components := [
-    ⟨"社会主义制度", "system", "本句主语是制度对象，不是第一款中的主义对象。", .system .socialistSystem⟩,
+    ⟨"社会主义", "modification", "用社会主义这一主义修饰制度，不把主义当作制度。", .ideologyModifiesSystem prcFundamentalSystemAttribute.value⟩,
+    ⟨"制度", "system", "被社会主义修饰的制度对象，是右侧属性的值。", .qualifiedSystem prcFundamentalSystemAttribute.value⟩,
     ⟨"是", "relation", "断定制度在该国的地位，不是设立机构。", .predication fundamentalSystemStatement.expected⟩,
     ⟨"中华人民共和国", "organization", "复用第1款的国家身份。", .organization prcOrgId⟩,
     ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .possessive prcOrgId fundamentalSystemStatement.expected⟩,
-    ⟨"根本制度", "qualifier", "标记制度的根本地位，不增加另一制度。", .fundamentalRole fundamentalSystemStatement.expected⟩,
+    ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位。", .fundamentalRole prcFundamentalSystemAttribute.role⟩,
+    ⟨"制度", "relation", "中华人民共和国的制度属性，其值是本句左侧的制度。", .systemAttribute prcFundamentalSystemAttribute⟩,
     ⟨"。", "punctuation", "结束制度地位陈述。", .sentenceEnd⟩] }
 
 @[legal_model] def partyLeadershipComponents :
@@ -327,17 +404,197 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
     ⟨"特征", "relation", "明确领导在该思想体系中的特征关系。", .characteristicRole partyLeadershipStatement.expected⟩,
     ⟨"。", "punctuation", "结束特征陈述。", .sentenceEnd⟩] }
 
+/-! #### 未经采纳的适用范围解释：两种个人范围、两种组织范围、两种制度对象 -/
+
+open CnLaw.Semantics.Shared.LegalIdentityRelations
+open CnLaw.Interpretation (Candidate)
+
+@[legal_model, legal_non_action] structure SystemProhibitionCase where
+  conduct : ProhibitedSystemAct
+  nationality : Nationality
+  registration : OrganizationRegistration
+  /-- 未证明归属时不能触发窄读；无归属证据不等于制度属于另一国家。 -/
+  systemBelongsTo : OrgId → Prop
+
+/-- 只固定规范来自哪一国家及行为类型；行为是否实际发生须独立认定。 -/
+@[legal_model] private def isSystemProtectionCase (c : SystemProhibitionCase) : Prop :=
+  c.conduct.state = prcOrgId ∧ c.conduct.action = .undermine ∧
+    c.conduct.target = prcFundamentalSystemAttribute.value
+
+@[legal_model] private def personDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
+  match c.conduct.actor with
+  | .inl _ => False
+  | .inr person => restricted = true → c.nationality person prcOrgId
+
+@[legal_model] private def organizationDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
+  match c.conduct.actor with
+  | .inl org => restricted = true → c.registration org prcOrgId
+  | .inr _ => False
+
+@[legal_model] private def systemDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
+  restricted = true → c.systemBelongsTo prcOrgId
+
+@[legal_model] def allPersonsScope : LegalModel (Candidate SystemProhibitionCase) :=
+  ⟨{ fundamentalSystemProhibition.reading with
+      conclusion := "所有个人"
+      scopeNote := "不要求中国国籍；也不单凭本款判断个案管辖。"
+      assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
+    { id := "art1.2.person.all"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal,.systematic]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "此处仅据条文提出竞争读法，不作为有权解释。" }
+      status := .unverified
+      applies := personDomain false
+      holds := fun c => personDomain false c ∧ isSystemProtectionCase c }⟩
+
+@[legal_model] def chineseNationalsScope : LegalModel (Candidate SystemProhibitionCase) :=
+  ⟨{ fundamentalSystemProhibition.reading with
+      conclusion := "具有中国国籍的个人"
+      scopeNote := "需证明个人具有中国国籍；原文未明载限制，本候选不视为已采纳。"
+      assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
+    { id := "art1.2.person.chinese-nationality"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal,.systematic]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "此处仅据条文提出竞争读法，不作为有权解释。" }
+      status := .unverified
+      applies := personDomain true
+      holds := fun c => personDomain true c ∧ isSystemProtectionCase c }⟩
+
+@[legal_model] def allOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
+  ⟨{ fundamentalSystemProhibition.reading with
+      conclusion := "所有组织"
+      scopeNote := "不以在中国注册为主体条件。"
+      assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
+    { id := "art1.2.organization.all"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal,.systematic]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "此处仅据条文提出竞争读法，不作为有权解释。" }
+      status := .unverified
+      applies := organizationDomain false
+      holds := fun c => organizationDomain false c ∧ isSystemProtectionCase c }⟩
+
+@[legal_model] def chinaRegisteredOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
+  ⟨{ fundamentalSystemProhibition.reading with
+      conclusion := "在中国注册的组织"
+      scopeNote := "需证明在中国注册；注册与组织身份、国籍和管辖权不等同。"
+      assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
+    { id := "art1.2.organization.china-registered"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal,.systematic]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "此处仅据条文提出竞争读法，不作为有权解释。" }
+      status := .unverified
+      applies := organizationDomain true
+      holds := fun c => organizationDomain true c ∧ isSystemProtectionCase c }⟩
+
+@[legal_model] def chinaSocialistSystemScope : LegalModel (Candidate SystemProhibitionCase) :=
+  ⟨{ fundamentalSystemProhibition.reading with
+      conclusion := "中国的社会主义制度"
+      scopeNote := "把被保护对象限定为中华人民共和国的社会主义制度，需证明该对象的国家归属。"
+      assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
+    { id := "art1.2.system.china"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal,.systematic]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "此处仅据条文提出竞争读法，不作为有权解释。" }
+      status := .unverified
+      applies := systemDomain true
+      holds := fun c => systemDomain true c ∧ isSystemProtectionCase c }⟩
+
+@[legal_model] def generalSocialistSystemScope : LegalModel (Candidate SystemProhibitionCase) :=
+  ⟨{ fundamentalSystemProhibition.reading with
+      conclusion := "一般的社会主义制度"
+      scopeNote := "不限定制度的国家归属，但规则仍是中国宪法条款，不据此推出域外管辖。"
+      assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
+    { id := "art1.2.system.general"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal,.systematic]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "此处仅据条文提出竞争读法，不作为有权解释。" }
+      status := .unverified
+      applies := systemDomain false
+      holds := fun c => systemDomain false c ∧ isSystemProtectionCase c }⟩
+
+@[legal_model] def fundamentalSystemConditionalFormula :
+    LegalModel ((SystemProhibitionActor → Prop) → (ProhibitedSystemAct → Prop) → Prop) :=
+  ⟨fundamentalSystemProhibition.reading, prcSystemProhibitionRule.forEveryEligibleActor⟩
+
+example (facts : SystemProhibitionCase) (prohibited : ProhibitedSystemAct → Prop) :
+    fundamentalSystemConditionalFormula.expected
+      (fun actor => chineseNationalsScope.expected.applies { facts with conduct := prcSystemProhibitionRule.forActor actor })
+      prohibited ↔
+      ∀ person : CnLaw.Objects.PersonId, facts.nationality person prcOrgId →
+        prohibited (prcSystemProhibitionRule.forActor (.inr person)) := by
+  constructor
+  · intro h person eligible
+    exact h (.inr person) fun _ => eligible
+  · intro h actor eligible
+    cases actor with
+    | inl org => exact False.elim eligible
+    | inr person => exact h person (eligible rfl)
+
+example (facts : SystemProhibitionCase) (prohibited : ProhibitedSystemAct → Prop) :
+    fundamentalSystemConditionalFormula.expected
+      (fun actor => chinaRegisteredOrganizationsScope.expected.applies { facts with conduct := prcSystemProhibitionRule.forActor actor })
+      prohibited ↔
+      ∀ org : OrgId, facts.registration org prcOrgId →
+        prohibited (prcSystemProhibitionRule.forActor (.inl org)) := by
+  constructor
+  · intro h org eligible
+    exact h (.inl org) fun _ => eligible
+  · intro h actor eligible
+    cases actor with
+    | inl org => exact h org (eligible rfl)
+    | inr person => exact False.elim eligible
+
+@[legal_model, legal_non_action] inductive ProhibitionReviewComponent where
+  | ordinary (value : Article1Paragraph2Component)
+  | alternatives (value : Article1Paragraph2Component)
+      (first second : LegalModel (Candidate SystemProhibitionCase))
+
+example (c : SystemProhibitionCase) (person : CnLaw.Objects.PersonId)
+    (h : c.conduct.actor = .inr person) :
+    chineseNationalsScope.expected.applies c ↔ c.nationality person prcOrgId := by
+  simp [chineseNationalsScope, personDomain, h]
+
+example (c : SystemProhibitionCase) (org : OrgId) (h : c.conduct.actor = .inl org) :
+    chinaRegisteredOrganizationsScope.expected.applies c ↔ c.registration org prcOrgId := by
+  simp [chinaRegisteredOrganizationsScope, organizationDomain, h]
+
+example (c : SystemProhibitionCase) :
+    chinaSocialistSystemScope.expected.applies c ↔ c.systemBelongsTo prcOrgId := by
+  simp [chinaSocialistSystemScope, systemDomain]
+
+example (c : SystemProhibitionCase) : generalSocialistSystemScope.expected.applies c := by
+  simp [generalSocialistSystemScope, systemDomain]
+
 @[legal_model] def fundamentalSystemProhibitionComponents :
-    OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2Component :=
+    OrderedSourceMapping fundamentalSystemProhibition ProhibitionReviewComponent :=
   { components := [
-    ⟨"禁止", "modality", "禁止的对象是后述行为，不是禁止组织或个人本身。", .prohibitiveForce fundamentalSystemProhibition.expected⟩,
-    ⟨"任何", "quantifier", "覆盖组织与个人两类主体中的任一主体。", .universalScope [.organization, .person]⟩,
-    ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .subjectClass .organization⟩,
-    ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .disjunction .organization .person⟩,
-    ⟨"个人", "subject", "与组织并列的主体类别。", .subjectClass .person⟩,
-    ⟨"破坏", "action", "禁止的动作；具体事实是否构成破坏须另核。", .action .undermine⟩,
-    ⟨"社会主义制度", "system", "被保护的制度对象，与本款首句相同。", .system .socialistSystem⟩,
-    ⟨"。", "punctuation", "结束禁止规范。", .sentenceEnd⟩] }
+    ⟨"禁止", "modality", "禁止的对象是后述行为，不是禁止组织或个人本身。", .ordinary (.prohibitiveForce fundamentalSystemProhibition.expected)⟩,
+    ⟨"任何", "quantifier", "Lean 以 ∀ 量化满足所选条件的每个具体组织或个人；该禁止属于中华人民共和国宪法，不预先选定制度的指称范围。", .ordinary (.universalScope fundamentalSystemConditionalFormula.expected)⟩,
+    ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .alternatives (.subjectClass .organization) allOrganizationsScope chinaRegisteredOrganizationsScope⟩,
+    ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .ordinary (.disjunction .organization .person)⟩,
+    ⟨"个人", "subject", "与组织并列的主体类别。", .alternatives (.subjectClass .person) allPersonsScope chineseNationalsScope⟩,
+    ⟨"破坏", "action", "禁止的动作；具体事实是否构成破坏须另核。", .ordinary (.action .undermine)⟩,
+    ⟨"社会主义", "modification", "同本款首句，社会主义修饰被保护的制度。", .ordinary (.ideologyModifiesSystem prcSystemProhibitionRule.systemKind)⟩,
+    ⟨"制度", "system", "下列两种解释竞争：限于中国的社会主义制度，或不限定国家归属。", .alternatives (.qualifiedSystem prcSystemProhibitionRule.systemKind) chinaSocialistSystemScope generalSocialistSystemScope⟩,
+    ⟨"。", "punctuation", "结束禁止规范。", .ordinary (.sentenceEnd)⟩] }
 
 @[legal_model] def socialistFundamentalSystem : LegalModel (List StatePrinciple) :=
   ⟨fundamentalSystemStatement.reading,
@@ -389,7 +646,7 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
 @[legal_model] def fundamentalSystemSubjects : LegalModel (List FundamentalSystemSubject) :=
   ⟨fundamentalSystemProhibition.reading,
     match fundamentalSystemProhibition.expected with
-    | .prohibition subjects _ _ => subjects
+    | .prohibition _ => [.organization, .person]
     | _ => []⟩
 
 @[legal_model] def fundamentalSystemSubjectsMapping : EnumerationMapping fundamentalSystemSubjects :=
@@ -402,13 +659,31 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
 
 /-! ### 第1条第2款：同一制度的根本地位、领导特征与禁止破坏 -/
 
-/-- 三句各自有明确的指向；不能把思想与制度、领导特征与授权混为一谈。 -/
+
 @[legal_model] def fundamentalSystemProhibitionApplies (subject : FundamentalSystemSubject)
     (action : Action) (target : PoliticalSystem) (conduct : FactStatus) : FactStatus :=
   match fundamentalSystemProhibition.expected with
-  | .prohibition subjects prohibited protectedSystem =>
-    if subjects.contains subject && action == prohibited && target == protectedSystem then conduct else .negated
+  | .prohibition rule =>
+    if ([.organization, .person] : List FundamentalSystemSubject).contains subject &&
+        action == rule.action && target == rule.systemKind.system then conduct else .negated
   | _ => .negated
+
+@[legal_model] def scopedSystemProhibitionApplies (instance_ : ProhibitedSystemAct)
+    (conduct : FactStatus) : FactStatus :=
+  if instance_.state == prcSystemProhibitionRule.normState &&
+      instance_.action == prcSystemProhibitionRule.action &&
+      instance_.target == prcSystemProhibitionRule.systemKind then conduct else .negated
+
+@[legal_model] def scopedSystemProhibitionApplicability : LegalModel (ProhibitedSystemAct → FactStatus → FactStatus) :=
+  ⟨fundamentalSystemProhibition.reading, scopedSystemProhibitionApplies⟩
+
+example (actor : SystemProhibitionActor) (fact : FactStatus) :
+    scopedSystemProhibitionApplies (prcSystemProhibitionRule.forActor actor) fact = fact := rfl
+
+example (actor : SystemProhibitionActor) :
+    scopedSystemProhibitionApplies
+      ({ prcSystemProhibitionRule.forActor actor with state := ⟨"example.other-state"⟩ }) .established =
+      .negated := rfl
 
 @[legal_model] def fundamentalSystemApplicability :
     LegalModel (FundamentalSystemSubject → Action → PoliticalSystem → FactStatus → FactStatus) :=
