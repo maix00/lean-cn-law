@@ -213,9 +213,29 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
 /-- 既有的 OrgId / OrgType 不变。国家类别不算成第五项性质。 -/
 @[legal_model] abbrev StateNature := ObjectProfile OrgId OrgType StateNatureProperty
 
+@[legal_model, legal_non_action] inductive StateNatureKey where
+  | organizationType | leadership | foundation | politicalSystem | ideology
+  deriving DecidableEq
+
+@[legal_auxiliary "同一状态属性的时变键不包含属性值本身"]
+def StateNatureProperty.key : StateNatureProperty → StateNatureKey
+  | .leadership .. => .leadership
+  | .basedOn .. => .foundation
+  | .politicalSystem .. => .politicalSystem
+  | .ideology .. => .ideology
+
+@[legal_model, legal_non_action] inductive StateNatureValue where
+  | organizationType (tag : OrgType)
+  | property (value : StateNatureProperty)
+  deriving DecidableEq
+
+@[legal_auxiliary "以原有组织 ID 为身份的时变国家对象"]
+abbrev Article1StateObject :=
+  TemporalObject Day OrgId StateNatureKey StateNatureValue CnLaw.LawSource.SourceText
+
 @[legal_model, legal_non_action] inductive StateNatureComponent where
-  | organization (id : OrgId)
-  | propertyPredication (subject : OrgId)
+  | organization (value : Article1StateObject) (binding : ReviewTypeBinding)
+  | propertyPredication (value : Article1StateObject)
   | organizationType (tag : OrgType)
   | collective (group : CollectiveConcept) (kind : CollectiveKind) (valid : group.kind = kind)
   | action (act : Action)
@@ -265,23 +285,57 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
 @[legal_model, legal_organization] def stateOrgTypeNames : IdentityNames stateOrgTypeView :=
   ⟨["国家"], by decide, by decide, by decide, false, []⟩
 
-@[legal_auxiliary "第1款可复用的按日输入；组织身份不因属性和解释变更而重建"]
+@[legal_auxiliary "只记录本版宪法表述的属性适用期间，不把版本生效日当作国家成立日"]
+def prcStateNaturePeriod : PropertyPeriod Day :=
+  PropertyPeriod.ofDays edition2018.firstDay (edition2018.ending.map Prod.fst)
+
+@[legal_auxiliary "第1款同一法源支持一个国家类别与四项属性，均挂接到同一稳定身份"]
+def prcStateObject : Article1StateObject :=
+  let subject := stateNatureArticle1.subject
+  let basis := PropertyBasis.recorded constitutionalStateNature.reading.source
+  ⟨subject, [constitutionalStateNature.reading],
+    ⟨subject, .organizationType, .organizationType stateNatureArticle1.classification, prcStateNaturePeriod, basis⟩ ::
+      stateNatureArticle1.properties.map
+        (fun property => ⟨subject, property.key, .property property, prcStateNaturePeriod, basis⟩)⟩
+
+@[legal_auxiliary "第1款按日解释所需的上下文；对象属性不再由独立回调重复提供"]
 structure Article1StateNatureContext where
   concepts : Article1SystemFacts
-  organizationType : Day → OrgId → OrgType → Prop
-  satisfies : Day → OrgId → StateNatureProperty → Prop
   followsMeaning : Day → OrgId → ConceptReading → Prop
 
-@[legal_auxiliary "对国家主体逐项判断：主义性质取自当天有唯一法源支持的含义"]
+@[legal_auxiliary "按日从同一个国家对象取得各项性质；主义性质的具体含义仍须核对当日解释"]
 def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
-  context.organizationType day prcOrgId stateOrgType ∧
+  let applies := fun reading onDay => sourceInForce context.concepts.validity onDay reading.source
+  prcStateObject.uniqueAttributeAt applies .organizationType day =
+      some (.organizationType stateNatureArticle1.classification) ∧
     ∀ property ∈ stateNatureArticle1.properties,
-      match property with
-      | .ideology id =>
-        ∃ interpretation : ConceptReading,
-          context.concepts.meaningsAt id day = [interpretation] ∧
-          context.followsMeaning day prcOrgId interpretation
-      | other => context.satisfies day prcOrgId other
+      prcStateObject.uniqueAttributeAt applies property.key day = some (.property property) ∧
+        match property with
+        | .ideology id =>
+          ∃ interpretation : ConceptReading,
+            context.concepts.meaningsAt id day = [interpretation] ∧
+            context.followsMeaning day prcStateObject.id interpretation
+        | _ => True
+
+example : prcStateObject.id = prcOrgId := rfl
+example : prcStateObject.attributes.length = 5 := by decide
+example :
+    prcStateObject.uniqueAttributeAt (fun _ _ => false) .organizationType 20180311 =
+      some (.organizationType stateOrgType) := by decide
+example :
+    prcStateObject.uniqueAttributeAt (fun _ _ => false) .leadership 20180311 =
+      some (.property workerLeadershipProperty) := by decide
+example :
+    prcStateObject.uniqueAttributeAt (fun _ _ => false) .foundation 20180311 =
+      some (.property workerPeasantBasisProperty) := by decide
+example :
+    prcStateObject.uniqueAttributeAt (fun _ _ => false) .politicalSystem 20180311 =
+      some (.property peoplesDemocraticSystemProperty) := by decide
+example :
+    prcStateObject.uniqueAttributeAt (fun _ _ => false) .ideology 20180311 =
+      some (.property socialistIdeologyProperty) := by decide
+example :
+    prcStateObject.uniqueAttributeAt (fun _ _ => false) .organizationType 20180310 = none := by decide
 
 @[legal_model] def constitutionalStateNatureInForce :
     LegalModel (Article1StateNatureContext → Prop) :=
@@ -291,8 +345,8 @@ def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
 @[legal_model] def constitutionalStateNatureComponents :
     OrderedSourceMapping constitutionalStateNature StateNatureComponent :=
   { components := [
-      ⟨"中华人民共和国", "organization", "被赋予类别及四项性质的同一组织。", .organization stateNatureArticle1.subject⟩,
-      ⟨"是", "relation", "将国家类别和四项性质赋予该组织。", .propertyPredication stateNatureArticle1.subject⟩,
+      ⟨"中华人民共和国", "organization", "同一国家对象：身份为 prcOrgId，国家类别和四项性质按日期查阅；这不是国家的成立日期。", .organization prcStateObject (.term prcStateObject)⟩,
+      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", .propertyPredication prcStateObject⟩,
       ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", .collective workerClass .socialClass rfl⟩,
       ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", .action .lead⟩,
       ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerLeadershipProperty⟩⟩,
