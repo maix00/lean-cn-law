@@ -201,7 +201,9 @@
         modification:t("修饰关系","Modification"), coordination:t("并列关系","Coordination"), ideology:t("主义","Ideology"),
         system:t("制度集合","System family"), setCriterion:t("子集成员条件","Subset membership criterion"), punctuation:t("标点","Punctuation")
       };
-      pair(dl,t("模型类别","Component category"),labels[r.component.category]||r.component.category,true);
+      if (!r.interpretationLabel) {
+        pair(dl,t("模型类别","Component category"),labels[r.component.category]||r.component.category,true);
+      }
     }
     pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "",true);
     pair(dl, t("适用范围", "Scope"), r.scopeNote || "",true);
