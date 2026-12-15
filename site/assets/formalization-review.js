@@ -116,6 +116,17 @@
     codeBlock(pair(dl,t("Lean 值","Lean value")),
       value ? (inputs.length ? inputs.join("\n")+"\n\n"+value : value) : missing);
   }
+  const sourceCategoryLabels = {
+    action:t("动作","Action"), collective:t("人的集合","Collection of persons"),
+    coordination:t("并列关系","Coordination"), degreeAdverb:t("程度副词","Degree adverb"),
+    ideology:t("主义","Ideology"), modality:t("规范模态","Modality"),
+    modification:t("修饰关系","Modification"), organization:t("组织","Organization"),
+    organizationType:t("组织类别","Organization category"), punctuation:t("标点","Punctuation"),
+    qualifier:t("限定词","Qualifier"), quantifier:t("量词","Quantifier"),
+    referent:t("所指","Referent"), relation:t("关系","Relation"),
+    setCriterion:t("集合判据","Set criterion"), subject:t("主体","Subject"),
+    system:t("制度","System"), systemAttribute:t("制度属性","System attribute")
+  };
   function readingCard(r, parent, spans, editionValidity) {
     if (r.norm) {
       const n=r.norm, f=n.fields;
@@ -140,6 +151,9 @@
     }
     compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
+    const sourceCategory = r.component?.category;
+    if (sourceCategory) pair(dl,t("类别","Category"),
+      sourceCategoryLabels[sourceCategory] || sourceCategory);
     const roleText = r.component?.roleText;
     if (r.conclusion && r.conclusion !== roleText) {
       pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,true);

@@ -237,19 +237,8 @@ def StateNatureProperty.key : StateNatureProperty → StateNatureKey
 abbrev Article1StateNatureView :=
   TemporalObject Day OrgId StateNatureKey StateNatureValue CnLaw.LawSource.SourceText
 
-@[legal_model, legal_non_action] inductive StateNatureComponent where
-  | organization (value : TemporalOrganization) (binding : ReviewTypeBinding)
-  | propertyPredication (value : Article1StateNatureView)
-  | organizationType (tag : OrgType)
-  | collective (group : CollectiveConcept) (kind : CollectiveKind) (valid : group.kind = kind)
-  | action (act : Action)
-  | basisFrame (relation : FoundationRelation OrgId CollectiveConcept)
-  | qualifier (qualifier : TemporalQualifier) (binding : ReviewTypeBinding)
-  | system (system : PoliticalSystem)
-  | ideology (ideology : IdeologyId) (value : ReviewTypeBinding)
-  | modifies (relation : PropertyAttribution OrgId StateNatureProperty)
-  | coordinates (relation : PropertyCoordination OrgId StateNatureProperty)
-  | sentenceEnd (binding : ReviewTypeBinding)
+@[legal_model, legal_non_action] structure StateNatureComponent where
+  binding : ReviewTypeBinding
 
 @[legal_model] def workerClass : CollectiveConcept := .workerClass
 @[legal_model] def workerPeasantAlliance : CollectiveConcept := .workerPeasantAlliance
@@ -310,16 +299,17 @@ structure Article1StateNatureContext where
 @[legal_auxiliary "按日从同一个国家对象取得各项性质；主义性质的具体含义仍须核对当日解释"]
 def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
   let applies := fun reading onDay => sourceInForce context.concepts.validity onDay reading.source
-  prcStateObject.uniqueAttributeAt applies .organizationType day =
-      some (.organizationType stateNatureArticle1.classification) ∧
-    ∀ property ∈ stateNatureArticle1.properties,
+  stateNatureArticle1.holds
+    (fun _ tag => prcStateObject.uniqueAttributeAt applies .organizationType day =
+      some (.organizationType tag))
+    (fun subject property =>
       prcStateObject.uniqueAttributeAt applies property.key day = some (.property property) ∧
         match property with
         | .ideology id =>
           ∃ interpretation : ConceptReading,
             context.concepts.meaningsAt id day = [interpretation] ∧
-            context.followsMeaning day prcStateObject.id interpretation
-        | _ => True
+            context.followsMeaning day subject interpretation
+        | _ => True)
 
 example : prcOrgId = (⟨"cn-prc"⟩ : OrgId) := rfl
 example : prcStateObject.id = PRC.id := rfl
@@ -351,25 +341,47 @@ example :
 def foundationQualifier : TemporalQualifier :=
   ⟨.foundation, [constitutionalStateNature.reading]⟩
 
+@[legal_auxiliary "该款指称人民民主专政这个制度概念，不要求给出某日的具体制度标识"]
+def peoplesDemocraticDictatorshipConcept : PoliticalSystemConcept :=
+  ⟨.peoplesDemocraticDictatorship, [constitutionalStateNature.reading]⟩
+
+@[legal_auxiliary "领导性质修饰中华人民共和国"]
+def workerLeadershipAttribution : PropertyAttribution OrgId StateNatureProperty :=
+  ⟨PRC.id, workerLeadershipProperty⟩
+
+@[legal_auxiliary "基础性质修饰中华人民共和国"]
+def workerPeasantBasisAttribution : PropertyAttribution OrgId StateNatureProperty :=
+  ⟨PRC.id, workerPeasantBasisProperty⟩
+
+@[legal_auxiliary "制度性质修饰中华人民共和国"]
+def peoplesDemocraticSystemAttribution : PropertyAttribution OrgId StateNatureProperty :=
+  ⟨PRC.id, peoplesDemocraticSystemProperty⟩
+
+@[legal_auxiliary "并列两项性质，不设二者优先级"]
+def leadershipBasisCoordination : PropertyCoordination OrgId StateNatureProperty :=
+  ⟨PRC.id, workerLeadershipProperty, workerPeasantBasisProperty⟩
+
 @[legal_model] def constitutionalStateNatureComponents :
     OrderedSourceMapping constitutionalStateNature StateNatureComponent :=
   { components := [
-      ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", .organization PRC (.term PRC)⟩,
-      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", .propertyPredication prcStateObject⟩,
-      ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", .collective workerClass .socialClass rfl⟩,
-      ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", .action .lead⟩,
-      ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerLeadershipProperty⟩⟩,
-      ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", .coordinates ⟨stateNatureArticle1.subject, workerLeadershipProperty, workerPeasantBasisProperty⟩⟩,
-      ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", .basisFrame workerPeasantFoundation⟩,
-      ⟨"工农联盟", "collective", "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。", .collective workerPeasantAlliance .alliance rfl⟩,
-      ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", .basisFrame workerPeasantFoundation⟩,
-      ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", .qualifier foundationQualifier (.term foundationQualifier)⟩,
-      ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerPeasantBasisProperty⟩⟩,
-      ⟨"人民民主专政", "system", "对象类别是政治制度。", .system .peoplesDemocraticDictatorship⟩,
-      ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, peoplesDemocraticSystemProperty⟩⟩,
-      ⟨"社会主义", "ideology", "第四项国家性质引用同一时变社会主义概念；具体含义按日期及法源取得。", .ideology .socialism (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism))⟩,
-      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", .organizationType stateOrgType⟩,
-      ⟨"。", "punctuation", "第1款国家性质的按日判断。", .sentenceEnd (.clauseEnd stateNatureOn)⟩] }
+      ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", ⟨.term PRC⟩⟩,
+      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term stateNatureArticle1.holds⟩⟩,
+      ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", ⟨.termInContext (fun (population : StateNaturePopulation CnLaw.Objects.PersonId) =>
+        membersOfStateNatureCollective population workerClass)⟩⟩,
+      ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", ⟨.term (Action.lead)⟩⟩,
+      ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩⟩,
+      ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩⟩,
+      ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", ⟨.term workerPeasantFoundation⟩⟩,
+      ⟨"工农联盟", "collective", "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。", ⟨.termInContext (fun (population : StateNaturePopulation CnLaw.Objects.PersonId) =>
+        membersOfStateNatureCollective population workerPeasantAlliance)⟩⟩,
+      ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", ⟨.term workerPeasantFoundation⟩⟩,
+      ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", ⟨.term foundationQualifier⟩⟩,
+      ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", ⟨.term workerPeasantBasisAttribution⟩⟩,
+      ⟨"人民民主专政", "system", "对象类别是政治制度。", ⟨.term peoplesDemocraticDictatorshipConcept⟩⟩,
+      ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", ⟨.term peoplesDemocraticSystemAttribution⟩⟩,
+      ⟨"社会主义", "ideology", "第四项国家性质引用同一时变社会主义概念；具体含义按日期及法源取得。", ⟨.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)⟩⟩,
+      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", ⟨.term stateOrgType⟩⟩,
+      ⟨"。", "punctuation", "第1款国家性质的按日判断。", ⟨.clauseEnd stateNatureOn⟩⟩] }
 
 /-- 兼容既有以整句为单位的覆盖与 Norm 投影。这里不重复登记词项：
     整句键由经证明逐字等于法源的定序片段导出。 -/

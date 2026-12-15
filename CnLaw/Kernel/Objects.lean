@@ -29,6 +29,13 @@ structure ObjectProfile (Identity : Type u) (Classification : Type v) (Property 
   classification : Classification
   properties : List Property
 
+/-- 对象的类别和性质归属关系；类别与性质的判准由调用方提供。 -/
+def ObjectProfile.holds (profile : ObjectProfile Identity Classification Property)
+    (hasClass : Identity → Classification → Prop)
+    (hasProperty : Identity → Property → Prop) : Prop :=
+  hasClass profile.subject profile.classification ∧
+    ∀ property ∈ profile.properties, hasProperty profile.subject property
+
 /-- 将一个有类型的性质指向它所修饰的对象，不自动推出事实或法律效果。 -/
 structure PropertyAttribution (Identity : Type u) (Property : Type v) where
   subject : Identity

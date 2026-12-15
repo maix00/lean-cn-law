@@ -68,6 +68,9 @@ abbrev Ideology := CnLaw.LegalModel.TemporalConcept IdeologyId
 @[legal_auxiliary "由成员谓词表示的制度集合；不预设成员名单"]
 abbrev PoliticalSystemSet := PoliticalSystemId → Prop
 
+@[legal_auxiliary "政治制度类别的时变概念，不把类别误作某个国家某日的具体制度"]
+abbrev PoliticalSystemConcept := CnLaw.LegalModel.TemporalConcept PoliticalSystem
+
 /-- 制度归类是另一个有独立法源的模型，类型关联到所采用的解释，
     不把成员判据硬塞进通用解释结构。 -/
 @[legal_auxiliary "指定解释下的制度归类模型，独立保存归类判据的法源"]
