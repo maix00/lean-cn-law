@@ -257,8 +257,19 @@ example : decodeStateNatureStatement
 @[legal_model, legal_non_action] structure StateSystemAttribute where
   state : OrgId
   role : SystemRole
-  value : IdeologicalSystemClass
+  admissibleClass : IdeologicalSystemClass
   deriving DecidableEq
+
+@[legal_model] def StateSystemAttribute.admitsValue (attributeSpec : StateSystemAttribute)
+    (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop)
+    (value : PoliticalSystemId) : Prop :=
+  attributeSpec.admissibleClass.members systems hasProperty value
+
+/-- 属性取值是一个具体制度，以及该制度满足类别限制的证据。
+法律资料尚未说明具体制度时，不构造取值。 -/
+@[legal_model] def StateSystemAttribute.Value (attributeSpec : StateSystemAttribute)
+    (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop) : Type :=
+  { id : PoliticalSystemId // attributeSpec.admitsValue systems hasProperty id }
 
 /-- 行为主体是具体的组织或个人，不是两个类别标签。 -/
 @[legal_model] abbrev SystemProhibitionActor := OrgId ⊕ CnLaw.Objects.PersonId
@@ -290,9 +301,15 @@ example : decodeStateNatureStatement
   ∀ actor : SystemProhibitionActor, prohibited (rule.forActor actor)
 
 /-- 三句各自有明确的指向；不能把思想与制度、领导特征与授权混为一谈。 -/
+@[legal_model, legal_non_action] inductive LeadershipCharacteristicReferent where
+  | doctrine (ideology : Ideology)
+  | institutionalFamily
+  | datedInstitutionalMember
+  deriving DecidableEq
+
 @[legal_model, legal_non_action] inductive Article1Paragraph2Statement where
   | fundamentalSystem (designation : StateSystemAttribute)
-  | essentialCharacteristic (leader : OrgId) (act : Action) (tradition : Ideology)
+  | essentialCharacteristic (leader : OrgId) (act : Action) (referents : List LeadershipCharacteristicReferent)
   | prohibition (rule : SystemProhibitionRule)
   deriving DecidableEq
 
@@ -308,6 +325,7 @@ example : decodeStateNatureStatement
   | possessive (state : OrgId) (statement : Article1Paragraph2Statement)
   | fundamentalRole (role : SystemRole)
   | systemAttribute (designation : StateSystemAttribute)
+      (allowedValue : PoliticalSystemSet → (PoliticalSystemId → Ideology → Prop) → PoliticalSystemId → Prop)
   | essentialDegree (statement : Article1Paragraph2Statement)
   | characteristicRole (statement : Article1Paragraph2Statement)
   | universalScope (formula : (SystemProhibitionActor → Prop) → (ProhibitedSystemAct → Prop) → Prop)
@@ -341,10 +359,16 @@ private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSou
   ⟨socialistFundamentalReading, .fundamentalSystem prcFundamentalSystemAttribute⟩
 
 @[legal_model] def partyLeadershipStatement : LegalModel Article1Paragraph2Statement :=
-  ⟨partyLeadershipReading, .essentialCharacteristic communistPartyId .lead .socialismWithChineseCharacteristics⟩
+  ⟨partyLeadershipReading, .essentialCharacteristic communistPartyId .lead
+    [.doctrine .socialismWithChineseCharacteristics, .institutionalFamily, .datedInstitutionalMember]⟩
+
+example (systems : PoliticalSystemSet) (hasProperty : PoliticalSystemId → Ideology → Prop)
+    (value : prcFundamentalSystemAttribute.Value systems hasProperty) :
+    systems value.val ∧ hasProperty value.val .socialism :=
+  value.property
 
 @[legal_model] def prcSystemProhibitionRule : SystemProhibitionRule :=
-  ⟨prcFundamentalSystemAttribute.state, .undermine, prcFundamentalSystemAttribute.value⟩
+  ⟨prcFundamentalSystemAttribute.state, .undermine, prcFundamentalSystemAttribute.admissibleClass⟩
 
 @[legal_model] def fundamentalSystemProhibition : LegalModel Article1Paragraph2Statement :=
   ⟨systemProhibitionReading, .prohibition prcSystemProhibitionRule⟩
@@ -381,18 +405,6 @@ example (prohibited : ProhibitedSystemAct → Prop) :
     | inl org => exact both.1 org
     | inr person => exact both.2 person
 
-@[legal_model] def partyLeadershipComponents :
-    OrderedSourceMapping partyLeadershipStatement Article1Paragraph2Component :=
-  { components := [
-    ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .organization communistPartyId⟩,
-    ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .action .lead⟩,
-    ⟨"是", "relation", "把该领导关系标记为后述思想体系的特征。", .predication partyLeadershipStatement.expected⟩,
-    ⟨"中国特色社会主义", "ideology", "特征所归属的对象，不等同于泛指社会主义。", .ideology .socialismWithChineseCharacteristics⟩,
-    ⟨"最本质", "qualifier", "对特征的定性限定，不转成数值门槛。", .essentialDegree partyLeadershipStatement.expected⟩,
-    ⟨"的", "modification", "把最本质这一限定接到特征上。", .essentialDegree partyLeadershipStatement.expected⟩,
-    ⟨"特征", "relation", "明确领导在该思想体系中的特征关系。", .characteristicRole partyLeadershipStatement.expected⟩,
-    ⟨"。", "punctuation", "结束特征陈述。", .sentenceEnd⟩] }
-
 /-! #### 未经采纳的适用范围解释：两种个人范围、两种组织范围、两种制度对象 -/
 
 open CnLaw.Semantics.Shared.LegalIdentityRelations
@@ -406,7 +418,7 @@ open CnLaw.Interpretation (Candidate)
 /-- 只固定规范来自哪一国家及行为类型；行为是否实际发生须独立认定。 -/
 @[legal_model] private def isSystemProtectionCase (c : SystemProhibitionCase) : Prop :=
   c.conduct.state = prcOrgId ∧ c.conduct.action = .undermine ∧
-    c.conduct.target = prcFundamentalSystemAttribute.value
+    c.conduct.target = prcFundamentalSystemAttribute.admissibleClass
 
 @[legal_model] private def personDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
   match c.conduct.actor with
@@ -587,12 +599,56 @@ example (facts : SystemProhibitionCase) (prohibited : ProhibitedSystemAct → Pr
     | inl org => exact h org (eligible rfl)
     | inr person => exact False.elim eligible
 
+@[legal_model, legal_non_action] structure LeadershipDoctrineCase where
+  doctrine : Ideology
+
+@[legal_model] def leadershipDoctrineScope : LegalModel (Candidate LeadershipDoctrineCase) :=
+  ⟨{ partyLeadershipStatement.reading with
+      conclusion := "中国特色社会主义这一主义"
+      scopeNote := "党的领导在本读法下是主义的特征；不据此推出每项制度具有该特征。"
+      assumptions := ["竞争候选，未预先采纳。"] },
+    { id := "art1.2.leadership.doctrine"
+      provisionId := "cn_01_001:2018-03-11:1:2"
+      methods := [.literal]
+      basis := {
+        kind := .statutoryText
+        sourceTitle := "中华人民共和国宪法第1条第2款"
+        scopeNote := "以本款中间句为依据提出的候选，不是有权解释。" }
+      status := .unverified
+      applies := fun c => c.doctrine = .socialismWithChineseCharacteristics
+      holds := fun c => c.doctrine = .socialismWithChineseCharacteristics }⟩
+
+@[legal_model] def leadershipSystemFamilyScope : LegalModel (Candidate ChineseCharacteristicSystemCase) :=
+  ⟨{ partyLeadershipStatement.reading with
+      conclusion := "中国特色社会主义制度子集"
+      scopeNote := "该读法把领导特征归于首末句已定义的制度子集；同一子集的成员条件不变，但是否能把中间句读作制度，须独立复核。"
+      assumptions := ["竞争候选；不得只据主义读法推出制度读法。"]
+      externalFacts := chineseCharacteristicSystemScope.reading.externalFacts },
+    { chineseCharacteristicSystemScope.expected with
+      id := "art1.2.leadership.institutional-family" }⟩
+
+@[legal_model] def leadershipDatedSystemScope : LegalModel (Candidate DatedChineseCharacteristicSystemCase) :=
+  ⟨{ partyLeadershipStatement.reading with
+      conclusion := "特定时点的一项中国特色社会主义制度"
+      scopeNote := "该读法把领导特征归于同一制度子集在事实日期所指的具体成员，不把该成员等同于整个集合。"
+      assumptions := ["竞争候选；无日期指称证据时不推定对象。"]
+      externalFacts := datedChineseCharacteristicSystemScope.reading.externalFacts },
+    { datedChineseCharacteristicSystemScope.expected with
+      id := "art1.2.leadership.institutional-member-at-date" }⟩
+
+example : leadershipSystemFamilyScope.expected.applies = chineseCharacteristicSystemScope.expected.applies := rfl
+example : leadershipDatedSystemScope.expected.applies = datedChineseCharacteristicSystemScope.expected.applies := rfl
+
 @[legal_model, legal_non_action] inductive Article1Paragraph2ReviewComponent where
   | ordinary (value : Article1Paragraph2Component)
   | alternatives (value : Article1Paragraph2Component)
       (first second : LegalModel (Candidate SystemProhibitionCase))
   | targetAlternatives (value : Article1Paragraph2Component)
       (general : LegalModel (Candidate GeneralSocialistSystemCase))
+      (subfamily : LegalModel (Candidate ChineseCharacteristicSystemCase))
+      (atDate : LegalModel (Candidate DatedChineseCharacteristicSystemCase))
+  | characteristicAlternatives (statement : Article1Paragraph2Statement)
+      (doctrine : LegalModel (Candidate LeadershipDoctrineCase))
       (subfamily : LegalModel (Candidate ChineseCharacteristicSystemCase))
       (atDate : LegalModel (Candidate DatedChineseCharacteristicSystemCase))
 
@@ -657,8 +713,20 @@ example : exampleSystemHistory prcOrgId 20000103 = none := rfl
     ⟨"中华人民共和国", "organization", "复用第1款的国家身份。", .ordinary (.organization prcOrgId)⟩,
     ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .ordinary (.possessive prcOrgId fundamentalSystemStatement.expected)⟩,
     ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位。", .ordinary (.fundamentalRole prcFundamentalSystemAttribute.role)⟩,
-    ⟨"制度", "relation", "中华人民共和国的制度属性，其值是本句左侧的制度。", .ordinary (.systemAttribute prcFundamentalSystemAttribute)⟩,
+    ⟨"制度", "systemAttribute", "中华人民共和国的根本制度属性，值必须是一个具体制度（PoliticalSystemId）。社会主义制度集合只限制可取的值，不是属性值；本模型不在无依据时选定某个对象。", .ordinary (.systemAttribute prcFundamentalSystemAttribute prcFundamentalSystemAttribute.admitsValue)⟩,
     ⟨"。", "punctuation", "结束制度地位陈述。", .ordinary (.sentenceEnd)⟩] }
+
+@[legal_model] def partyLeadershipComponents :
+    OrderedSourceMapping partyLeadershipStatement Article1Paragraph2ReviewComponent :=
+  { components := [
+    ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .ordinary (.organization communistPartyId)⟩,
+    ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .ordinary (.action .lead)⟩,
+    ⟨"是", "relation", "把该领导关系标记为后述思想体系的特征。", .ordinary (.predication partyLeadershipStatement.expected)⟩,
+    ⟨"中国特色社会主义", "referent", "本句有主义、制度子集、特定时点的具体制度三种候选；后两者复用首末句已定义的对象，不预先采纳。", .characteristicAlternatives partyLeadershipStatement.expected leadershipDoctrineScope leadershipSystemFamilyScope leadershipDatedSystemScope⟩,
+    ⟨"最本质", "qualifier", "对特征的定性限定，不转成数值门槛。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
+    ⟨"的", "modification", "把最本质这一限定接到特征上。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
+    ⟨"特征", "relation", "明确领导在该思想体系中的特征关系。", .ordinary (.characteristicRole partyLeadershipStatement.expected)⟩,
+    ⟨"。", "punctuation", "结束特征陈述。", .ordinary (.sentenceEnd)⟩] }
 
 @[legal_model] def fundamentalSystemProhibitionComponents :
     OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2ReviewComponent :=

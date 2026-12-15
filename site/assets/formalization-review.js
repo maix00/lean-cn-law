@@ -199,7 +199,7 @@
         collective:t("人的集合","Group of people"), action:t("动作","Action"),
         relation:t("关系","Relation"), qualifier:t("限定词","Qualifier"),
         modification:t("修饰关系","Modification"), coordination:t("并列关系","Coordination"), ideology:t("主义","Ideology"),
-        system:t("制度集合","System family"), setCriterion:t("子集成员条件","Subset membership criterion"), punctuation:t("标点","Punctuation")
+        system:t("制度集合","System family"), systemAttribute:t("制度属性","System attribute"), referent:t("解释对象","Interpretive referent"), setCriterion:t("子集成员条件","Subset membership criterion"), punctuation:t("标点","Punctuation")
       };
       if (!r.interpretationLabel) {
         pair(dl,t("模型类别","Component category"),labels[r.component.category]||r.component.category,true);
