@@ -19,7 +19,7 @@ namespace CnLaw.Semantics.Constitution.StateInstitutions
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Shared.StateOrganizations (PRC)
-open CnLaw.Semantics.Shared.Qualifiers (TemporalQualifier TemporalDegreeAdverb DegreeQualification)
+open CnLaw.Semantics.Shared.Qualifiers (QualifierKind DegreeAdverbKind TemporalQualifier TemporalDegreeAdverb DegreeQualification)
 
 /-! ## 第1条第2款：中国共产党的指称 -/
 
@@ -614,17 +614,6 @@ private def partyLeadershipReading : CnLaw.Interpretation.Reading CnLaw.LawSourc
 @[legal_auxiliary "中国共产党语境中的领导动作；不从动作标识推定具体职权"]
 def partyLeadershipAction : TemporalAction := ⟨.lead, [partyLeadershipReading]⟩
 
-@[legal_auxiliary "第二句的按日判断：当天的具体制度以党的领导为最本质特征"]
-def leadershipEssentialOn (facts : Article1SystemFacts)
-    (essentialFeature : Day → PoliticalSystemId → Option (OrgId × Action)) (day : Day) : Prop :=
-  ∃ system, facts.chineseSystemAt day system ∧
-    isLeadershipFeature (essentialFeature day system) communistPartyId partyLeadershipAction.id
-
-@[legal_auxiliary "第二句的效力范围限定"]
-def leadershipEssentialAt (facts : Article1SystemFacts)
-    (essentialFeature : Day → PoliticalSystemId → Option (OrgId × Action)) : Prop :=
-  article1OnEffectiveDays (leadershipEssentialOn facts essentialFeature)
-
 @[legal_model, legal_non_action] inductive Article1ProtectionTarget where
   | socialistClass | chineseSystemAtDate
   deriving DecidableEq
@@ -725,6 +714,11 @@ def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Arti
   | .negated => False
   | .undetermined => unresolved day actor
 
+/-- 特征以主义身份为主体，限定与特征值分开。 -/
+@[legal_auxiliary "主义的时变属性；不把主义身份替换成具体制度身份"]
+abbrev IdeologyFeature :=
+  TemporalProperty Day IdeologyId (DegreeAdverbKind × QualifierKind) (OrgId × Action) CnLaw.LawSource.SourceText
+
 @[legal_model, legal_non_action] inductive Article1Paragraph2Component where
   | classifiedSystemFamily (value : IdeologicalSystemClass)
   | setMembershipCriterion (family : IdeologicalSystemClass)
@@ -740,12 +734,10 @@ def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Arti
   | systemAttribution (designation : StateSystemAttribute) (window : ProvisionWindow)
       (formula : FundamentalSystemStatementInputs → Prop)
   | systemAttribute (designation : StateSystemAttribute)
-  | datedSystemReference (reference : Article1SystemFacts → Day → PoliticalSystemId → Prop)
+  | ideologyFeature (value : IdeologyFeature)
   | degreeAdverb (value : TemporalDegreeAdverb)
   | essentialQualifier (value : TemporalQualifier)
-  | degreeQualification (qualification : DegreeQualification) (statement : Article1Paragraph2Statement)
-  | characteristicRole (statement : Article1Paragraph2Statement) (window : ProvisionWindow)
-      (formula : Article1SystemFacts → (Day → PoliticalSystemId → Option (OrgId × Action)) → Prop)
+  | featureQualification (attribution : PropertyAttribution IdeologyFeature DegreeQualification)
   | universalScope (window : ProvisionWindow) (formula : FundamentalSystemStatementInputs → Article1ProtectionTarget →
       Article1ActorScope → Article1ActorEvidence → (Day → SystemProhibitionActor → Prop) →
       (Day → SystemProhibitionActor → Action → PoliticalSystemId → Prop) → Prop)
@@ -1060,6 +1052,50 @@ def superlativeAdverb : TemporalDegreeAdverb :=
 def essentialFeatureQualification : DegreeQualification :=
   ⟨superlativeAdverb, essentialQualifier⟩
 
+@[legal_auxiliary "把最本质这一限定实际用于中国特色社会主义的特征；党的领导是属性值"]
+def partyLeadershipFeature : IdeologyFeature :=
+  { subject := .socialismWithChineseCharacteristics
+    key := (essentialFeatureQualification.degree.id, essentialFeatureQualification.qualifier.id)
+    value := (communistPartyId, partyLeadershipAction.id)
+    period := PropertyPeriod.ofDays edition2018.firstDay (edition2018.ending.map Prod.fst)
+    basis := .interpreted partyLeadershipReading }
+
+@[legal_auxiliary "表示「的」连接的是限定词和特征，而非整个句子的关系"]
+def essentialFeatureAttribution : PropertyAttribution IdeologyFeature DegreeQualification :=
+  ⟨partyLeadershipFeature, essentialFeatureQualification⟩
+
+@[legal_auxiliary "对照同日有效的主义属性；不要求先确定当日实行的具体制度"]
+def leadershipEssentialOn (validity : CnLaw.LawSource.Provision → Option ProvisionWindow)
+    (features : List IdeologyFeature) (day : Day) : Prop :=
+  article1Paragraph2Window.statusAt day = .inForce ∧
+  isLeadershipFeature
+    (TemporalProperty.uniqueValueAt features
+      (fun reading date => sourceInForce validity date reading.source)
+      partyLeadershipFeature.subject partyLeadershipFeature.key day)
+    communistPartyId partyLeadershipAction.id
+
+example : partyLeadershipFeature.subject = .socialismWithChineseCharacteristics := rfl
+example : partyLeadershipFeature.key = (.superlative, .essential) := rfl
+example : leadershipEssentialOn (fun _ => some edition2018.validityWindow)
+    [partyLeadershipFeature] 20180311 := by
+  unfold leadershipEssentialOn isLeadershipFeature
+  decide
+example : ¬ leadershipEssentialOn (fun _ => some edition2018.validityWindow)
+    [{partyLeadershipFeature with subject := .socialism}] 20180311 := by
+  unfold leadershipEssentialOn isLeadershipFeature
+  decide
+example : ¬ leadershipEssentialOn (fun _ => some edition2018.validityWindow)
+    [{partyLeadershipFeature with key := (.superlative, .fundamental)}] 20180311 := by
+  unfold leadershipEssentialOn isLeadershipFeature
+  decide
+example : ¬ leadershipEssentialOn (fun _ => none) [partyLeadershipFeature] 20180311 := by
+  unfold leadershipEssentialOn isLeadershipFeature
+  decide
+example : ¬ leadershipEssentialOn (fun _ => some edition2018.validityWindow)
+    [partyLeadershipFeature] 20180310 := by
+  unfold leadershipEssentialOn isLeadershipFeature
+  decide
+
 example : essentialFeatureQualification.degree.id = .superlative := rfl
 example : essentialFeatureQualification.qualifier.id = .essential := rfl
 
@@ -1100,13 +1136,13 @@ example :
   { components := [
     ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .ordinary (.organization communistPartyId)⟩,
     ⟨"领导", "action", "党的领导动作，按该句法源核对解释；不推定具体职权。", .typed (.action partyLeadershipAction) (.term partyLeadershipAction)⟩,
-    ⟨"是", "relation", "在宪法本版效力区间内的任意日期，党的领导是该日所指制度的最本质特征。", .typed (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt) (.term isLeadershipFeature)⟩,
-    ⟨"中国特色社会主义", "referent", "同时核对同日中国特色社会主义的含义与当日制度身份；缺依据不补造指代。", .typed (.datedSystemReference Article1SystemFacts.chineseSystemAt) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialismWithChineseCharacteristics))⟩,
+    ⟨"是", "relation", "把中国共产党领导赋为该特征的值；本词项不承载整句的时效命题。", .typed (.predication partyLeadershipStatement.expected) (.term isLeadershipFeature)⟩,
+    ⟨"中国特色社会主义", "referent", "中国特色社会主义是时变主义概念；这里不把它替换成某日实行的具体制度。", .typed (.ideology .socialismWithChineseCharacteristics) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialismWithChineseCharacteristics))⟩,
     ⟨"最", "degreeAdverb", "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。", .typed (.degreeAdverb superlativeAdverb) (.term superlativeAdverb)⟩,
     ⟨"本质", "qualifier", "本质性是对特征的定性限定；本句另由程度副词修饰它。", .typed (.essentialQualifier essentialQualifier) (.term essentialQualifier)⟩,
-    ⟨"的", "modification", "把由最和本质组合成的限定接到特征上。", .typed (.degreeQualification essentialFeatureQualification partyLeadershipStatement.expected) (.term essentialFeatureQualification)⟩,
-    ⟨"特征", "relation", "明确党的领导与同日制度之间的最本质特征关系。", .ordinary (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt)⟩,
-    ⟨"。", "punctuation", "领导特征分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1SystemFacts × (Day → PoliticalSystemId → Option (OrgId × Action))) => leadershipEssentialOn c.1 c.2))⟩] }
+    ⟨"的", "modification", "把由最和本质组合成的限定接到特征上。", .typed (.featureQualification essentialFeatureAttribution) (.term essentialFeatureAttribution)⟩,
+    ⟨"特征", "property", "中国特色社会主义的时变属性；限定为最本质，属性值为中国共产党领导。", .typed (.ideologyFeature partyLeadershipFeature) (.term partyLeadershipFeature)⟩,
+    ⟨"。", "punctuation", "领导特征分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1SystemFacts × List IdeologyFeature) => leadershipEssentialOn c.1.validity c.2))⟩] }
 
 @[legal_model] def fundamentalSystemProhibitionComponents :
     OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2ReviewComponent :=

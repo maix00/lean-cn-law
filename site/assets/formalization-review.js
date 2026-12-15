@@ -153,7 +153,7 @@
     coordination:t("并列关系","Coordination"), degreeAdverb:t("程度副词","Degree adverb"),
     ideology:t("主义","Ideology"), modality:t("规范模态","Modality"),
     modification:t("修饰关系","Modification"), organization:t("组织","Organization"),
-    organizationType:t("组织类别","Organization category"), punctuation:t("标点","Punctuation"),
+    organizationType:t("组织类别","Organization category"), punctuation:t("标点","Punctuation"), property:t("属性","Property"),
     qualifier:t("限定词","Qualifier"), quantifier:t("量词","Quantifier"),
     referent:t("所指","Referent"), relation:t("关系","Relation"),
     setCriterion:t("集合判据","Set criterion"), subject:t("主体","Subject"),
