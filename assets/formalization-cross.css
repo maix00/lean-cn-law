@@ -1,9 +1,11 @@
 
 #cross-review #formalization-review {padding:0;color:var(--cr-text);min-width:0}
-#cross-review #formalization-review #statute {background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;padding:14px 16px}
+#cross-review #formalization-review #article-panel {background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;min-width:0}
+#cross-review #formalization-review #article-heading,
+#cross-review #formalization-review #statute {padding:14px 16px}
 #cross-review #formalization-review #model {margin-top:16px}
 #cross-review #formalization-review .fr-section-head {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#cross-review #article-status {margin:0 0 9px}
+#cross-review #article-status {padding:0 16px;background:#fff;border-block:1px solid var(--cr-line)}
 #cross-review #formalization-review .fr-inline-validity {display:flex;align-items:center;gap:10px;white-space:nowrap;overflow-x:auto;min-width:0;max-width:100%;font-size:.82em;color:var(--cr-muted);padding:4px 0;scrollbar-width:thin}
 #cross-review #formalization-review .fr-inline-validity>span {flex:none}
 #cross-review #formalization-review .fr-inline-validity strong {color:var(--cr-text);font-weight:600}

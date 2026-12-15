@@ -68,7 +68,7 @@
   }
   const displayUnknown=t("未登记","Not recorded");
   const fmtDay = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
-  function validityStatus(row) {
+  function validityStatus(row, followsEdition) {
     const now=Number(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
       .formatToParts(new Date()).filter(p=>p.type!=="literal").sort((a,b)=>
         ["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(p=>p.value).join(""));
@@ -77,7 +77,7 @@
       : now < row.firstDay ? t("尚未生效","Not yet in force")
       : row.endDay && now >= row.endDay ? (reasons[row.endReason] || t("效力已终止","No longer in force"))
       : row.scope==="commencement" ? t("已登记生效日，当前状态未确认","Commencement recorded; current status unconfirmed")
-      : t("记录范围内有效","In force within the recorded window");
+      : (followsEdition ? t("有效（随版别）","In force according to the edition") : t("有效","In force"));
   }
   function compactValidity(parent, row, {edition,retained,provision=false,path}={}) {
     const line=el("div",null,parent);
@@ -91,7 +91,8 @@
     };
     if (edition) add(t("版别","Edition"),edition,"edition");
     if (path) add(t("条文位置","Provision path"),path,"path");
-    add(provision ? t("条文状态","Provision status") : t("效力","Validity"),validityStatus(row),"status");
+    add(provision ? t("条文状态","Provision status") : t("效力","Validity"),
+      validityStatus(row,provision && row?.scope==="edition"),"status");
     if (row?.scope==="edition" && provision) line.title=t("条文沿用所属法律版别的效力","The provision follows the validity of its edition");
     if (retained) {
       add(t("规则最早生效","Earliest rule commencement"),fmtDay(retained.firstDay),"retained-start");
@@ -101,7 +102,8 @@
       row?.scope==="provision" ? t("法源条款生效","Source provision effective") : t("本版生效","Edition effective");
     add(datedLabel,fmtDay(row?.firstDay),"effective");
     add(t("终止","Ends"),fmtDay(row?.endDay),"ending");
-    if (row?.source) link(t("依据","Source"),row.source,line);
+    if (row?.source) link(t("效力依据","Validity source"),row.source,line);
+    return line;
   }
   function leanField(dl, reading, spans) {
     const section=pair(dl,"Lean");
@@ -542,7 +544,13 @@
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
-    compactValidity(articleStatus,g.provisionValidity || g.editionValidity,{provision:true});
+    const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,{provision:true});
+    if (g.source?.url || g.source?.file) {
+      const original=g.source.url ? el("a",t("固定版原文","Pinned text"),statusLine) :
+        link(t("固定版原文","Pinned text"),g.source.file,statusLine);
+      if (g.source.url) original.href=g.source.url;
+      original.title=t("核对引文所用版本，不是效力依据","Text used for quotation checking, not evidence of legal validity");
+    }
     for (const v of g.provisionValidityDetails||[]) {
       compactValidity(articleStatus,v,{provision:true,path:v.path.join(".")});
     }
@@ -554,10 +562,6 @@
     if (!g.source) {
       el("p", t("该版本暂无经校验原文。", "No verified source text for this edition."), statute);
     } else {
-      if (g.source.url) {
-        const original=el("a",t("固定版原文","Pinned source"),statute);
-        original.href=g.source.url;
-      } else link(t("固定版原文", "Pinned source"), g.source.file, statute);
       for (const p of g.source.paragraphs) {
         const chars = [...p.text], line = el("p", null, statute);
         line.className = "fr-text";
