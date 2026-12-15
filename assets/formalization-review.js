@@ -123,6 +123,17 @@
         leanCaption(section,t("对象的 Lean 类型","Lean types of the objects"));
         for (const type of c.objectTypes) codeBlock(section,type);
       }
+      if (c.objectDefinitions?.length) {
+        leanCaption(section,t("定义来源","Definition sources"));
+        for (const definition of c.objectDefinitions) {
+          const line=el("div",null,section);
+          const file=definition.module.replaceAll(".","/")+".lean";
+          if (reading.modelRevision) el("a",definition.declaration,line).href=
+            "https://github.com/lean-cn-law/lean-cn-law/blob/"+reading.modelRevision+"/"+file;
+          else link(definition.declaration,file,line);
+          if (definition.auxiliary) el("p",definition.auxiliary,line);
+        }
+      }
       leanCaption(section,t("映射值类型","Mapped value type"));
       codeBlock(section,c.valueType);
       const path=reading.module.replaceAll(".","/")+".lean";

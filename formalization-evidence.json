@@ -839,6 +839,13 @@
             "category": "organization",
             "index": 0,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgId",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
               "CnLaw.Organization.OrgId"
             ],
@@ -866,7 +873,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organization\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -905,6 +912,13 @@
             "category": "relation",
             "index": 1,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgId",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
               "CnLaw.Organization.OrgId"
             ],
@@ -932,7 +946,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.propertyPredication\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -971,6 +985,7 @@
             "category": "collective",
             "index": 2,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureCollective",
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureCollectiveKind"
@@ -999,7 +1014,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.collective\n  CnLaw.Semantics.Constitution.StateInstitutions.workerClass\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureCollectiveKind.socialClass\n  CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents._proof_1"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1038,6 +1053,13 @@
             "category": "action",
             "index": 3,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": "跨法抽象行为概念，不代表任何具体法定职权",
+                "declaration": "CnLaw.Semantics.Shared.ActionVocabulary.Action",
+                "module": "CnLaw.Semantics.Shared.ActionVocabulary"
+              }
+            ],
             "objectTypes": [
               "CnLaw.Semantics.Shared.ActionVocabulary.Action"
             ],
@@ -1065,7 +1087,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.action\n  CnLaw.Semantics.Shared.ActionVocabulary.Action.lead"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1093,7 +1115,7 @@
               "start": 14,
               "term": "的",
               "values": [
-                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty }"
               ]
             }
           ],
@@ -1104,16 +1126,27 @@
             "category": "modification",
             "index": 4,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.PropertyAttribution",
+                "module": "CnLaw.Kernel.Objects"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgId",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty",
-              "CnLaw.Organization.OrgId"
+              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty"
             ],
             "term": "的",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
           },
           "conclusion": "把工人阶级领导标记为同一国家的性质。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:5",
-          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject",
+          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty }",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -1129,10 +1162,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty }"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1160,7 +1193,7 @@
               "start": 15,
               "term": "、",
               "values": [
-                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.coordinates\n  CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.coordinates\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    previous := CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty,\n    next := CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty }"
               ]
             }
           ],
@@ -1171,17 +1204,27 @@
             "category": "coordination",
             "index": 5,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.PropertyCoordination",
+                "module": "CnLaw.Kernel.Objects"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgId",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty",
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty",
-              "CnLaw.Organization.OrgId"
+              "CnLaw.Objects.PropertyCoordination CnLaw.Organization.OrgId\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty"
             ],
             "term": "、",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
           },
           "conclusion": "构成并列关系：连接领导性质和基础性质，两项指向同一主体。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:6",
-          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.coordinates\n  CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject",
+          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.coordinates\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    previous := CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty,\n    next := CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty }",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -1197,10 +1240,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.coordinates\n  CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.coordinates\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    previous := CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipProperty,\n    next := CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty }"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1239,6 +1282,7 @@
             "category": "relation",
             "index": 6,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [],
             "term": "以",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
@@ -1264,7 +1308,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.basisFrame"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1303,6 +1347,7 @@
             "category": "collective",
             "index": 7,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureCollective",
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureCollectiveKind"
@@ -1331,7 +1376,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.collective\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureCollectiveKind.alliance\n  CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents._proof_2"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1370,6 +1415,7 @@
             "category": "relation",
             "index": 8,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [],
             "term": "为",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
@@ -1395,7 +1441,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.basisFrame"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1434,6 +1480,7 @@
             "category": "qualifier",
             "index": 9,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureQualifier"
             ],
@@ -1461,7 +1508,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.qualifier\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureQualifier.foundation"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1489,7 +1536,7 @@
               "start": 24,
               "term": "的",
               "values": [
-                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty }"
               ]
             }
           ],
@@ -1500,16 +1547,27 @@
             "category": "modification",
             "index": 10,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.PropertyAttribution",
+                "module": "CnLaw.Kernel.Objects"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgId",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty",
-              "CnLaw.Organization.OrgId"
+              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty"
             ],
             "term": "的",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
           },
           "conclusion": "把工农联盟为基础标记为同一国家的性质。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:11",
-          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject",
+          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty }",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -1525,10 +1583,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisProperty }"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1567,6 +1625,7 @@
             "category": "system",
             "index": 11,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureSystem"
             ],
@@ -1594,7 +1653,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.system\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureSystem.peoplesDemocraticDictatorship"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1622,7 +1681,7 @@
               "start": 31,
               "term": "的",
               "values": [
-                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemProperty }"
               ]
             }
           ],
@@ -1633,16 +1692,27 @@
             "category": "modification",
             "index": 12,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.PropertyAttribution",
+                "module": "CnLaw.Kernel.Objects"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgId",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty",
-              "CnLaw.Organization.OrgId"
+              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureProperty"
             ],
             "term": "的",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
           },
           "conclusion": "把人民民主专政制度标记为同一国家的性质。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:13",
-          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject",
+          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemProperty }",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -1658,10 +1728,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemProperty\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject"
+              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.modifies\n  { subject := CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.subject,\n    property := CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemProperty }"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1700,6 +1770,7 @@
             "category": "ideology",
             "index": 13,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureIdeology"
             ],
@@ -1727,7 +1798,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.ideology\n  CnLaw.Semantics.Constitution.StateInstitutions.StateNatureIdeology.socialism"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1755,7 +1826,7 @@
               "start": 36,
               "term": "国家",
               "values": [
-                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organizationType\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.organizationType"
+                "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organizationType\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.classification"
               ]
             }
           ],
@@ -1766,6 +1837,13 @@
             "category": "organizationType",
             "index": 14,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.Organization.OrgType",
+                "module": "CnLaw.Kernel.Organization"
+              }
+            ],
             "objectTypes": [
               "CnLaw.Organization.OrgType"
             ],
@@ -1774,7 +1852,7 @@
           },
           "conclusion": "组织类别标签，不是另一组织，也不是第五项性质。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:15",
-          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organizationType\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.organizationType",
+          "expectedExpression": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organizationType\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.classification",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -1790,10 +1868,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organizationType\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.organizationType"
+              "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.organizationType\n  CnLaw.Semantics.Constitution.StateInstitutions.stateNatureArticle1.classification"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -1832,6 +1910,7 @@
             "category": "punctuation",
             "index": 15,
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
+            "objectDefinitions": [],
             "objectTypes": [],
             "term": "。",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
@@ -1857,7 +1936,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent.sentenceEnd"
             ]
           },
-          "modelRevision": "bae7d4c54d3d2cea070ec9edbb2be9b53eb86825",
+          "modelRevision": "79f998d0ce8eb5c93647a42a0c4b05557b93054a",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
           "scopeNote": "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。",
@@ -2144,7 +2223,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-7eaf2556341fb7535ba778",
-            "key": "219321739eeb48c2a50006e8",
+            "key": "cbf01cb19081d881541fe9f2",
             "points": [
               {
                 "anchors": [
@@ -2552,7 +2631,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-7eaf2556341fb7535ba778",
-            "key": "219321739eeb48c2a50006e8",
+            "key": "cbf01cb19081d881541fe9f2",
             "quote": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "status": "open",
             "title": "cn_01_001 · 1 · 2018-03-11 · 1"
