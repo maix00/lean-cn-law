@@ -19,8 +19,8 @@
 #cross-review #formalization-review .fr-term[data-kind=organization] {background:#e8f3ea;color:#264b35}
 #cross-review #formalization-review .fr-term[data-kind=manner] {background:#efe9f8;color:#4c3672}
 #cross-review #formalization-review .fr-term[aria-pressed=true] {outline:2px solid var(--cr-accent)}
-#cross-review #formalization-review .fr-overlap {font-size:.72em;vertical-align:super;padding:0 3px;background:#fff1dc;color:#713f12;box-shadow:inset 0 0 0 1px #c89b5c}
-#cross-review #formalization-review .fr-overlap::before {content:attr(data-badge)}
+#cross-review #formalization-review :is(.fr-overlap,.fr-interpretation-count) {font-size:.72em;vertical-align:super;padding:0 3px;background:#fff1dc;color:#713f12;box-shadow:inset 0 0 0 1px #c89b5c}
+#cross-review #formalization-review :is(.fr-overlap,.fr-interpretation-count)::before {content:attr(data-badge)}
 #cross-review #formalization-review .fr-term.fr-disputed {background:#ffe1be;color:#5c2a00;box-shadow:inset 0 0 0 1px #b06013}
 #cross-review #formalization-review .fr-legend {color:var(--cr-muted);font-size:.85em;margin-block-end:24px}
 #cross-review #formalization-review :is(.fr-paragraph,.fr-list-item) {position:relative;margin-block:8px;padding-inline-start:3.5em}
@@ -64,26 +64,6 @@
 #cross-review #formalization-review .fr-term:is([data-kind=modification],[data-kind=coordination],[data-kind=punctuation]) {background:#f0f1f3;color:#43454a}
 #cross-review #formalization-review .fr-term:is([data-kind=system],[data-kind=ideology]) {background:#f1e9f8;color:#52396c}
 
-/* Competing readings share one source hit and independent review points. */
-.fr-term.fr-competing {
-  position: relative;
-  margin-inline-end: 0.45em;
-  text-decoration: underline dotted;
-  text-underline-offset: 0.22em;
-}
-.fr-term.fr-competing > .fr-competing-count {
-  position: absolute;
-  inset-block-start: -0.55em;
-  inset-inline-end: -0.5em;
-  min-inline-size: 1.25em;
-  block-size: 1.25em;
-  border-radius: 50%;
-  background: #293c62;
-  color: #fff;
-  font: 600 0.66em/1.25 system-ui, sans-serif;
-  text-align: center;
-  pointer-events: none;
-}
 
 #model { overflow-anchor: none; }
 

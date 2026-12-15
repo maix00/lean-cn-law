@@ -42,8 +42,8 @@ button{cursor:pointer;padding:4px 8px}
 .fr-term{border:0;border-radius:3px;background:#e8f0f7;color:#173b59;padding:1px 3px;margin-inline:.18em;vertical-align:baseline;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .fr-term[data-kind=organization]{background:#e8f3ea;color:#264b35}
 .fr-term[aria-pressed=true]{background:#ffe49a;color:#291e08}
-.fr-term.fr-overlap{font-size:.72em;vertical-align:super;padding:0 3px}
-.fr-overlap::before{content:attr(data-badge)}
+:is(.fr-term.fr-overlap,.fr-term>.fr-interpretation-count){font-size:.72em;vertical-align:super;padding:0 3px}
+:is(.fr-overlap,.fr-interpretation-count)::before{content:attr(data-badge)}
 :focus-visible{outline:2px solid #52525a;outline-offset:3px}
 dd{margin:0 0 .4rem}
 dt{font-weight:650;margin-top:.4rem}
@@ -75,26 +75,6 @@ details button{margin:3px}
 .fr-term[data-kind=whole-model]{background:#eef0f3;color:#383b40}
 .fr-term[data-kind=whole-model].fr-disputed{background:#ffe1be;color:#5c2a00}
 
-/* Competing readings share one source hit and independent review points. */
-.fr-term.fr-competing {
-  position: relative;
-  margin-inline-end: 0.45em;
-  text-decoration: underline dotted;
-  text-underline-offset: 0.22em;
-}
-.fr-term.fr-competing > .fr-competing-count {
-  position: absolute;
-  inset-block-start: -0.55em;
-  inset-inline-end: -0.5em;
-  min-inline-size: 1.25em;
-  block-size: 1.25em;
-  border-radius: 50%;
-  background: #293c62;
-  color: #fff;
-  font: 600 0.66em/1.25 system-ui, sans-serif;
-  text-align: center;
-  pointer-events: none;
-}
 
 #model { overflow-anchor: none; }
 

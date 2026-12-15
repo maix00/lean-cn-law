@@ -697,10 +697,10 @@
             marker.dataset.interpretations=String(reading.alternatives.length);
             marker.title=t("有"+reading.alternatives.length+"种候选解释",
               reading.alternatives.length+" candidate interpretations");
-            marker.classList.add("fr-competing");
             marker.setAttribute("aria-label",text+" · "+marker.title);
-            const badge=el("sup",String(reading.alternatives.length),marker);
-            badge.className="fr-competing-count";
+            const badge=el("sup",null,marker);
+            badge.className="fr-interpretation-count";
+            badge.dataset.badge=marker.dataset.interpretations;
             badge.setAttribute("aria-hidden","true");
           }
           marker.setAttribute("aria-pressed","false");
