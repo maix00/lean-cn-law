@@ -15,6 +15,40 @@ from overlay_compiled_ordered_review import covers_quote
 
 
 class InterpretationConversionTest(unittest.TestCase):
+    def test_scope_is_projected_from_its_own_compiled_card(self):
+        source = dict(paragraph="q", quotation="abc", registration="registered")
+        parent_scope = [dict(label="parent", description="whole statement")]
+        entry_scope = [dict(label="actor", description="individual criterion")]
+        option_scope = [dict(label="date", description="candidate condition")]
+        entries = [dict(term=x, category="kind", explanation="role", valueType="Type", values=["value"])
+                   for x in "abc"]
+        entries[0]["scopeFacets"] = []  # default exported array, not an override
+        entries[1].update(scopeNote="component", scopeFacets=entry_scope, scopeEffect="expanded", interpretationOptions=["candidate"])
+        entries[2]["scopeFacets"] = entry_scope
+        model = dict(declaration="main", source=source, scopeNote="parent", scopeFacets=parent_scope,
+                     mappings=[dict(kind="orderedSourceMapping", target="main", declaration="map", entries=entries)])
+        option = dict(declaration="candidate", source=source, type="Type", candidateContextType="Ctx",
+                      conclusion="candidate", expectedExpression="value", scopeNote="option", scopeFacets=option_scope,
+                      scopeEffect="restricted", candidateStatus="unverified", methods=["systematic"])
+        paragraphs = [dict(number="q", text="abc")]
+        legacy, scoped, facets_only = display_readings(model, paragraphs, {"candidate": option})
+        self.assertEqual((legacy["scopeNote"], legacy["scopeFacets"]), ("parent", parent_scope))
+        self.assertEqual((scoped["scopeNote"], scoped["scopeFacets"]), ("component", entry_scope))
+        [candidate] = scoped["alternatives"]
+        self.assertEqual((candidate["scopeNote"], candidate["scopeFacets"]), ("option", option_scope))
+        self.assertNotIn("scopeNote", facets_only)
+        self.assertEqual(facets_only["scopeFacets"], entry_scope)
+        self.assertEqual(scoped["scopeEffect"], "expanded")
+        self.assertNotIn("candidateStatus", scoped)
+        self.assertNotIn("scopeEffect", legacy)
+        self.assertEqual((candidate["methods"], candidate["scopeEffect"], candidate["candidateStatus"]),
+                         (["systematic"], "restricted", "unverified"))
+        with self.assertRaisesRegex(ValueError, "Invalid compiled candidateStatus"):
+            display_readings(model, paragraphs, {"candidate": dict(option, candidateStatus="systematic")})
+        entries[1]["scopeFacets"] = [{"label": "actor", "description": ""}]
+        with self.assertRaisesRegex(ValueError, "Invalid compiled scope facets"):
+            display_readings(model, paragraphs, {"candidate": option})
+
     def test_review_projection_preserves_compiled_fields_and_rejects_duplicates(self):
         source = dict(paragraph="q", quotation="object", registration="registered")
         field = dict(name="item", type="VerifiedKind", value="checkedItem")

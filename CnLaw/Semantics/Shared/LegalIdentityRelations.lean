@@ -14,6 +14,17 @@ open CnLaw.LegalModel
 open CnLaw.Organization (OrgId FactStatus)
 open CnLaw.Objects (PersonId)
 
+/-- 两种具体待核事实；它们可出现在条件性结论，不由调用方改写为任意命题。 -/
+inductive IdentityRequirement where
+  | organizationRegistration (organization jurisdiction : OrgId)
+  | nationality (person : PersonId) (country : OrgId)
+  deriving DecidableEq
+
+def IdentityRequirement.holds (registration : OrganizationRegistration) (nationality : Nationality) :
+    IdentityRequirement → Prop
+  | .organizationRegistration organization jurisdiction => registration organization jurisdiction
+  | .nationality person country => nationality person country
+
 /-- 记录是对一个主体、一个辖域和一段时间的证据。
     不同国家的国籍记录独立，不推定国籍唯一。 -/
 @[legal_auxiliary "个人国籍与组织登记各自保留按时点的肯定、否定及证据"]

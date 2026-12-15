@@ -24,6 +24,21 @@ private def methodLabel : Method → String
   | .constitutional => "constitutional"
   | .custom label => label
 
+private def scopeEffectLabel : ScopeEffect → String
+  | .restricted => "restricted"
+  | .expanded => "expanded"
+  | .unchanged => "unchanged"
+
+private def candidateStatusLabel : CandidateStatus → String
+  | .activeAuthoritative => "activeAuthoritative"
+  | .admissibleOpen => "admissibleOpen"
+  | .unverified => "unverified"
+  | .supersededByAuthority => "supersededByAuthority"
+  | .counterfactual => "counterfactual"
+
+private def scopeFacetJson (field : ReviewScopeFacet) : Json :=
+  Json.mkObj [("label", toJson field.label), ("description", toJson field.description)]
+
 private def roleLabel : SupportRole → String
   | .relatedProvision => "relatedProvision"
   | .companionNorm => "companionNorm"
@@ -88,12 +103,18 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
       pure (some doc.pretty)
     else pure none
   let expected ← Meta.mkAppM ``LegalModel.expected #[value]
+  let status : Option String ←
+    if candidateType.isAppOf ``Candidate then do
+      let expr ← Meta.mkAppM ``Candidate.status #[expected]
+      pure (some (candidateStatusLabel (← Meta.evalExpr CandidateStatus (mkConst ``CandidateStatus) expr)))
+    else pure none
   let expectedDoc ← Meta.ppExpr (← Meta.whnf expected)
   let question := s!"固定版原文是否支持现有读法「{reading.conclusion}」？请核对判断范围及适用条件。"
   return Json.mkObj [
     ("kind", toJson ("reading" : String)), ("module", toJson module.toString),
     ("declaration", toJson decl.toString), ("source", sourceJson reading.source),
     ("conclusion", toJson reading.conclusion), ("scopeNote", toJson reading.scopeNote),
+    ("scopeEffect", toJson (reading.scopeEffect.map scopeEffectLabel)), ("candidateStatus", toJson status),
     ("supporting", toJson (reading.supporting.map (fun basis => sourceJson basis.source))),
     ("methods", toJson (reading.methods.map methodLabel)),
     ("assumptions", toJson reading.assumptions),
@@ -238,6 +259,8 @@ private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List J
     let str (projection : Name) : MetaM String := do
       let v ← Meta.mkAppM projection #[c]
       Meta.evalExpr String (mkConst ``String) v
+    let facets ← Meta.mkAppM ``LegalModel.SourceComponent.scopeFacets #[c]
+    let fieldScopes ← Meta.evalExpr (List ReviewScopeFacet) (← Meta.inferType facets) facets
     let term ← str ``LegalModel.SourceComponent.text
     let category ← str ``LegalModel.SourceComponent.category
     let explanation ← str ``LegalModel.SourceComponent.explanation
@@ -297,6 +320,7 @@ private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List J
     rows := Json.mkObj [("term", toJson term), ("category", toJson category),
       ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty), ("reviewType", toJson reviewType),
       ("objectTypes", toJson objectTypes), ("objectDefinitions", toJson definitionRows),
+      ("scopeFacets", toJson (fieldScopes.map scopeFacetJson)),
       ("interpretationOptions", toJson optionRefs), ("values", toJson [valueDoc.pretty])] :: rows
     xs := list.getAppArgs[2]!
   return rows.reverse

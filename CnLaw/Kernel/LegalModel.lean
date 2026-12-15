@@ -399,11 +399,17 @@ def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
   expectedAtSupportedEdition v.family v.rules edition
 
 /-- 一个连续原文片段及其类型化解释。说明不属于引文。 -/
+structure ReviewScopeFacet where
+  label : String
+  description : String
+  deriving BEq
+
 structure SourceComponent (α : Type u) where
   text : String
   category : String
   explanation : String
   value : α
+  scopeFacets : List ReviewScopeFacet := []
 
 /-- 时变概念沿用通用解释；不另设一份含义文本、定义模板或法律判据。 -/
 abbrev ConceptReading := CnLaw.Interpretation.Reading LawSource.SourceText
@@ -441,6 +447,35 @@ example (id : Key) (left right : ConceptReading) (window : TemporalValidity.Prov
     (TemporalConcept.mk id [left, right]).meaningAt (fun _ => some window) day =
       [left, right] := by
   simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce, valid, active]
+
+/-- 明示的解释与依赖其内容的判据；查询不要求其他同期解释不存在。 -/
+structure SelectedReading (Criterion : ConceptReading → Type) where
+  reading : ConceptReading
+  classification : Criterion reading
+
+/-- 把缺失证据保留为有类型的要求；调用方不能把它当作已成立。 -/
+inductive ScopeCondition (Requirement : Type) where
+  | established | excluded | requires (fact : Requirement)
+
+def ScopeCondition.establishedP : ScopeCondition Requirement → Prop
+  | .established => True
+  | _ => False
+
+def ScopeCondition.afterEvidence (proofOf : Requirement → Prop) : ScopeCondition Requirement → Prop
+  | .established => True
+  | .excluded => False
+  | .requires requirement => proofOf requirement
+
+structure ConditionalApplicability (Requirement : Type) where
+  otherConditions : Prop
+  identityCondition : ScopeCondition Requirement
+
+def ConditionalApplicability.established (r : ConditionalApplicability Requirement) : Prop :=
+  r.otherConditions ∧ r.identityCondition.establishedP
+
+example (needed : Requirement) (preconditions : Prop) :
+    ¬ (ConditionalApplicability.mk preconditions (.requires needed)).established :=
+  fun status => status.2
 
 /-- 对象状态的时间范围可以用任何时间类型表示；不强制日历粒度或排序。 -/
 structure PropertyPeriod (Instant : Type) where
@@ -548,6 +583,28 @@ def TemporalObject.uniqueAttributeAt [DecidableEq Subject] [DecidableEq Key] [De
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (key : Key) (instant : Instant) : Option Value :=
   TemporalProperty.uniqueValueAt obj.attributes readingApplies obj.id key instant
+
+/-- 法源型属性只能从有效出处取得；直接记载也不能跳过法源核对。
+一般事实记录的原接口仍在，不把事实记录的日期等同于规范的效力。 -/
+def TemporalObject.sourceVerifiedAttributesAt [DecidableEq Subject] [DecidableEq Key]
+    (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
+    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (key : Key) (day : TemporalValidity.Day) : List (TemporalProperty TemporalValidity.Day Subject Key Value SourceText) :=
+  (obj.attributesAt (fun interpretation onDay => sourceInForce validity onDay interpretation.source) key day).filter
+    (fun entry => match entry.basis with
+      | .recorded source => sourceInForce validity day source
+      | .interpreted _ => true)
+
+def TemporalObject.uniqueSourceVerifiedAttributeAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
+    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (key : Key) (day : TemporalValidity.Day) : Option Value :=
+  match ((obj.sourceVerifiedAttributesAt validity key day).map (·.value)).eraseDups with
+  | [value] => some value
+  | _ => none
+
+example (source : SourceText) (day : TemporalValidity.Day) :
+    (TemporalObject.mk (1 : Nat) [] [⟨1, (2 : Nat), "known only if sourced", ⟨fun _ => true⟩, .recorded source⟩]).uniqueSourceVerifiedAttributeAt (fun _ => none) 2 day = none := rfl
 
 def TemporalObject.constantAttributeOn [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
     (obj : TemporalObject Instant Subject Key Value Source)

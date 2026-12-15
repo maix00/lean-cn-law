@@ -167,7 +167,27 @@ def validate_review_projection(projection, depth=2):
         raise ValueError("Unknown Lean projection kind")
 
 
+def validate_scope(scope):
+    for key, allowed in (
+        ("scopeEffect", {"restricted", "expanded", "unchanged"}),
+        ("candidateStatus", {"activeAuthoritative", "admissibleOpen", "unverified",
+                             "supersededByAuthority", "counterfactual"}),
+    ):
+        value = scope.get(key)
+        if value is not None and (not isinstance(value, str) or value not in allowed):
+            raise ValueError(f"Invalid compiled {key}")
+    note = scope.get("scopeNote")
+    if note is not None and not isinstance(note, str):
+        raise ValueError("Invalid compiled scope note")
+    facets = scope.get("scopeFacets")
+    if facets is not None and (not isinstance(facets, list) or not all(
+            isinstance(f, dict) and all(isinstance(f.get(k), str) and f[k].strip()
+                                        for k in ("label", "description")) for f in facets)):
+        raise ValueError("Invalid compiled scope facets")
+
+
 def display_readings(reading, paragraphs, models=None):
+    validate_scope(reading)
     validate_review_projection(reading.get("reviewProjection"))
     ordered = [m for m in reading.get("mappings", []) if m["kind"] == "orderedSourceMapping"]
     if not ordered:
@@ -187,6 +207,7 @@ def display_readings(reading, paragraphs, models=None):
     cards = []
     pos = outer[0]
     for index, entry in enumerate(entries):
+        validate_scope(entry)
         term = entry["term"]
         anchor = dict(paragraph=source["paragraph"], start=pos, end=pos + len(term), term=term,
                       mapping=mapping["declaration"], category=entry["category"], values=entry["values"])
@@ -212,6 +233,20 @@ def display_readings(reading, paragraphs, models=None):
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
                           conclusion=entry["explanation"], component=component, mappings=[],
                           expectedExpression="\n".join(entry["values"]), anchors=[anchor]))
+        # A component's own recorded scope replaces the enclosing statement's
+        # scope as a unit. Empty default facet arrays alone are not overrides.
+        if entry.get("scopeNote") is not None or entry.get("scopeFacets"):
+            cards[-1].pop("scopeNote", None)
+            cards[-1].pop("scopeFacets", None)
+            if entry.get("scopeNote") is not None:
+                cards[-1]["scopeNote"] = entry["scopeNote"]
+            if entry.get("scopeFacets"):
+                cards[-1]["scopeFacets"] = entry["scopeFacets"]
+        # Do not present a statement's effect or acceptance as a token's own.
+        for key in ("scopeEffect", "candidateStatus"):
+            cards[-1].pop(key, None)
+            if entry.get(key) is not None:
+                cards[-1][key] = entry[key]
         declared_options = entry.get("interpretationOptions", [])
         if declared_options and models is not None:
             if len(declared_options) != len(set(declared_options)):
@@ -232,6 +267,7 @@ def display_readings(reading, paragraphs, models=None):
                 option_component = dict(component, valueType=option["type"],
                                         objectTypes=[context_type] if context_type else [])
                 option_component.pop("reviewType", None)
+                validate_scope(option)
                 validate_review_projection(option.get("reviewProjection"))
                 options.append(dict(option, component=option_component, modelRevision=reading.get("modelRevision"),
                                     anchors=[dict(anchor, mapping=name, values=[option["expectedExpression"]])],
