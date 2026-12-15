@@ -23,7 +23,7 @@
 #cross-review #formalization-review pre.fr-lean-code {margin:0 0 8px;padding:9px 10px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:6px;line-height:1.5;overflow-wrap:anywhere}
 #cross-review #formalization-review .fr-lean-code code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 #cross-review #formalization-review .fr-lean-caption {display:flex;align-items:center;gap:7px;margin:7px 0 4px;color:var(--cr-muted);font-size:.88em}
-#cross-review #formalization-review a.fr-ai-mark {padding:0 5px;border:1px solid var(--cr-line);border-radius:4px;font-size:.84em;font-weight:650;text-decoration:none}
+#cross-review #formalization-review .fr-ai-mark {display:inline-block;margin-inline-start:.25em;padding:0 4px;border-radius:4px;background:#eaf0fa;color:#254872;font-size:.82em;font-weight:650;line-height:1.35;white-space:nowrap;text-decoration:none}
 #cross-review #formalization-review form label {display:grid;margin:8px 0;gap:3px}
 #cross-review #formalization-review form textarea {min-height:65px;padding:5px}
 
@@ -34,7 +34,7 @@
 #cross-review #cr-open-editor[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 #cross-review #cr-export{display:none!important}
 #cross-review #cr-content:has(#formalization-review) :is(#cr-stats,#cr-pitfalls,#cr-models,.cr-claim){display:none!important}
-#cross-review #formalization-review .cr-model-role {overflow-wrap:anywhere;margin-right:auto}
+#cross-review #formalization-review .cr-model-role {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;flex:1 1 9rem;min-width:0}
 #cross-review #formalization-review .fr-distribution:not([hidden]) {padding:10px 12px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;margin-block:8px}
 #cross-review #formalization-review .fr-distribution :is(h3,p) {margin:0}
 #formalization-editor .review-comment-field>input:not([type]){width:100%;padding:8px}

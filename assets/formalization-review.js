@@ -35,62 +35,84 @@
     headerReview.onclick = () => selectedReview?.();
     $("cr-editor").setAttribute("aria-label", t("我的复核", "My review"));
   }
-  const describe = name => ({
-    OrgType: t("机构类型", "organization type"), OrgId: t("机构标识", "organization identity"),
-    TerritoryRecord: t("辖区记录", "territory record"), TerritoryId: t("辖区标识", "territory identity"),
-    OrgRecord: t("机构记录", "organization record"), Day: t("日期", "date"), Level: t("层级", "level"),
-    Unit: t("行政区划单位", "administrative division"), Organ: t("机关类别", "organ category"),
-    Action: t("动作", "action"), FactStatus: t("成立／否定／未定", "established / negated / undetermined"),
-    Nat: t("自然数", "natural number"), Bool: t("真／假", "true / false"), Prop: t("命题", "proposition")
-  })[name] || name;
-  function describeType(raw) {
-    return raw.replace(/\b(?:[A-Za-z_]\w*\.)+([A-Za-z_]\w*)\b/g, (_, short) => describe(short))
-      .replace(/\b(List|Option|Bool|Nat|Prop)\b/g, name => name === "List" ? t("列表，每项为", "list of") :
-        name === "Option" ? t("可空", "optional") : describe(name));
-  }
-  function splitArrow(raw) {
-    const result = []; let depth = 0, start = 0;
-    for (let i = 0; i < raw.length; ++i) {
-      if ("([{".includes(raw[i])) depth++;
-      if (")]}".includes(raw[i])) depth--;
-      if (raw[i] === "→" && depth === 0) { result.push(raw.slice(start, i).trim()); start = i + 1; }
-    }
-    return [...result, raw.slice(start).trim()];
-  }
   function fields(parent) {
     const list = el("dl", null, parent);
     list.className = "cr-model-fields";
     return list;
   }
-  function pair(parent, key, val = null) {
+  function aiMark(parent, provenance = null) {
+    const badge=el(provenance ? "a" : "span","AI",parent);
+    badge.className="fr-ai-mark";
+    badge.title=provenance
+      ? t("此表达式由 AI 形式化，查看来源提交","This expression was formalized by AI; view the source commit")
+      : t("Semantics 的 AI 形式化说明，不是法条原文","AI formalization commentary from Semantics, not statutory text");
+    badge.setAttribute("aria-label",badge.title);
+    if (provenance) badge.href="https://github.com/lean-cn-law/lean-cn-law/commit/"+provenance.commit;
+  }
+  function pair(parent, key, val = null, interpretation = false) {
     if (val === "") return;
     const row = el("div", null, parent);
-    el("dt", key, row);
+    const label=el("dt", key, row);
+    if (interpretation) aiMark(label);
     return el("dd", val, row);
   }
-  function leanField(dl, reading) {
+  function codeBlock(parent, text) {
+    const pre=el("pre",null,parent);
+    pre.className="fr-lean-code";
+    el("code",text,pre);
+  }
+  function leanCaption(parent, label) {
+    const caption=el("div",label,parent);
+    caption.className="fr-lean-caption";
+    return caption;
+  }
+  function validityRows(dl, row, isProvision = false) {
+    const displayUnknown=t("未登记","Not recorded");
+    const fmt = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
+    const now=Number(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
+      .formatToParts(new Date()).filter(p=>p.type!=="literal").sort((a,b)=>
+        ["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(p=>p.value).join(""));
+    const reasons={superseded:t("已被新版本替代","Superseded"),repealed:t("已废止","Repealed"),expired:t("已到期","Expired")};
+    const status=!row ? (isProvision ? t("未登记独立条文效力","Provision validity not separately recorded") : displayUnknown)
+      : now < row.firstDay ? t("尚未生效","Not yet in force")
+      : row.endDay && now >= row.endDay ? (reasons[row.endReason] || t("效力已终止","No longer in force"))
+      : row.scope==="commencement" ? t("已登记生效日，当前状态未确认","Commencement recorded; current status unconfirmed")
+      : t("记录范围内有效","In force within the recorded window");
+    const label=isProvision ? t("条文状态","Provision status") : row?.scope==="provision" ?
+      t("法源条款状态","Source provision status") : t("法源版本有效状态","Source edition status");
+    pair(dl,label,status);
+    pair(dl,t("生效日期","Effective date"),fmt(row?.firstDay));
+    pair(dl,t("终止生效日期","Cessation date"),fmt(row?.endDay));
+    if (row?.source) link(t("查看效力依据","View validity source"),row.source,pair(dl,t("效力依据","Validity source")));
+  }
+  function leanField(dl, reading, spans) {
     const section=pair(dl,"Lean");
-    const signature=el("pre",null,section);
-    signature.className="fr-lean-code";
-    el("code",[reading.declaration,reading.type].filter(Boolean).join(" : "),signature);
-    if (reading.expectedExpression) {
-      const caption=el("div",t("期望值","Expected value"),section);
-      caption.className="fr-lean-caption";
-      const origin=reading.fieldProvenance?.expectedExpression;
-      if (origin?.kind==="ai") {
-        const badge=el("a","AI",caption);
-        badge.className="fr-ai-mark";
-        badge.href="https://github.com/lean-cn-law/lean-cn-law/commit/"+origin.commit;
-        badge.title=t("此表达式由 AI 形式化，查看来源提交","This expression was formalized by AI; view the source commit");
-        badge.setAttribute("aria-label",badge.title);
+    const mappings=(reading.mappings||[]).filter(m=>m.target===reading.declaration);
+    const selected=new Map(spans.map(s=>[s.mapping,s.registeredTerm || s.term]));
+    for (const mapping of mappings) {
+      if (selected.size && !selected.has(mapping.declaration) && !selected.has(reading.declaration)) continue;
+      leanCaption(section,t("映射声明","Mapping declaration"));
+      codeBlock(section,mapping.declaration);
+      const entries=(mapping.entries||[]).filter(e=>!selected.has(mapping.declaration)||selected.get(mapping.declaration)===e.term);
+      if (entries.length) {
+        leanCaption(section,t("映射值","Mapped values"));
+        for (const e of entries) {
+          el("span",e.term,section).className="fr-lean-caption";
+          codeBlock(section,e.values.join("\n"));
+        }
       }
-      const expression=el("pre",null,section);
-      expression.className="fr-lean-code";
-      el("code",reading.expectedExpression,expression);
+    }
+    leanCaption(section,t("声明与类型","Declaration and type"));
+    codeBlock(section,[reading.declaration,reading.type].filter(Boolean).join(" : "));
+    if (reading.expectedExpression) {
+      const caption=leanCaption(section,t("期望值","Expected value"));
+      const origin=reading.fieldProvenance?.expectedExpression;
+      if (origin?.kind==="ai") aiMark(caption,origin);
+      codeBlock(section,reading.expectedExpression);
     }
     link(t("完整 Lean 源码", "Full Lean source"), reading.module.replaceAll(".", "/")+".lean",section);
   }
-  function readingCard(r, parent) {
+  function readingCard(r, parent, spans, editionValidity) {
     if (r.norm) {
       const n=r.norm, f=n.fields;
       el("h3",t("Norm 抽取记录","Stored Norm record"),parent);
@@ -111,16 +133,12 @@
       link(t("Norm 源码","Norm source"),r.module.replaceAll(".","/")+".lean",lean);
       return;
     }
-    const types = splitArrow(r.type || "");
-    const result = types.at(-1);
     const dl = fields(parent);
-    const category = types.length > 1 ? (result.endsWith(".FactStatus") ? t("判定函数", "Decision function") : t("函数", "Function")) :
-      result.startsWith("List") ? t("列表", "List") :
-        result === "Prop" ? t("命题", "Proposition") : t("值", "Value");
-    pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "");
-    pair(dl, t("适用范围", "Scope"), r.scopeNote || "");
+    pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "",true);
+    pair(dl, t("适用范围", "Scope"), r.scopeNote || "",true);
     const source = r.source;
     pair(dl,t("法源版本","Source edition"),source?.edition || "");
+    validityRows(dl,editionValidity);
     if (r.modelReview?.category==="unverified-quotation") {
       el("blockquote",source?.quotation,pair(dl,t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)")));
     }
@@ -129,26 +147,24 @@
     const roles={relatedProvision:t("关联条文","Related provision"),companionNorm:t("配套规范","Companion norm"),
       authoritativeInterpretation:t("有权解释","Authoritative interpretation"),historicalText:t("历史文本","Historical text")};
     if (r.methods?.length || r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
-      pair(dl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "));
+      pair(dl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "),true);
       for (const [name,list] of [[t("建模假设","Model assumptions"),r.assumptions],
           [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts]]) {
         if (!list?.length) continue;
-        const ul=el("ul",null,pair(dl,name));
+        const ul=el("ul",null,pair(dl,name,null,true));
         for (const fact of list) el("li",fact,ul);
       }
       for (const basis of r.supportingDetails||[]) {
         const b=basis.source;
         const dd=pair(dl,[roles[basis.role]||basis.role,b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "));
-        if (basis.scopeNote) el("p",basis.scopeNote,dd);
+        if (basis.scopeNote) {
+          const note=el("p",basis.scopeNote,dd);
+          aiMark(note);
+        }
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
     }
-    pair(dl, t("模型类别", "Model category"), category);
-    if (types.length > 1) {
-      pair(dl, t("输入", "Inputs"), types.slice(0,-1).map(describeType).join("；"));
-      pair(dl, t("返回", "Returns"), describeType(result));
-    } else pair(dl, t("数据", "Data"), describeType(result));
-    leanField(dl,r);
+    leanField(dl,r,spans);
   }
   const localRecords = new Map();
   // These are reviewer judgments, not an automated NormVerify result.
@@ -443,30 +459,14 @@
       const header=el("summary",null,card);
       el("strong",isNorm ? "Norm" : t("法律模型","Legal model"),header);
       const title=isNorm ? [reading.norm.fields.kind,reading.norm.location.paragraph].filter(Boolean).join(" · ") :
-        reading.declaration.split(".").at(-1);
+        (reading.conclusion || reading.source?.quotation || "");
       el("span",title,header).className="cr-model-role";
       const chevron=el("span",null,header);
       chevron.className="cr-chevron";
       chevron.setAttribute("aria-hidden","true");
       chevron.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
-      for (const span of spans) {
-        const dl = fields(card);
-        pair(dl, t("出处", "Source"), t("第", "Article ") + group.location.article +
-          t("条，第", ", paragraph ") + span.paragraph + t("款 · ", " · ") + group.location.edition);
-        pair(dl, t("原文位置", "Character range"), (span.start + 1) + "–" + span.end);
-        const categories={organization:t("组织","Organization"),action:t("动作","Action"),manner:t("方式限定词","Manner modifier")};
-        pair(dl, t("词项类别", "Term category"), categories[span.category] || t("模型中的映射项","Mapped model entry"));
-        pair(dl, t("登记名称", "Registered name"), span.registeredTerm || "");
-        pair(dl, t("映射声明", "Mapping declaration"), span.mapping || "");
-        if (span.category==="whole-model" || span.category==="norm-record") pair(dl,t("原文绑定层级","Source binding level"),
-          t("整句引文，不表示词项逐一核对","Whole quotation, not a term-by-term check"));
-        pair(dl, t("词项定位依据", "Term location evidence"), span.subjectProjection || "");
-        if (span.values.length) {
-          const ul = el("ul", null, pair(dl,t("映射值", "Mapped values")));
-          for (const v of span.values) el("code", v, el("li", null, ul));
-        }
-      }
-      readingCard(reading, card);
+      const exact=group.provisionValidityDetails?.filter(r=>r.path.join(".")===reading.source?.paragraph);
+      readingCard(reading, card, spans, exact?.length===1 ? exact[0] : group.provisionValidity || group.editionValidity);
       const selection = spans[0] || reading.modelReview || reading.anchors[0];
       if (selection) {
         const showDistribution=()=>distribution(summary,group,[[reading,spans]]);
@@ -507,6 +507,17 @@
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
+    const validity=fields(statute);
+    validity.classList.add("fr-provision-validity");
+    if (g.provisionValidity) validityRows(validity,g.provisionValidity,true);
+    else {
+      pair(validity,t("条文状态","Provision status"),t("未登记独立条文效力","Provision validity not separately recorded"));
+      if (g.editionValidity) validityRows(validity,g.editionValidity);
+    }
+    for (const v of g.provisionValidityDetails||[]) {
+      el("strong",t("条文位置 ","Provision path ")+v.path.join("."),statute);
+      validityRows(fields(statute),v,true);
+    }
     const isNorm = objectView === "norm";
     el("p", isNorm ? t("浅灰为 Norm 的原文引文，橙色为尚未提交的异议。点击可查看抽取字段。",
       "Light gray marks Norm quotations; orange marks unsent objections. Select a highlight to view the extracted fields.") :

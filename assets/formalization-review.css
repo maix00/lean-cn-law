@@ -45,7 +45,7 @@ pre{white-space:pre-wrap;overflow:auto;max-height:24rem;background:var(--band);p
 .fr-lean-code{margin:0 0 8px;border:1px solid var(--line);border-radius:6px;line-height:1.5;overflow-wrap:anywhere}
 .fr-lean-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 .fr-lean-caption{display:flex;align-items:center;gap:7px;margin:7px 0 4px;color:var(--muted);font-size:.88em}
-.fr-ai-mark{padding:0 5px;border:1px solid var(--line);border-radius:4px;font-size:.84em;font-weight:650;text-decoration:none}
+.fr-ai-mark{display:inline-block;margin-inline-start:.25em;padding:0 4px;border-radius:4px;background:#eaf0fa;color:#254872;font-size:.82em;font-weight:650;line-height:1.35;white-space:nowrap;text-decoration:none}
 details{margin:.65rem 0}
 article+article{border-top:1px solid var(--line);margin-top:1rem}
 form label{display:grid;gap:2px;margin:.5rem 0}
