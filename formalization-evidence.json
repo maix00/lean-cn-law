@@ -800,7 +800,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.ordinary\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.organization\n    CnLaw.Semantics.Constitution.StateInstitutions.communistPartyId)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -917,7 +917,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.action\n    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipAction)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipAction)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1081,7 +1081,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.characteristicRole\n    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.expected\n    CnLaw.Semantics.Constitution.StateInstitutions.article1Paragraph2Window\n    CnLaw.Semantics.Constitution.StateInstitutions.leadershipEssentialAt)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.isLeadershipFeature)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1221,7 +1221,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.datedSystemReference\n    CnLaw.Semantics.Constitution.StateInstitutions.Article1SystemFacts.chineseSystemAt)\n  (CnLaw.LegalModel.ReviewTypeBinding.termInContext fun context =>\n    context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialismWithChineseCharacteristics)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1338,7 +1338,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.degreeAdverb\n    CnLaw.Semantics.Constitution.StateInstitutions.superlativeAdverb)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.superlativeAdverb)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1455,7 +1455,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.essentialQualifier\n    CnLaw.Semantics.Constitution.StateInstitutions.essentialQualifier)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.essentialQualifier)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1610,7 +1610,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.degreeQualification\n    CnLaw.Semantics.Constitution.StateInstitutions.essentialFeatureQualification\n    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.expected)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.essentialFeatureQualification)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1727,7 +1727,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.ordinary\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.characteristicRole\n    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipStatement.expected\n    CnLaw.Semantics.Constitution.StateInstitutions.article1Paragraph2Window\n    CnLaw.Semantics.Constitution.StateInstitutions.leadershipEssentialAt)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1860,7 +1860,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.sentenceEnd\n  (CnLaw.LegalModel.ReviewTypeBinding.clauseEnd fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.leadershipEssentialOn c.fst c.snd)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中国共产党领导是中国特色社会主义最本质的特征。」？请核对判断范围及适用条件。",
@@ -1990,7 +1990,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.ideology\n    CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism)\n  (CnLaw.LegalModel.ReviewTypeBinding.termInContext fun context =>\n    context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2131,7 +2131,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.classifiedSystemFamily\n    CnLaw.Semantics.Shared.PoliticalConcepts.socialistSystemClass)\n  (CnLaw.LegalModel.ReviewTypeBinding.termInContext fun systems reading classification =>\n    CnLaw.Semantics.Constitution.StateInstitutions.fundamentalComparisonSet systems reading classification)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2355,7 +2355,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.systemAttribution\n    CnLaw.Semantics.Constitution.StateInstitutions.prcFundamentalSystemAttribute\n    CnLaw.Semantics.Constitution.StateInstitutions.article1Paragraph2Window\n    CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemMembership)\n  (CnLaw.LegalModel.ReviewTypeBinding.termWithExamples CnLaw.Semantics.Constitution.StateInstitutions.systemSetsEqual\n    [{ summary := \"若所选解释只指当天有据识别的中国特色社会主义制度 S，左侧是单元素集合 {S}，右侧根本制度集合也就是 {S}。\",\n        statement :=\n          ∀ (inputs : CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemStatementInputs)\n            (day : CnLaw.TemporalValidity.Day) (system : CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemId),\n            CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemAt inputs day →\n              ∀ (choice : CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemReadingChoice),\n                inputs.choiceAt day = Option.some choice →\n                  inputs.facts.chineseSystemSetAt day =\n                      Option.some\n                        (CnLaw.Semantics.Constitution.StateInstitutions.fundamentalComparisonSet inputs.facts.systems\n                          choice.reading choice.classification) →\n                    ∀ (socialist chinese : CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemSet),\n                      inputs.facts.systemForRoleAt CnLaw.Semantics.Shared.PoliticalConcepts.SystemRole.inUse day =\n                          Option.some system →\n                        inputs.facts.uniqueSystemsAt CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism day =\n                            Option.some socialist →\n                          inputs.facts.uniqueSystemsAt\n                                CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialismWithChineseCharacteristics\n                                day =\n                              Option.some chinese →\n                            socialist system →\n                              chinese system →\n                                inputs.facts.fundamentalSetOn day = Option.some fun candidate => candidate = system,\n        proof := CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSetIsDatedChineseSingleton },\n      { summary := \"若所选解释指参考日前、在核对范围内曾实行的全部中国特色社会主义制度，则其中每项都属于参考日的根本制度集合；不表示本版宪法追溯生效。\",\n        statement :=\n          ∀ (inputs : CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemStatementInputs)\n            (cutoff prior : CnLaw.TemporalValidity.Day)\n            (system : CnLaw.Semantics.Shared.PoliticalConcepts.PoliticalSystemId)\n            (withinHistory : CnLaw.TemporalValidity.Day → Prop)\n            (choice : CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemReadingChoice),\n            CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemAt inputs cutoff →\n              inputs.choiceAt cutoff = Option.some choice →\n                CnLaw.Semantics.Constitution.StateInstitutions.fundamentalComparisonSet inputs.facts.systems\n                      choice.reading choice.classification =\n                    CnLaw.Semantics.Constitution.StateInstitutions.historicalChineseSystems inputs.facts withinHistory\n                      cutoff →\n                  prior < cutoff →\n                    withinHistory prior →\n                      inputs.facts.chineseSystemAt prior system →\n                        ∃ fundamental,\n                          inputs.facts.fundamentalSetOn cutoff = Option.some fundamental ∧ fundamental system,\n        proof := CnLaw.Semantics.Constitution.StateInstitutions.historicalChineseSystemIsFundamental }])"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2476,7 +2476,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.stateOrganization\n    CnLaw.Semantics.Shared.StateOrganizations.PRC)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Shared.StateOrganizations.PRC)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2557,7 +2557,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.ordinary\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.possessive\n    CnLaw.Semantics.Constitution.StateInstitutions.prcOrgId\n    CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemStatement.expected)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2680,7 +2680,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.fundamentalRole\n    CnLaw.Semantics.Constitution.StateInstitutions.prcFundamentalSystemAttribute.role)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.fundamentalQualifier)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2794,7 +2794,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.systemAttribute\n    CnLaw.Semantics.Constitution.StateInstitutions.prcFundamentalSystemAttribute)\n  (CnLaw.LegalModel.ReviewTypeBinding.referent fun input => input.fst.fundamentalSetOn input.snd)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -2912,7 +2912,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.sentenceEnd\n  (CnLaw.LegalModel.ReviewTypeBinding.clauseEnd CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemAt)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「社会主义制度为国家根本制度。」？请核对判断范围及适用条件。",
@@ -3022,7 +3022,7 @@
               "{ binding := CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Shared.StateOrganizations.PRC }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3132,7 +3132,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.hasRecordedStateNature }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3161,7 +3161,7 @@
               "start": 8,
               "term": "工人阶级",
               "values": [
-                "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun population =>\n      CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n        CnLaw.Semantics.Constitution.StateInstitutions.workerClass }"
+                "{ binding := CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerClass }"
               ]
             }
           ],
@@ -3175,57 +3175,67 @@
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
             "objectDefinitions": [
               {
-                "auxiliary": "外部成员事实的输入类型，不授予成员身份",
-                "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation",
-                "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
               },
               {
                 "auxiliary": null,
-                "declaration": "CnLaw.Objects.PersonId",
-                "module": "CnLaw.Kernel.Objects"
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
               },
               {
-                "auxiliary": null,
-                "declaration": "CnLaw.Objects.PersonCollection",
-                "module": "CnLaw.Kernel.Objects"
+                "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
+                "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
               },
               {
-                "auxiliary": "仅选择已提供的成员集合，不推定成员资格",
-                "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective",
+                "auxiliary": "本款指称工人阶级，但不确定任何人的成员资格",
+                "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.workerClass",
                 "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
               }
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation CnLaw.Objects.PersonId →\n  CnLaw.Objects.PersonCollection CnLaw.Objects.PersonId"
+              "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept"
             ],
             "reviewType": {
               "examples": [],
               "kind": "term",
-              "parameters": [
-                "population : CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation CnLaw.Objects.PersonId"
-              ],
+              "parameters": [],
               "projection": {
-                "binders": [
+                "fields": [
                   {
-                    "name": "a✝",
-                    "premise": false,
-                    "type": "CnLaw.Objects.PersonId"
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List (CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝]"
+                  },
+                  {
+                    "name": "attributes",
+                    "projection": null,
+                    "type": "List\n  (CnLaw.LegalModel.TemporalProperty CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept Unit (CnLaw.Objects.PersonId → Prop)\n    CnLaw.LawSource.SourceText)",
+                    "value": "[]"
                   }
                 ],
-                "kind": "function",
-                "result": "Prop"
+                "kind": "structure"
               },
-              "type": "CnLaw.Objects.PersonCollection CnLaw.Objects.PersonId",
-              "value": "CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n  CnLaw.Semantics.Constitution.StateInstitutions.workerClass"
+              "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+              "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerClass"
             },
-            "roleText": "人的集合，由成员谓词表示，类别是阶级，不是组织。",
+            "roleText": "时变的人的集合，类别是阶级，不是组织。本款不登记具体成员。",
             "term": "工人阶级",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
           },
-          "conclusion": "人的集合，由成员谓词表示，类别是阶级，不是组织。",
+          "conclusion": "时变的人的集合，类别是阶级，不是组织。本款不登记具体成员。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:3",
-          "expectedExpression": "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun population =>\n      CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n        CnLaw.Semantics.Constitution.StateInstitutions.workerClass }",
+          "expectedExpression": "{ binding := CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerClass }",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -3241,10 +3251,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun population =>\n      CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n        CnLaw.Semantics.Constitution.StateInstitutions.workerClass }"
+              "{ binding := CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerClass }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3350,7 +3360,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipAction }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3403,6 +3413,16 @@
                 "module": "CnLaw.Kernel.Organization"
               },
               {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
+              },
+              {
                 "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
                 "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
                 "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
@@ -3420,7 +3440,7 @@
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)"
+              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept ×\n    CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)"
             ],
             "reviewType": {
               "examples": [],
@@ -3451,8 +3471,8 @@
                         {
                           "name": "fst",
                           "projection": null,
-                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
-                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass"
+                          "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "{ id := CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass,\n  readings := [CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝], attributes := [] }"
                         },
                         {
                           "name": "snd",
@@ -3463,13 +3483,13 @@
                       ],
                       "kind": "structure"
                     },
-                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
+                    "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept ×\n  CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
                     "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcLeadership.value"
                   }
                 ],
                 "kind": "structure"
               },
-              "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)",
+              "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept ×\n    CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipAttribution"
             },
             "roleText": "把工人阶级领导标记为同一国家的性质。",
@@ -3497,7 +3517,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerLeadershipAttribution }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3550,6 +3570,16 @@
                 "module": "CnLaw.Kernel.Organization"
               },
               {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
+              },
+              {
                 "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
                 "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
                 "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
@@ -3572,7 +3602,7 @@
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Objects.PropertyCoordination CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)"
+              "CnLaw.Objects.PropertyCoordination CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept ×\n    CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept))"
             ],
             "reviewType": {
               "examples": [],
@@ -3603,8 +3633,8 @@
                         {
                           "name": "fst",
                           "projection": null,
-                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
-                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass"
+                          "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "{ id := CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerClass,\n  readings := [CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝], attributes := [] }"
                         },
                         {
                           "name": "snd",
@@ -3615,7 +3645,7 @@
                       ],
                       "kind": "structure"
                     },
-                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
+                    "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept ×\n  CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction",
                     "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcLeadership.value"
                   },
                   {
@@ -3631,19 +3661,19 @@
                         {
                           "name": "basis",
                           "projection": null,
-                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
-                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                          "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "{ id := CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance,\n  readings := [CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝], attributes := [] }"
                         }
                       ],
                       "kind": "structure"
                     },
-                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
                     "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcFoundation.value"
                   }
                 ],
                 "kind": "structure"
               },
-              "type": "CnLaw.Objects.PropertyCoordination CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept × CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
+              "type": "CnLaw.Objects.PropertyCoordination CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept ×\n    CnLaw.Semantics.Shared.ActionVocabulary.TemporalAction)\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept))",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.leadershipBasisCoordination"
             },
             "roleText": "构成并列关系：连接领导性质和基础性质，两项指向同一主体。",
@@ -3671,7 +3701,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.leadershipBasisCoordination }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3724,6 +3754,16 @@
                 "module": "CnLaw.Kernel.Organization"
               },
               {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
+              },
+              {
                 "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
                 "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
                 "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
@@ -3731,7 +3771,7 @@
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept"
+              "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)"
             ],
             "reviewType": {
               "examples": [],
@@ -3757,14 +3797,36 @@
                   },
                   {
                     "name": "basis",
-                    "projection": null,
-                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
-                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "id",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                        },
+                        {
+                          "name": "readings",
+                          "projection": null,
+                          "type": "List (CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)",
+                          "value": "[CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝]"
+                        },
+                        {
+                          "name": "attributes",
+                          "projection": null,
+                          "type": "List\n  (CnLaw.LegalModel.TemporalProperty CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept Unit (CnLaw.Objects.PersonId → Prop)\n    CnLaw.LawSource.SourceText)",
+                          "value": "[]"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance"
                   }
                 ],
                 "kind": "structure"
               },
-              "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+              "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantFoundation"
             },
             "roleText": "引出「以……为基础」的关系，后接作为基础的对象。",
@@ -3792,7 +3854,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantFoundation }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3821,7 +3883,7 @@
               "start": 17,
               "term": "工农联盟",
               "values": [
-                "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun population =>\n      CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n        CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance }"
+                "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance }"
               ]
             }
           ],
@@ -3835,57 +3897,67 @@
             "mapping": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents",
             "objectDefinitions": [
               {
-                "auxiliary": "外部成员事实的输入类型，不授予成员身份",
-                "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation",
-                "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
               },
               {
                 "auxiliary": null,
-                "declaration": "CnLaw.Objects.PersonId",
-                "module": "CnLaw.Kernel.Objects"
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
               },
               {
-                "auxiliary": null,
-                "declaration": "CnLaw.Objects.PersonCollection",
-                "module": "CnLaw.Kernel.Objects"
+                "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
+                "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
               },
               {
-                "auxiliary": "仅选择已提供的成员集合，不推定成员资格",
-                "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective",
+                "auxiliary": "本款指称工农联盟，但不假定它是两个成员集合的并集",
+                "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance",
                 "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
               }
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation CnLaw.Objects.PersonId →\n  CnLaw.Objects.PersonCollection CnLaw.Objects.PersonId"
+              "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept"
             ],
             "reviewType": {
               "examples": [],
               "kind": "term",
-              "parameters": [
-                "population : CnLaw.Semantics.Constitution.StateInstitutions.StateNaturePopulation CnLaw.Objects.PersonId"
-              ],
+              "parameters": [],
               "projection": {
-                "binders": [
+                "fields": [
                   {
-                    "name": "a✝",
-                    "premise": false,
-                    "type": "CnLaw.Objects.PersonId"
+                    "name": "id",
+                    "projection": null,
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                  },
+                  {
+                    "name": "readings",
+                    "projection": null,
+                    "type": "List (CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)",
+                    "value": "[CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝]"
+                  },
+                  {
+                    "name": "attributes",
+                    "projection": null,
+                    "type": "List\n  (CnLaw.LegalModel.TemporalProperty CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept Unit (CnLaw.Objects.PersonId → Prop)\n    CnLaw.LawSource.SourceText)",
+                    "value": "[]"
                   }
                 ],
-                "kind": "function",
-                "result": "Prop"
+                "kind": "structure"
               },
-              "type": "CnLaw.Objects.PersonCollection CnLaw.Objects.PersonId",
-              "value": "CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n  CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance"
+              "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+              "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance"
             },
-            "roleText": "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。",
+            "roleText": "独立的时变人的集合，类别是联盟，不是组织。本款不登记具体成员。",
             "term": "工农联盟",
             "valueType": "CnLaw.Semantics.Constitution.StateInstitutions.StateNatureComponent"
           },
-          "conclusion": "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。",
+          "conclusion": "独立的时变人的集合，类别是联盟，不是组织。本款不登记具体成员。",
           "declaration": "CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureComponents:component:8",
-          "expectedExpression": "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun population =>\n      CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n        CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance }",
+          "expectedExpression": "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance }",
           "externalFacts": [],
           "kind": "reading",
           "mappings": [],
@@ -3901,10 +3973,10 @@
             "start": 0,
             "term": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "values": [
-              "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun population =>\n      CnLaw.Semantics.Constitution.StateInstitutions.membersOfStateNatureCollective population\n        CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance }"
+              "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -3957,6 +4029,16 @@
                 "module": "CnLaw.Kernel.Organization"
               },
               {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
+              },
+              {
                 "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
                 "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
                 "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
@@ -3964,7 +4046,7 @@
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept"
+              "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)"
             ],
             "reviewType": {
               "examples": [],
@@ -3990,14 +4072,36 @@
                   },
                   {
                     "name": "basis",
-                    "projection": null,
-                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
-                    "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                    "projection": {
+                      "fields": [
+                        {
+                          "name": "id",
+                          "projection": null,
+                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                        },
+                        {
+                          "name": "readings",
+                          "projection": null,
+                          "type": "List (CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)",
+                          "value": "[CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝]"
+                        },
+                        {
+                          "name": "attributes",
+                          "projection": null,
+                          "type": "List\n  (CnLaw.LegalModel.TemporalProperty CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept Unit (CnLaw.Objects.PersonId → Prop)\n    CnLaw.LawSource.SourceText)",
+                          "value": "[]"
+                        }
+                      ],
+                      "kind": "structure"
+                    },
+                    "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantAlliance"
                   }
                 ],
                 "kind": "structure"
               },
-              "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+              "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantFoundation"
             },
             "roleText": "与「以」配对，连接工农联盟和基础限定。",
@@ -4025,7 +4129,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantFoundation }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4131,7 +4235,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.foundationQualifier }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4189,6 +4293,16 @@
                 "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
               },
               {
+                "auxiliary": null,
+                "declaration": "CnLaw.Objects.TemporalPersonCollection",
+                "module": "CnLaw.Kernel.TemporalPersonCollection"
+              },
+              {
+                "auxiliary": null,
+                "declaration": "CnLaw.TemporalValidity.Day",
+                "module": "CnLaw.Kernel.TemporalValidity"
+              },
+              {
                 "auxiliary": "跨条文复用的人的集合名称，不给出成员资格或假设两地同名群体相同",
                 "declaration": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
                 "module": "CnLaw.Semantics.Shared.PoliticalConcepts"
@@ -4201,7 +4315,7 @@
             ],
             "objectTypes": [
               "Type",
-              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)"
+              "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept))"
             ],
             "reviewType": {
               "examples": [],
@@ -4238,19 +4352,19 @@
                         {
                           "name": "basis",
                           "projection": null,
-                          "type": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
-                          "value": "CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance"
+                          "type": "CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                          "value": "{ id := CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept.workerPeasantAlliance,\n  readings := [CnLaw.Semantics.Constitution.StateInstitutions.stateNatureReading✝], attributes := [] }"
                         }
                       ],
                       "kind": "structure"
                     },
-                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept",
+                    "type": "CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n  (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
                     "value": "CnLaw.Semantics.Constitution.StateInstitutions.prcFoundation.value"
                   }
                 ],
                 "kind": "structure"
               },
-              "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept)",
+              "type": "CnLaw.Objects.PropertyAttribution CnLaw.Organization.OrgId\n  (CnLaw.Semantics.Shared.PoliticalConcepts.FoundationRelation CnLaw.Organization.OrgId\n    (CnLaw.Objects.TemporalPersonCollection CnLaw.TemporalValidity.Day\n      CnLaw.Semantics.Shared.PoliticalConcepts.CollectiveConcept))",
               "value": "CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisAttribution"
             },
             "roleText": "把工农联盟为基础标记为同一国家的性质。",
@@ -4278,7 +4392,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term\n      CnLaw.Semantics.Constitution.StateInstitutions.workerPeasantBasisAttribution }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4384,7 +4498,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term\n      CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticDictatorshipConcept }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4510,7 +4624,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.term\n      CnLaw.Semantics.Constitution.StateInstitutions.peoplesDemocraticSystemAttribution }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4623,7 +4737,7 @@
               "{\n  binding :=\n    CnLaw.LegalModel.ReviewTypeBinding.termInContext fun context =>\n      context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4733,7 +4847,7 @@
               "{ binding := CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Shared.PoliticalConcepts.stateOrgType }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4840,7 +4954,7 @@
               "{ binding := CnLaw.LegalModel.ReviewTypeBinding.clauseEnd CnLaw.Semantics.Constitution.StateInstitutions.stateNatureOn }"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。」？请核对判断范围及适用条件。",
@@ -4981,7 +5095,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.prohibitiveForce\n    CnLaw.Semantics.Constitution.StateInstitutions.prcSystemProhibitionRule)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.prcSystemProhibitionRule)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -5094,7 +5208,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.ordinary\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.universalScope\n    CnLaw.Semantics.Constitution.StateInstitutions.article1Paragraph2Window\n    CnLaw.Semantics.Constitution.StateInstitutions.article1ProhibitionFromEvidence)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -5180,7 +5294,7 @@
                   "{ id := \"art1.2.organization.all\", provisionId := \"cn_01_001:2018-03-11:1:2\",\n  methods := [CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic],\n  basis :=\n    { kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n      scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" },\n  status := CnLaw.Interpretation.CandidateStatus.unverified,\n  applies := CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ false,\n  holds := fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ false c ∧\n      CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c }"
                 ]
               },
-              "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+              "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
               "reviewProjection": {
                 "fields": [
@@ -5391,7 +5505,7 @@
                   "{ id := \"art1.2.organization.china-registered\", provisionId := \"cn_01_001:2018-03-11:1:2\",\n  methods := [CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic],\n  basis :=\n    { kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n      scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" },\n  status := CnLaw.Interpretation.CandidateStatus.unverified,\n  applies := CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ true,\n  holds := fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.organizationDomain✝ true c ∧\n      CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c }"
                 ]
               },
-              "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+              "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
               "reviewProjection": {
                 "fields": [
@@ -5602,7 +5716,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.alternatives\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.subjectClass\n    CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemSubject.organization)\n  CnLaw.Semantics.Constitution.StateInstitutions.allOrganizationsScope\n  CnLaw.Semantics.Constitution.StateInstitutions.chinaRegisteredOrganizationsScope"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -5673,7 +5787,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.ordinary\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.disjunction\n    CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemSubject.organization\n    CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemSubject.person)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -5759,7 +5873,7 @@
                   "{ id := \"art1.2.person.all\", provisionId := \"cn_01_001:2018-03-11:1:2\",\n  methods := [CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic],\n  basis :=\n    { kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n      scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" },\n  status := CnLaw.Interpretation.CandidateStatus.unverified,\n  applies := CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ false,\n  holds := fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ false c ∧\n      CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c }"
                 ]
               },
-              "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+              "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
               "reviewProjection": {
                 "fields": [
@@ -5970,7 +6084,7 @@
                   "{ id := \"art1.2.person.chinese-nationality\", provisionId := \"cn_01_001:2018-03-11:1:2\",\n  methods := [CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic],\n  basis :=\n    { kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\",\n      scopeNote := \"此处仅据条文提出竞争读法，不作为有权解释。\" },\n  status := CnLaw.Interpretation.CandidateStatus.unverified,\n  applies := CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ true,\n  holds := fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.personDomain✝ true c ∧\n      CnLaw.Semantics.Constitution.StateInstitutions.isSystemProtectionCase✝ c }"
                 ]
               },
-              "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+              "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
               "reviewProjection": {
                 "fields": [
@@ -6181,7 +6295,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.alternatives\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.subjectClass\n    CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemSubject.person)\n  CnLaw.Semantics.Constitution.StateInstitutions.allPersonsScope\n  CnLaw.Semantics.Constitution.StateInstitutions.chineseNationalsScope"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -6300,7 +6414,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.action\n    CnLaw.Semantics.Constitution.StateInstitutions.systemUnderminingAction)\n  (CnLaw.LegalModel.ReviewTypeBinding.term CnLaw.Semantics.Constitution.StateInstitutions.systemUnderminingAction)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -6432,7 +6546,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.ideology\n    CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism)\n  (CnLaw.LegalModel.ReviewTypeBinding.termInContext fun context =>\n    context.ideology CnLaw.Semantics.Shared.PoliticalConcepts.IdeologyId.socialism)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -6528,7 +6642,7 @@
                   "{ id := \"art1.2.system.general\", provisionId := \"cn_01_001:2018-03-11:1:2\",\n  methods := [CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic],\n  basis := { kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\" },\n  status := CnLaw.Interpretation.CandidateStatus.unverified,\n  applies :=\n    CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n      CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.socialistClass,\n  holds :=\n    CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n      CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.socialistClass }"
                 ]
               },
-              "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+              "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
               "reviewProjection": {
                 "fields": [
@@ -6749,7 +6863,7 @@
                   "{ id := \"art1.2.system.chinese-characteristics-at-date\", provisionId := \"cn_01_001:2018-03-11:1:2\",\n  methods := [CnLaw.Interpretation.Method.literal, CnLaw.Interpretation.Method.systematic],\n  basis := { kind := CnLaw.Interpretation.AuthorityKind.statutoryText, sourceTitle := \"中华人民共和国宪法第1条第2款\" },\n  status := CnLaw.Interpretation.CandidateStatus.unverified,\n  applies :=\n    CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n      CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.chineseSystemAtDate,\n  holds :=\n    CnLaw.Semantics.Constitution.StateInstitutions.targetScope\n      CnLaw.Semantics.Constitution.StateInstitutions.Article1ProtectionTarget.chineseSystemAtDate }"
                 ]
               },
-              "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+              "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
               "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
               "reviewProjection": {
                 "fields": [
@@ -6970,7 +7084,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.targetAlternatives\n  (CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.classifiedSystemFamily\n    CnLaw.Semantics.Shared.PoliticalConcepts.socialistSystemClass)\n  CnLaw.Semantics.Constitution.StateInstitutions.generalSocialistSystemScope\n  CnLaw.Semantics.Constitution.StateInstitutions.datedChineseCharacteristicSystemScope"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -7095,7 +7209,7 @@
               "CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2ReviewComponent.typed\n  CnLaw.Semantics.Constitution.StateInstitutions.Article1Paragraph2Component.sentenceEnd\n  (CnLaw.LegalModel.ReviewTypeBinding.clauseEnd fun c =>\n    CnLaw.Semantics.Constitution.StateInstitutions.article1ProhibitionOn c.facts c.reading\n      (c.scope.conditionAt c.evidence c.unresolved) c.prohibited)"
             ]
           },
-          "modelRevision": "270c094c0af935e8c876355ece999ce7731e9d2b",
+          "modelRevision": "5c1a692d292f2b58d680f95cd2f900d38211c292",
           "module": "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans",
           "reviewProjection": null,
           "reviewQuestion": "固定版原文是否支持现有读法「任何组织或者个人均不得破坏社会主义制度。」？请核对判断范围及适用条件。",
@@ -7120,7 +7234,7 @@
             "demo": true,
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-7eaf2556341fb7535ba778",
-            "key": "99ffd2df73022993bfc4cab3",
+            "key": "4dabf8570316fd191138b244",
             "points": [
               {
                 "anchors": [
@@ -7528,7 +7642,7 @@
             "dep": "constitutional",
             "edition": "02b68f6d4340664c04a65e7fedee2ec1e07da579",
             "id": "form-7eaf2556341fb7535ba778",
-            "key": "99ffd2df73022993bfc4cab3",
+            "key": "4dabf8570316fd191138b244",
             "quote": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
             "status": "open",
             "title": "cn_01_001 · 1 · 2018-03-11 · 1"
