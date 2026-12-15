@@ -444,20 +444,55 @@
       const found = reviewPoint(group, spans[0] || reading.anchors[0], reading);
       if (found) unique.set(found.q.manifest.id + ":" + found.point.id, found);
     }
-    el("h3",t("判断分布","Assessment distribution"),root);
-    const counts = new Map();
+    const head=el("div",null,root);
+    head.className="cr-stats-head";
+    el("h3",t("判断分布","Assessment breakdown"),head).id="fr-stats-title";
+    const sample=[];
     for (const {q,point} of unique.values()) {
       const latest = new Map();
       for (const r of localRecords.get(q.manifest.id) || []) if (r.point_id===point.id) latest.set(r.actor,r);
-      for (const r of latest.values()) counts.set(r.decision,(counts.get(r.decision)||0)+1);
+      sample.push(...latest.values());
     }
-    if (!counts.size) el("p",t("本页尚无已保存的复核判断。","No saved assessments in this page."),root);
-    else {
-      const dl=fields(root);
-      for (const [key,count] of counts) pair(dl,decisions[key][0],String(count));
+    el("span",t("人工复核 ","Human reviews ")+sample.length,head).className="cr-summary";
+    const chart=el("div",null,root);
+    chart.id="fr-stats-chart";
+    const groups=el("div",null,chart);
+    groups.id="fr-stats-groups";
+    const reasons=el("div",null,root);
+    reasons.id="fr-stats-reasons";
+    reasons.hidden=true;
+    const counts=new Map();
+    for (const row of sample) counts.set(row.decision,(counts.get(row.decision)||0)+1);
+    if (!counts.size) groups.textContent=t("本页尚无已保存的复核判断。","No saved assessments in this page.");
+    for (const [key,count] of counts) {
+      const control=button("",groups,()=>{
+        const expand=control.getAttribute("aria-expanded")!=="true";
+        for (const item of groups.querySelectorAll("button")) item.setAttribute("aria-expanded",String(expand && item===control));
+        reasons.hidden=!expand;
+        reasons.replaceChildren();
+        if (expand) for (const row of sample.filter(r=>r.decision===key)) {
+          const article=el("article",null,reasons);
+          el("strong",t("本页已保存","Saved here"),article);
+          el("p",row.reason,article);
+          if (row.sources?.length) el("p",row.sources.join("\n"),article);
+        }
+      });
+      control.className="cr-distribution-row";
+      control.setAttribute("aria-controls","fr-stats-reasons");
+      control.setAttribute("aria-expanded","false");
+      el("span",decisions[key][0],control);
+      const bar=el("span",null,control);
+      bar.className="cr-bar";
+      bar.setAttribute("aria-hidden","true");
+      const ratio=100*count/sample.length;
+      el("i",null,bar).style.width=ratio+"%";
+      el("span",count+t(" 份"," / "+sample.length),control).className="cr-stats-count";
+      el("strong",Number(ratio.toFixed(1))+"%",control);
+      control.insertAdjacentHTML("beforeend",chevronSvg);
     }
     root.hidden=false;
   }
+  const chevronSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
   function show(group, entries, pressed, move = false) {
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
@@ -478,7 +513,9 @@
     else el("h2",(isNorm ? t("Norm 记录","Norm records") : t("法律模型","Legal models"))+" ("+grouped.size+")",title);
     const summary=el("section",null,models);
     summary.className="fr-distribution";
+    summary.id="fr-stats";
     summary.hidden=true;
+    summary.setAttribute("aria-labelledby","fr-stats-title");
     summary.setAttribute("aria-live","polite");
     if (pressed) distribution(summary,group,grouped);
     if (!available.length) el("p",isNorm ?
@@ -488,6 +525,7 @@
       // Match the original Zhang modelCard structure; the form uses our own object.
       const card = el("details", null, models);
       card.className="cr-model fr-object-card";
+      card.open=Boolean(pressed);
       card.dataset.objectKind=isNorm?"norm":"semantics";
       card.dataset.declaration=reading.declaration;
       const header=el("summary",null,card);
@@ -500,7 +538,7 @@
       const chevron=el("span",null,header);
       chevron.className="cr-chevron";
       chevron.setAttribute("aria-hidden","true");
-      chevron.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+      chevron.innerHTML=chevronSvg;
       const exact=group.provisionValidityDetails?.filter(r=>r.path.join(".")===reading.source?.paragraph);
       readingCard(reading, card, spans, exact?.length===1 ? exact[0] : group.provisionValidity || group.editionValidity);
       const selection = spans[0] || reading.modelReview || reading.anchors[0];

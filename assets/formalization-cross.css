@@ -49,8 +49,6 @@
 #cross-review #cr-export{display:none!important}
 #cross-review #cr-content:has(#formalization-review) :is(#cr-stats,#cr-pitfalls,#cr-models,.cr-claim){display:none!important}
 #cross-review #formalization-review .cr-model-role {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;flex:1 1 9rem;min-width:0}
-#cross-review #formalization-review .fr-distribution:not([hidden]) {padding:10px 12px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;margin-block:8px}
-#cross-review #formalization-review .fr-distribution :is(h3,p) {margin:0}
 #formalization-editor .review-comment-field>input:not([type]){width:100%;padding:8px}
 #formalization-editor #fr-review-comment-model{overflow-wrap:anywhere}
 
