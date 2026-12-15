@@ -1,0 +1,3543 @@
+{
+  "conclusionsStatus": "not-loaded",
+  "findings": [],
+  "groups": [
+    {
+      "location": {
+        "article": 30,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "由行政区划明文的相对划分推得明确层级；不能据市名或区名推定具体层级。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.constitutionalLevelBinding",
+          "expectedExpression": "fun x =>\n  match x with\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.province =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousRegion =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.municipality =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousPrefecture =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.county => some CnLaw.Semantics.Constitution.LocalOrgans.Level.county\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousCounty =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.county\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.township =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.belowCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.ethnicTownship =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.belowCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.town =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.Level.belowCounty\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.city => none\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.municipalDistrict => none\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.specialAdministrativeRegion => none\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.region => none\n  | CnLaw.Semantics.Constitution.LocalOrgans.Unit.peopleCommune => none",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「由行政区划明文的相对划分推得明确层级；不能据市名或区名推定具体层级。」？请核对判断范围及适用条件。",
+          "scopeNote": "相对分类非现实行政区划登记；尚未确定的情形须另核。",
+          "source": {
+            "article": 30,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1.3",
+            "quotation": "（三）县、自治县分为乡、民族乡、镇。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.1",
+              "quotation": "（一）全国分为省、自治区、直辖市；",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.2",
+              "quotation": "（二）省、自治区分为自治州、县、自治县、市；",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "直辖市和较大的市分为区、县。自治州分为县、自治县、市。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 31,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.Unit → Option CnLaw.Semantics.Constitution.LocalOrgans.Level"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 106,
+            "number": "1",
+            "text": "中华人民共和国的行政区域划分如下："
+          },
+          {
+            "line": 110,
+            "number": "2",
+            "text": "直辖市和较大的市分为区、县。自治州分为县、自治县、市。"
+          },
+          {
+            "line": 111,
+            "number": "3",
+            "text": "自治区、自治州、自治县都是民族自治地方。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 95,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方人大、政府、常委会分别使用统一的机关类别；自治机关不单独推定为第四类实体。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.classOfOrganBinding",
+          "expectedExpression": "fun x =>\n  match x with\n  | CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.localCongressType\n  | CnLaw.Semantics.Constitution.LocalOrgans.Organ.government =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType\n  | CnLaw.Semantics.Constitution.LocalOrgans.Organ.standingCommittee =>\n    some CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType\n  | CnLaw.Semantics.Constitution.LocalOrgans.Organ.autonomousOrgan => none",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方人大、政府、常委会分别使用统一的机关类别；自治机关不单独推定为第四类实体。」？请核对判断范围及适用条件。",
+          "scopeNote": "实际设立及职权另行核对。",
+          "source": {
+            "article": 95,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "地方各级人民代表大会和地方各级人民政府的组织由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 112,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民代表大会是地方国家权力机关。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 105,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 103,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.Organ → Option CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方机关设置要求与实际同一地域、同一时间和同一机关档案分别核验。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.matchesRequiredLocalOrganBinding",
+          "expectedExpression": "fun orgs areas day identity area classification category =>\n  match CnLaw.Organization.resolveOrgAt orgs identity day, CnLaw.Organization.resolveTerritoryAt areas area day with\n  | CnLaw.Organization.OrgLookup.active organ, CnLaw.Organization.TerritoryLookup.active region =>\n    (CnLaw.Organization.FactStatus.ofBool (organ.territory == region.territory && organ.orgType == category)).and\n      ((Option.map (fun unit => CnLaw.Semantics.Constitution.LocalOrgans.requiredLocalClass unit category)\n            classification).getD\n        CnLaw.Organization.FactStatus.undetermined)\n  | CnLaw.Organization.OrgLookup.ended reason rec, x => CnLaw.Organization.FactStatus.negated\n  | CnLaw.Organization.OrgLookup.notYetEstablished, x => CnLaw.Organization.FactStatus.negated\n  | x, CnLaw.Organization.TerritoryLookup.ended reason rec => CnLaw.Organization.FactStatus.negated\n  | x, CnLaw.Organization.TerritoryLookup.notYetEstablished => CnLaw.Organization.FactStatus.negated\n  | x, x_1 => CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方机关设置要求与实际同一地域、同一时间和同一机关档案分别核验。」？请核对判断范围及适用条件。",
+          "scopeNote": "不能把法定类型或行政区划阈值当作个案机关存在。",
+          "source": {
+            "article": 95,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 109,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 112,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "List CnLaw.Organization.OrgRecord →\n  List CnLaw.Organization.TerritoryRecord →\n    CnLaw.TemporalValidity.Day →\n      CnLaw.Organization.OrgId →\n        CnLaw.Organization.TerritoryId →\n          Option CnLaw.Semantics.Constitution.LocalOrgans.Unit →\n            CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "一般及自治地方的人大和政府、县级以上的常委会及审计机关依各条明示条件设置。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.requiredLocalClassBinding",
+          "expectedExpression": "fun unit category =>\n  if\n      [CnLaw.Semantics.Constitution.LocalOrgans.Unit.specialAdministrativeRegion,\n              CnLaw.Semantics.Constitution.LocalOrgans.Unit.region,\n              CnLaw.Semantics.Constitution.LocalOrgans.Unit.peopleCommune].contains\n          unit =\n        true then\n    CnLaw.Organization.FactStatus.undetermined\n  else\n    if (category == CnLaw.Semantics.Constitution.LocalOrgans.localCongressType) = true then\n      CnLaw.Organization.FactStatus.ofBool\n        (CnLaw.Semantics.Constitution.LocalOrgans.requiredByArt95 unit\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress ||\n          (CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganTypes unit).contains category)\n    else\n      if (category == CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType) = true then\n        CnLaw.Organization.FactStatus.ofBool\n          (CnLaw.Semantics.Constitution.LocalOrgans.requiredByArt95 unit\n              CnLaw.Semantics.Constitution.LocalOrgans.Organ.government ||\n            (CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganTypes unit).contains category)\n      else\n        if (category == CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType) = true then\n          CnLaw.Semantics.Constitution.LocalOrgans.standingRequiredAt unit\n        else\n          if (category == CnLaw.Semantics.Constitution.LocalOrgans.localAuditType) = true then\n            (Option.map\n                  (fun level =>\n                    CnLaw.Organization.FactStatus.ofBool\n                      (level != CnLaw.Semantics.Constitution.LocalOrgans.Level.belowCounty))\n                  (CnLaw.Semantics.Constitution.LocalOrgans.constitutionalLevel? unit)).getD\n              CnLaw.Organization.FactStatus.undetermined\n          else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「一般及自治地方的人大和政府、县级以上的常委会及审计机关依各条明示条件设置。」？请核对判断范围及适用条件。",
+          "scopeNote": "设置义务不证明实际机关已经存在。监察、法院、检察机关的具体层级另依组织法律。",
+          "source": {
+            "article": 95,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 109,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 112,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 31,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.3",
+              "quotation": "（三）县、自治县分为乡、民族乡、镇。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.1",
+              "quotation": "（一）全国分为省、自治区、直辖市；",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "直辖市和较大的市分为区、县。自治州分为县、自治县、市。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.Unit → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 310,
+            "number": "1",
+            "text": "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"
+          },
+          {
+            "line": 311,
+            "number": "2",
+            "text": "地方各级人民代表大会和地方各级人民政府的组织由法律规定。"
+          },
+          {
+            "line": 312,
+            "number": "3",
+            "text": "自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 96,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方各级人民代表大会为本条明确的法定组织类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localCongressClass",
+          "expectedExpression": "{ key := \"prc.local_people_congress\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方各级人民代表大会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 96,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级人民代表大会是地方国家权力机关。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [
+            {
+              "end": 19,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localPowerRoleMapping",
+              "paragraph": "1",
+              "start": 10,
+              "term": "是地方国家权力机关",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "地方各级人民代表大会是地方国家权力机关。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localPowerRole",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.organOfLocalStatePower]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localPowerRoleMapping",
+              "entries": [
+                {
+                  "term": "是地方国家权力机关",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localPowerRole",
+              "terms": [
+                "是地方国家权力机关"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方各级人民代表大会是地方国家权力机关。」？请核对判断范围及适用条件。",
+          "scopeNote": "机关性质，不推出所有具体职权或其实际行使。",
+          "source": {
+            "article": 96,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级人民代表大会是地方国家权力机关。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List CnLaw.Semantics.Constitution.LocalOrgans.Organ"
+        },
+        {
+          "anchors": [
+            {
+              "end": 22,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishmentMapping",
+              "paragraph": "2",
+              "start": 15,
+              "term": "设立常务委员会",
+              "values": [
+                "(CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishment",
+          "expectedExpression": "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n    CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishmentMapping",
+              "entries": [
+                {
+                  "term": "设立常务委员会",
+                  "values": [
+                    "(CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishment",
+              "terms": [
+                "设立常务委员会"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。",
+          "scopeNote": "2018年宪法第96条第二款；地方人民代表大会，不扩及其他机关。",
+          "source": {
+            "article": 96,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "用已知行政区划层级代入第96条县级以上的要求；未知层级仍待定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingRequiredAtBinding",
+          "expectedExpression": "fun unit =>\n  CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n    CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress\n    (CnLaw.Semantics.Constitution.LocalOrgans.constitutionalLevel? unit)",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「用已知行政区划层级代入第96条县级以上的要求；未知层级仍待定。」？请核对判断范围及适用条件。",
+          "scopeNote": "不由设立要求推出现实机关已经成立。",
+          "source": {
+            "article": 96,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.3",
+              "quotation": "（三）县、自治县分为乡、民族乡、镇。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.1",
+              "quotation": "（一）全国分为省、自治区、直辖市；",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1.2",
+              "quotation": "（二）省、自治区分为自治州、县、自治县、市；",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "直辖市和较大的市分为区、县。自治州分为县、自治县、市。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.Unit → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [
+            {
+              "end": 15,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActorsMapping",
+              "paragraph": "2",
+              "start": 0,
+              "term": "县级以上的地方各级人民代表大会",
+              "values": [
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActors",
+          "expectedExpression": "(fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType))\n    CnLaw.Semantics.Constitution.LocalOrgans.Level.county ::\n  List.map (fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType))\n    (List.filter\n      (fun level =>\n        CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n          CnLaw.Organization.FactStatus.established)\n      [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActorsMapping",
+              "entries": [
+                {
+                  "term": "县级以上的地方各级人民代表大会",
+                  "values": [
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActors",
+              "terms": [
+                "县级以上的地方各级人民代表大会"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。」？请核对判断范围及适用条件。",
+          "scopeNote": "2018年宪法第96条第二款；地方人民代表大会，不扩及其他机关。",
+          "source": {
+            "article": 96,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "subjectProjections": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActorsProjection",
+              "kind": "subjectProjection",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "statement": "设立常务委员会",
+              "subject": "县级以上的地方各级人民代表大会",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActors"
+            }
+          ],
+          "supporting": [],
+          "type": "List (CnLaw.Semantics.Constitution.LocalOrgans.Level × CnLaw.Organization.OrgType)"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 313,
+            "number": "1",
+            "text": "地方各级人民代表大会是地方国家权力机关。"
+          },
+          {
+            "line": 314,
+            "number": "2",
+            "text": "县级以上的地方各级人民代表大会设立常务委员会。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 103,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "县级以上的地方各级人民代表大会常务委员会为本条明确的法定组织类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeClass",
+          "expectedExpression": "{ key := \"prc.local_people_congress_standing_committee\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上的地方各级人民代表大会常务委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [
+            {
+              "end": 40,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingElectionMapping",
+              "paragraph": "2",
+              "start": 0,
+              "term": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员",
+              "values": [
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "县级以上人大选举并有权罢免本级常委会组成人员。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingElection",
+          "expectedExpression": "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n    CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType) ::\n  [(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n          CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)].append\n    (List.map\n        (fun level =>\n          [(level, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n              CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType),\n            (level, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n              CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)])\n        (List.filter\n          (fun level =>\n            CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n                CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n              CnLaw.Organization.FactStatus.established)\n          [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])).flatten",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingElectionMapping",
+              "entries": [
+                {
+                  "term": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员",
+                  "values": [
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Shared.ActionVocabulary.Action.elect,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Shared.ActionVocabulary.Action.remove,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingElection",
+              "terms": [
+                "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上人大选举并有权罢免本级常委会组成人员。」？请核对判断范围及适用条件。",
+          "scopeNote": "不推定其他机关或上下级人大拥有同样权限；个案程序另核。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Level ×\n    CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "县级以上人大选举并有权罢免本级常委会组成人员。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingElectionAuthorityBinding",
+          "expectedExpression": "fun level sameLevel =>\n  (CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n        CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress level).and\n    sameLevel",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上人大选举并有权罢免本级常委会组成人员。」？请核对判断范围及适用条件。",
+          "scopeNote": "不推定其他机关或上下级人大拥有同样权限；个案程序另核。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "Option CnLaw.Semantics.Constitution.LocalOrgans.Level → CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方常委会组成人员不得担任本款列明四类机关职务。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingIncompatibilityBinding",
+          "expectedExpression": "fun level member holdsOffice office =>\n  (CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n        CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress level).and\n    (member.and\n      (holdsOffice.and\n        ((Option.map\n              (fun k =>\n                CnLaw.Organization.FactStatus.ofBool\n                  (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding.expected.contains k))\n              office).getD\n          CnLaw.Organization.FactStatus.undetermined)))",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方常委会组成人员不得担任本款列明四类机关职务。」？请核对判断范围及适用条件。",
+          "scopeNote": "实际成员身份、同一期间任职及机关类别须核定；第65条是另一适用主体。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "3",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 65,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "8",
+              "quotation": "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "Option CnLaw.Semantics.Constitution.LocalOrgans.Level →\n  CnLaw.Organization.FactStatus →\n    CnLaw.Organization.FactStatus →\n      Option CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [
+            {
+              "end": 53,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingIncompatibilityMapping",
+              "paragraph": "3",
+              "start": 0,
+              "term": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务",
+              "values": [
+                "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.administration",
+                "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.supervision",
+                "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.adjudication",
+                "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.prosecution"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "地方常委会组成人员不得担任本款列明四类机关职务。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingIncompatibilityClasses",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.administration,\n  CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.supervision,\n  CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.adjudication,\n  CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.prosecution]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingIncompatibilityMapping",
+              "entries": [
+                {
+                  "term": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.administration",
+                    "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.supervision",
+                    "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.adjudication",
+                    "CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass.prosecution"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingIncompatibilityClasses",
+              "terms": [
+                "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方常委会组成人员不得担任本款列明四类机关职务。」？请核对判断范围及适用条件。",
+          "scopeNote": "实际成员身份、同一期间任职及机关类别须核定；第65条是另一适用主体。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "3",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 65,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "8",
+              "quotation": "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "List CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass"
+        },
+        {
+          "anchors": [
+            {
+              "end": 55,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingReportingMapping",
+              "paragraph": "1",
+              "start": 39,
+              "term": "对本级人民代表大会负责并报告工作",
+              "values": [
+                "(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n  CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)",
+                "(CnLaw.Semantics.Shared.ActionVocabulary.Action.report, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "常委会对本级人大负责并报告工作。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingReporting",
+          "expectedExpression": "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n    CnLaw.Semantics.Constitution.LocalOrgans.localCongressType),\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action.report, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingReportingMapping",
+              "entries": [
+                {
+                  "term": "对本级人民代表大会负责并报告工作",
+                  "values": [
+                    "(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n  CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)",
+                    "(CnLaw.Semantics.Shared.ActionVocabulary.Action.report, CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingReporting",
+              "terms": [
+                "对本级人民代表大会负责并报告工作"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「常委会对本级人大负责并报告工作。」？请核对判断范围及适用条件。",
+          "scopeNote": "本级关系须按同一行政区域和级别核定，非上级监督或任免权。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "常委会对本级人大负责并报告工作。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingReportingScopeBinding",
+          "expectedExpression": "fun sameLevel => sameLevel",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「常委会对本级人大负责并报告工作。」？请核对判断范围及适用条件。",
+          "scopeNote": "本级关系须按同一行政区域和级别核定，非上级监督或任免权。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "主任为单数职务，副主任及委员若干人。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatCountBinding",
+          "expectedExpression": "fun x =>\n  match x with\n  | CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.director => some 1\n  | CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.deputyDirector => none\n  | CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.member => none",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「主任为单数职务，副主任及委员若干人。」？请核对判断范围及适用条件。",
+          "scopeNote": "单数职务按一席理解；若干未给确切人数，实际人数另核。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat → Option Nat"
+        },
+        {
+          "anchors": [
+            {
+              "end": 38,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatsMapping",
+              "paragraph": "1",
+              "start": 20,
+              "term": "由主任、副主任若干人和委员若干人组成",
+              "values": [
+                "(CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.director, Option.some 1)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.deputyDirector, Option.none)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.member, Option.none)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "主任为单数职务，副主任及委员若干人。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeats",
+          "expectedExpression": "(fun seat => (seat, CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatCount seat))\n    CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.director ::\n  List.map (fun seat => (seat, CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatCount seat))\n    [CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.deputyDirector,\n      CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.member]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeatsMapping",
+              "entries": [
+                {
+                  "term": "由主任、副主任若干人和委员若干人组成",
+                  "values": [
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.director, Option.some 1)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.deputyDirector, Option.none)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat.member, Option.none)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localStandingSeats",
+              "terms": [
+                "由主任、副主任若干人和委员若干人组成"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「主任为单数职务，副主任及委员若干人。」？请核对判断范围及适用条件。",
+          "scopeNote": "单数职务按一席理解；若干未给确切人数，实际人数另核。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List (CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat × Option Nat)"
+        },
+        {
+          "anchors": [
+            {
+              "end": 20,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionScopeMapping",
+              "paragraph": "1",
+              "start": 0,
+              "term": "县级以上的地方各级人民代表大会常务委员会",
+              "values": [
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "县级以上的地方人大常委会是本款组成规则的适用主体。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionScope",
+          "expectedExpression": "(fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType))\n    CnLaw.Semantics.Constitution.LocalOrgans.Level.county ::\n  List.map (fun level => (level, CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType))\n    (List.filter\n      (fun level =>\n        CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n          CnLaw.Organization.FactStatus.established)\n      [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionScopeMapping",
+              "entries": [
+                {
+                  "term": "县级以上的地方各级人民代表大会常务委员会",
+                  "values": [
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty,\n  CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionScope",
+              "terms": [
+                "县级以上的地方各级人民代表大会常务委员会"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上的地方人大常委会是本款组成规则的适用主体。」？请核对判断范围及适用条件。",
+          "scopeNote": "县级为包含端点；实际层级需核实。",
+          "source": {
+            "article": 103,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "subjectProjections": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionProjection",
+              "kind": "subjectProjection",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "statement": "由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作",
+              "subject": "县级以上的地方各级人民代表大会常务委员会",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeCompositionScope"
+            }
+          ],
+          "supporting": [
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "2",
+              "quotation": "县级以上的地方各级人民代表大会设立常务委员会。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "List (CnLaw.Semantics.Constitution.LocalOrgans.Level × CnLaw.Organization.OrgType)"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 327,
+            "number": "1",
+            "text": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。"
+          },
+          {
+            "line": 328,
+            "number": "2",
+            "text": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。"
+          },
+          {
+            "line": 329,
+            "number": "3",
+            "text": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 105,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方各级人民政府为本条明确的法定组织类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentClass",
+          "expectedExpression": "{ key := \"prc.local_people_government\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方各级人民政府为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 105,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 91,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Organization.OrgType"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 331,
+            "number": "1",
+            "text": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
+          },
+          {
+            "line": 332,
+            "number": "2",
+            "text": "地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 109,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [
+            {
+              "end": 19,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.auditOrganEstablishmentMapping",
+              "paragraph": "1",
+              "start": 0,
+              "term": "县级以上的地方各级人民政府设立审计机关",
+              "values": [
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n  CnLaw.Semantics.Constitution.LocalOrgans.localAuditType)",
+                "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n  CnLaw.Semantics.Constitution.LocalOrgans.localAuditType)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "县级以上地方各级人民政府设立审计机关。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.auditOrganEstablishment",
+          "expectedExpression": "(fun level =>\n      (level, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n        CnLaw.Semantics.Constitution.LocalOrgans.localAuditType))\n    CnLaw.Semantics.Constitution.LocalOrgans.Level.county ::\n  List.map\n    (fun level =>\n      (level, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n        CnLaw.Semantics.Constitution.LocalOrgans.localAuditType))\n    (List.filter\n      (fun level =>\n        CnLaw.Semantics.Constitution.LocalOrgans.requiresStandingCommittee\n            CnLaw.Semantics.Constitution.LocalOrgans.Organ.congress (some level) ==\n          CnLaw.Organization.FactStatus.established)\n      [CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty])",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.auditOrganEstablishmentMapping",
+              "entries": [
+                {
+                  "term": "县级以上的地方各级人民政府设立审计机关",
+                  "values": [
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.county, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n  CnLaw.Semantics.Constitution.LocalOrgans.localAuditType)",
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.Level.aboveCounty, CnLaw.Semantics.Shared.ActionVocabulary.Action.establish,\n  CnLaw.Semantics.Constitution.LocalOrgans.localAuditType)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.auditOrganEstablishment",
+              "terms": [
+                "县级以上的地方各级人民政府设立审计机关"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「县级以上地方各级人民政府设立审计机关。」？请核对判断范围及适用条件。",
+          "scopeNote": "法定设立要求，不证明具体机关已成立。",
+          "source": {
+            "article": 109,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民政府设立审计机关。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Level ×\n    CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)"
+        },
+        {
+          "anchors": [
+            {
+              "end": 61,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountabilityMapping",
+              "paragraph": "1",
+              "start": 44,
+              "term": "对本级人民政府和上一级审计机关负责",
+              "values": [
+                "(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n  CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.governmentAtSameLevel)",
+                "(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n  CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.upperAuditOrgan)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "地方审计机关同时对本级政府及上一级审计机关负责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountability",
+          "expectedExpression": "[(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n    CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.governmentAtSameLevel),\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n    CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.upperAuditOrgan)]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountabilityMapping",
+              "entries": [
+                {
+                  "term": "对本级人民政府和上一级审计机关负责",
+                  "values": [
+                    "(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n  CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.governmentAtSameLevel)",
+                    "(CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible,\n  CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget.upperAuditOrgan)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountability",
+              "terms": [
+                "对本级人民政府和上一级审计机关负责"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方审计机关同时对本级政府及上一级审计机关负责。」？请核对判断范围及适用条件。",
+          "scopeNote": "不同机关关系须分别核定，负责关系不自动决定具体审计命令。",
+          "source": {
+            "article": 109,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget)"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方审计机关同时对本级政府及上一级审计机关负责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountabilityAppliesBinding",
+          "expectedExpression": "fun actor target related =>\n  CnLaw.Organization.FactStatus.all\n    [CnLaw.Organization.FactStatus.ofBool (actor == CnLaw.Semantics.Constitution.LocalOrgans.localAuditType),\n      CnLaw.Organization.FactStatus.ofBool\n        (CnLaw.Semantics.Constitution.LocalOrgans.localAuditAccountability.expected.contains\n          (CnLaw.Semantics.Shared.ActionVocabulary.Action.beResponsible, target)),\n      related]",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方审计机关同时对本级政府及上一级审计机关负责。」？请核对判断范围及适用条件。",
+          "scopeNote": "不同机关关系须分别核定，负责关系不自动决定具体审计命令。",
+          "source": {
+            "article": 109,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.AuditAccountabilityTarget →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方各级审计机关为本条明确的法定组织类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditClass",
+          "expectedExpression": "{ key := \"prc.local_audit_organ\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方各级审计机关为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 109,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [
+            {
+              "end": 43,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditIndependenceMapping",
+              "paragraph": "1",
+              "start": 20,
+              "term": "地方各级审计机关依照法律规定独立行使审计监督权",
+              "values": [
+                "(CnLaw.Semantics.Constitution.LocalOrgans.localAuditType, CnLaw.Semantics.Shared.ActionVocabulary.Action.supervise)"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "地方审计机关依照法律规定独立行使审计监督权。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditIndependence",
+          "expectedExpression": "[(CnLaw.Semantics.Constitution.LocalOrgans.localAuditType, CnLaw.Semantics.Shared.ActionVocabulary.Action.supervise)]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditIndependenceMapping",
+              "entries": [
+                {
+                  "term": "地方各级审计机关依照法律规定独立行使审计监督权",
+                  "values": [
+                    "(CnLaw.Semantics.Constitution.LocalOrgans.localAuditType, CnLaw.Semantics.Shared.ActionVocabulary.Action.supervise)"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditIndependence",
+              "terms": [
+                "地方各级审计机关依照法律规定独立行使审计监督权"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方审计机关依照法律规定独立行使审计监督权。」？请核对判断范围及适用条件。",
+          "scopeNote": "独立行权和负责关系分开，具体审计权限另依法律。",
+          "source": {
+            "article": 109,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List (CnLaw.Organization.OrgType × CnLaw.Semantics.Shared.ActionVocabulary.Action)"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "地方审计机关依照法律规定独立行使审计监督权。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.localAuditIndependentExerciseBinding",
+          "expectedExpression": "fun actor lawful independent =>\n  CnLaw.Organization.FactStatus.all\n    [CnLaw.Organization.FactStatus.ofBool (actor == CnLaw.Semantics.Constitution.LocalOrgans.localAuditType), lawful,\n      independent]",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「地方审计机关依照法律规定独立行使审计监督权。」？请核对判断范围及适用条件。",
+          "scopeNote": "独立行权和负责关系分开，具体审计权限另依法律。",
+          "source": {
+            "article": 109,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 338,
+            "number": "1",
+            "text": "县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 111,
+        "edition": "1982-12-04",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions.case0",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions.case0",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions.case0",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions.case0",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1982-12-04",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-1982.txt",
+        "paragraphs": [
+          {
+            "line": 326,
+            "number": "1",
+            "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"
+          },
+          {
+            "line": 327,
+            "number": "2",
+            "text": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+          }
+        ],
+        "sha256": "475f0b97618c0cb1e9e3ba19de3558117ef042fc69dbe01cb62b8e9745a069d3"
+      }
+    },
+    {
+      "location": {
+        "article": 111,
+        "edition": "1988-04-12",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions.case1",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions.case1",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions.case1",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions.case1",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1988-04-12",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": null
+    },
+    {
+      "location": {
+        "article": 111,
+        "edition": "1993-03-29",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions.case2",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions.case2",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions.case2",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions.case2",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1993-03-29",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": null
+    },
+    {
+      "location": {
+        "article": 111,
+        "edition": "1999-03-15",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions.case3",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions.case3",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions.case3",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions.case3",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "1999-03-15",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": null
+    },
+    {
+      "location": {
+        "article": 111,
+        "edition": "2004-03-14",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions.case4",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions.case4",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions.case4",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions.case4",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "2004-03-14",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2004.txt",
+        "paragraphs": [
+          {
+            "line": 334,
+            "number": "1",
+            "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"
+          },
+          {
+            "line": 335,
+            "number": "2",
+            "text": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+          }
+        ],
+        "sha256": "d8deb870558057f3b9297a917a195ff300879a8eda713cbe5787798afbe87385"
+      }
+    },
+    {
+      "location": {
+        "article": 111,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsActionConcepts",
+          "expectedExpression": "fun x =>\n  match x with\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.establish]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.otherCommittees =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.establish]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicAffairs =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.conduct]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicWelfare =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.conduct]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.mediateDisputes =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.mediate]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.assistPublicOrder =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.assist, CnLaw.Semantics.Shared.ActionVocabulary.Action.protect]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyOpinions =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.convey]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyRequests =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.convey]\n  | CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.submitSuggestions =>\n    [CnLaw.Semantics.Shared.ActionVocabulary.Action.submit]",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty → List CnLaw.Semantics.Shared.ActionVocabulary.Action"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "基层群众性自治组织为居民委员会、村民委员会的明示共同类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyClass",
+          "expectedExpression": "{ key := \"prc.grassroots_mass_autonomy\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "类别不等于实际机关身份或具体权限；不从此款推定其他组织必然属于或不属于该类别。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipBinding",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "各核引版的居民委员会或村民委员会属于基层群众性自治组织。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyMembershipVersions",
+          "expectedExpression": "fun kind parent =>\n  if\n      (parent == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType &&\n          (kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「各核引版的居民委员会或村民委员会属于基层群众性自治组织。」？请核对判断范围及适用条件。",
+          "scopeNote": "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeBinding",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsCommitteeScopeVersions",
+          "expectedExpression": "fun kind basis =>\n  have residual :=\n    CnLaw.Semantics.ComparisonConditions.Residual.explicit fun x =>\n      basis.getD CnLaw.Organization.FactStatus.undetermined;\n  residual.assess\n    (CnLaw.Organization.FactStatus.ofBool\n      (CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDuties.contains\n        (CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish kind)))\n    ()",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → Option CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [
+            {
+              "end": 16,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 0,
+              "term": "居民委员会、村民委员会设人民调解",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n  CnLaw.Semantics.Constitution.LocalOrgans.mediationCommitteeType"
+              ]
+            },
+            {
+              "end": 21,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 17,
+              "term": "治安保卫",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n  CnLaw.Semantics.Constitution.LocalOrgans.securityCommitteeType"
+              ]
+            },
+            {
+              "end": 26,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 22,
+              "term": "公共卫生",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n  CnLaw.Semantics.Constitution.LocalOrgans.healthCommitteeType"
+              ]
+            },
+            {
+              "end": 30,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 26,
+              "term": "等委员会",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.otherCommittees"
+              ]
+            },
+            {
+              "end": 48,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 31,
+              "term": "办理本居住地区的公共事务和公益事业",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicAffairs",
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicWelfare"
+              ]
+            },
+            {
+              "end": 55,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 49,
+              "term": "调解民间纠纷",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.mediateDisputes"
+              ]
+            },
+            {
+              "end": 64,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 56,
+              "term": "协助维护社会治安",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.assistPublicOrder"
+              ]
+            },
+            {
+              "end": 87,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "paragraph": "2",
+              "start": 65,
+              "term": "并且向人民政府反映群众的意见、要求和提出建议",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyOpinions",
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyRequests",
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.submitSuggestions"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesBinding",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n    CnLaw.Semantics.Constitution.LocalOrgans.mediationCommitteeType,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n    CnLaw.Semantics.Constitution.LocalOrgans.securityCommitteeType,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n    CnLaw.Semantics.Constitution.LocalOrgans.healthCommitteeType,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.otherCommittees,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicAffairs,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicWelfare,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.mediateDisputes,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.assistPublicOrder,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyOpinions,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyRequests,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.submitSuggestions]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesMapping",
+              "entries": [
+                {
+                  "term": "居民委员会、村民委员会设人民调解",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n  CnLaw.Semantics.Constitution.LocalOrgans.mediationCommitteeType"
+                  ]
+                },
+                {
+                  "term": "治安保卫",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n  CnLaw.Semantics.Constitution.LocalOrgans.securityCommitteeType"
+                  ]
+                },
+                {
+                  "term": "公共卫生",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.establish\n  CnLaw.Semantics.Constitution.LocalOrgans.healthCommitteeType"
+                  ]
+                },
+                {
+                  "term": "等委员会",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.otherCommittees"
+                  ]
+                },
+                {
+                  "term": "办理本居住地区的公共事务和公益事业",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicAffairs",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.handlePublicWelfare"
+                  ]
+                },
+                {
+                  "term": "调解民间纠纷",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.mediateDisputes"
+                  ]
+                },
+                {
+                  "term": "协助维护社会治安",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.assistPublicOrder"
+                  ]
+                },
+                {
+                  "term": "并且向人民政府反映群众的意见、要求和提出建议",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyOpinions",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.conveyRequests",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty.submitSuggestions"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesBinding",
+              "terms": [
+                "居民委员会、村民委员会设人民调解",
+                "治安保卫",
+                "公共卫生",
+                "等委员会",
+                "办理本居住地区的公共事务和公益事业",
+                "调解民间纠纷",
+                "协助维护社会治安",
+                "并且向人民政府反映群众的意见、要求和提出建议"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。」？请核对判断范围及适用条件。",
+          "scopeNote": "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionAction",
+          "expectedExpression": "CnLaw.Semantics.Shared.ActionVocabulary.Action.elect",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Semantics.Shared.ActionVocabulary.Action"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionBinding",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsElectionVersions",
+          "expectedExpression": "fun kind seat resident =>\n  if\n      ((kind == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            kind == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats.expected.contains seat) =\n        true then\n    resident\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType →\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat →\n    CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationBinding",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [
+            {
+              "end": 91,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationMapping",
+              "paragraph": "1",
+              "start": 65,
+              "term": "居民委员会、村民委员会同基层政权的相互关系由法律规定",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationCounterparts",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationMapping",
+              "entries": [
+                {
+                  "term": "居民委员会、村民委员会同基层政权的相互关系由法律规定",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationCounterparts",
+              "terms": [
+                "居民委员会、村民委员会同基层政权的相互关系由法律规定"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationVersions",
+          "expectedExpression": "fun organ counterpart =>\n  if\n      ((organ == CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeType ||\n            organ == CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) &&\n          counterpart == CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerType) =\n        true then\n    CnLaw.Organization.FactStatus.established\n  else CnLaw.Organization.FactStatus.undetermined",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType → CnLaw.Organization.OrgType → CnLaw.Organization.FactStatus"
+        },
+        {
+          "anchors": [
+            {
+              "end": 64,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatSentenceMapping",
+              "paragraph": "1",
+              "start": 38,
+              "term": "居民委员会、村民委员会的主任、副主任和委员由居民选举",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.chair",
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.deputyChair",
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.member"
+              ]
+            },
+            {
+              "end": 52,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatsMapping",
+              "paragraph": "1",
+              "start": 50,
+              "subjectProjection": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatProjection",
+              "term": "主任",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.chair"
+              ]
+            },
+            {
+              "end": 56,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatsMapping",
+              "paragraph": "1",
+              "start": 53,
+              "subjectProjection": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatProjection",
+              "term": "副主任",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.deputyChair"
+              ]
+            },
+            {
+              "end": 59,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatsMapping",
+              "paragraph": "1",
+              "start": 57,
+              "subjectProjection": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatProjection",
+              "term": "委员",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.member"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "居民委员会、村民委员会的主任、副主任和委员均由居民选举。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.chair,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.deputyChair,\n  CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.member]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatSentenceMapping",
+              "entries": [
+                {
+                  "term": "居民委员会、村民委员会的主任、副主任和委员由居民选举",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.chair",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.deputyChair",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.member"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats",
+              "terms": [
+                "居民委员会、村民委员会的主任、副主任和委员由居民选举"
+              ]
+            },
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatsMapping",
+              "entries": [
+                {
+                  "term": "主任",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.chair"
+                  ]
+                },
+                {
+                  "term": "副主任",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.deputyChair"
+                  ]
+                },
+                {
+                  "term": "委员",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat.member"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats",
+              "terms": [
+                "主任",
+                "副主任",
+                "委员"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会、村民委员会的主任、副主任和委员均由居民选举。」？请核对判断范围及适用条件。",
+          "scopeNote": "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "subjectProjections": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatProjection",
+              "kind": "subjectProjection",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "statement": "由居民选举",
+              "subject": "居民委员会、村民委员会的主任、副主任和委员",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeats"
+            }
+          ],
+          "supporting": [],
+          "type": "List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsStatePowerClass",
+          "expectedExpression": "{ key := \"prc.grassroots_state_power\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。」？请核对判断范围及适用条件。",
+          "scopeNote": "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [
+            {
+              "end": 37,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclassesMapping",
+              "paragraph": "1",
+              "start": 0,
+              "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "基层群众性自治组织为居民委员会、村民委员会的明示共同类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclasses",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclassesMapping",
+              "entries": [
+                {
+                  "term": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsAutonomyType"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclasses",
+              "terms": [
+                "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「基层群众性自治组织为居民委员会、村民委员会的明示共同类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "类别不等于实际机关身份或具体权限；不从此款推定其他组织必然属于或不属于该类别。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "List CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "第111条中“公共卫生”与并列项共用“委员会”后缀，解释为公共卫生委员会。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.healthCommitteeClass",
+          "expectedExpression": "{ key := \"prc.grassroots_health_committee\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「第111条中“公共卫生”与并列项共用“委员会”后缀，解释为公共卫生委员会。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "第111条中“人民调解”与并列项共用“委员会”后缀，解释为人民调解委员会。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.mediationCommitteeClass",
+          "expectedExpression": "{ key := \"prc.people_mediation_committee\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「第111条中“人民调解”与并列项共用“委员会”后缀，解释为人民调解委员会。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "居民委员会为本条明确的法定组织类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.residentCommitteeClass",
+          "expectedExpression": "{ key := \"prc.residents_committee\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「居民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "第111条中“治安保卫”与并列项共用“委员会”后缀，解释为治安保卫委员会。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.securityCommitteeClass",
+          "expectedExpression": "{ key := \"prc.grassroots_security_committee\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「第111条中“治安保卫”与并列项共用“委员会”后缀，解释为治安保卫委员会。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "2",
+            "quotation": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "村民委员会为本条明确的法定组织类别。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeClass",
+          "expectedExpression": "{ key := \"prc.villagers_committee\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「村民委员会为本条明确的法定组织类别。」？请核对判断范围及适用条件。",
+          "scopeNote": "不预设现实组织存在、其他职权或地域归属。",
+          "source": {
+            "article": 111,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [],
+          "type": "CnLaw.Organization.OrgType"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 341,
+            "number": "1",
+            "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"
+          },
+          {
+            "line": 342,
+            "number": "2",
+            "text": "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    },
+    {
+      "location": {
+        "article": 112,
+        "edition": "2018-03-11",
+        "law": "cn_01_001",
+        "suffix": 0
+      },
+      "readings": [
+        {
+          "anchors": [
+            {
+              "end": 24,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreasMapping",
+              "paragraph": "1",
+              "start": 11,
+              "term": "是自治区、自治州、自治县的",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousRegion",
+                "CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousPrefecture",
+                "CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousCounty"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreas",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousRegion,\n  CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousPrefecture,\n  CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousCounty]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreasMapping",
+              "entries": [
+                {
+                  "term": "是自治区、自治州、自治县的",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousRegion",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousPrefecture",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.Unit.autonomousCounty"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreas",
+              "terms": [
+                "是自治区、自治州、自治县的"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
+          "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
+          "source": {
+            "article": 112,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "3",
+              "quotation": "自治区、自治州、自治县都是民族自治地方。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民代表大会是地方国家权力机关。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 105,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "List CnLaw.Semantics.Constitution.LocalOrgans.Unit"
+        },
+        {
+          "anchors": [
+            {
+              "end": 35,
+              "mapping": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembersMapping",
+              "paragraph": "1",
+              "start": 24,
+              "term": "人民代表大会和人民政府",
+              "values": [
+                "CnLaw.Semantics.Constitution.LocalOrgans.localCongressType",
+                "CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType"
+              ]
+            }
+          ],
+          "association": "unlinked",
+          "conclusion": "自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembers",
+          "expectedExpression": "[CnLaw.Semantics.Constitution.LocalOrgans.localCongressType,\n  CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType]",
+          "kind": "reading",
+          "mappings": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembersMapping",
+              "entries": [
+                {
+                  "term": "人民代表大会和人民政府",
+                  "values": [
+                    "CnLaw.Semantics.Constitution.LocalOrgans.localCongressType",
+                    "CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType"
+                  ]
+                }
+              ],
+              "kind": "enumerationMapping",
+              "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+              "target": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembers",
+              "terms": [
+                "人民代表大会和人民政府"
+              ]
+            }
+          ],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
+          "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
+          "source": {
+            "article": 112,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "3",
+              "quotation": "自治区、自治州、自治县都是民族自治地方。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民代表大会是地方国家权力机关。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 105,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "List CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganRole",
+          "expectedExpression": "{ key := \"prc.ethnic_autonomous_area.autonomy_organ\" }",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
+          "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
+          "source": {
+            "article": 112,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "3",
+              "quotation": "自治区、自治州、自治县都是民族自治地方。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民代表大会是地方国家权力机关。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 105,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Organization.OrgType"
+        },
+        {
+          "anchors": [],
+          "association": "unlinked",
+          "conclusion": "自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。",
+          "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganTypesBinding",
+          "expectedExpression": "fun unit =>\n  if CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreas.contains unit = true then\n    [CnLaw.Semantics.Constitution.LocalOrgans.localCongressType,\n      CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType]\n  else []",
+          "kind": "reading",
+          "mappings": [],
+          "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+          "reviewQuestion": "固定版原文是否支持现有读法「自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。」？请核对判断范围及适用条件。",
+          "scopeNote": "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。",
+          "source": {
+            "article": 112,
+            "edition": "2018-03-11",
+            "law": "cn_01_001",
+            "paragraph": "1",
+            "quotation": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",
+            "registration": "registered",
+            "suffix": 0
+          },
+          "supporting": [
+            {
+              "article": 30,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "3",
+              "quotation": "自治区、自治州、自治县都是民族自治地方。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 96,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民代表大会是地方国家权力机关。",
+              "registration": "registered",
+              "suffix": 0
+            },
+            {
+              "article": 105,
+              "edition": "2018-03-11",
+              "law": "cn_01_001",
+              "paragraph": "1",
+              "quotation": "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。",
+              "registration": "registered",
+              "suffix": 0
+            }
+          ],
+          "type": "CnLaw.Semantics.Constitution.LocalOrgans.Unit → List CnLaw.Organization.OrgType"
+        }
+      ],
+      "source": {
+        "file": "corpus/constitution-history/edition-2018.txt",
+        "paragraphs": [
+          {
+            "line": 344,
+            "number": "1",
+            "text": "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+          }
+        ],
+        "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"
+      }
+    }
+  ],
+  "modules": [
+    "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+  ],
+  "schema": "formalization-preview/1",
+  "sourceRef": "726488fca60c9536766a7edabb1cc1a3b78bb654"
+}
