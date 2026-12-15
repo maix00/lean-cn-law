@@ -59,7 +59,9 @@ form textarea{min-height:66px;padding:5px;resize:vertical}
 details button{margin:3px}
 @media(max-width:780px){.fr-columns{grid-template-columns:minmax(0,1fr)}.fr-columns>section,.fr-index{border-right:0;border-bottom:1px solid var(--line)}.fr-index select{display:inline-block}#question-list{display:none}}
 
-.fr-legend{color:var(--muted);font-size:13px}
+.fr-legend{color:var(--muted);font-size:13px;margin-block-end:24px}
+.fr-paragraph,.fr-list-item{position:relative;margin-block:8px;padding-inline-start:3.5em}
+.fr-paragraph::before{content:attr(data-number);position:absolute;inset-inline-start:0;color:var(--muted);font-size:.85em}
 #question-list summary{cursor:pointer}
 #question-list details details{padding-inline-start:.8rem}
 #question-list button{display:block;width:100%}

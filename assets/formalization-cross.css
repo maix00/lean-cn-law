@@ -21,7 +21,9 @@
 #cross-review #formalization-review .fr-overlap {font-size:.72em;vertical-align:super;padding:0 3px;background:#fff1dc;color:#713f12;box-shadow:inset 0 0 0 1px #c89b5c}
 #cross-review #formalization-review .fr-overlap::before {content:attr(data-badge)}
 #cross-review #formalization-review .fr-term.fr-disputed {background:#ffe1be;color:#5c2a00;box-shadow:inset 0 0 0 1px #b06013}
-#cross-review #formalization-review .fr-legend {color:var(--cr-muted);font-size:.85em}
+#cross-review #formalization-review .fr-legend {color:var(--cr-muted);font-size:.85em;margin-block-end:24px}
+#cross-review #formalization-review :is(.fr-paragraph,.fr-list-item) {position:relative;margin-block:8px;padding-inline-start:3.5em}
+#cross-review #formalization-review .fr-paragraph::before {content:attr(data-number);position:absolute;inset-inline-start:0;color:var(--cr-muted);font-size:.85em}
 #cross-review #formalization-review details:not(.cr-model) {margin-block:8px}
 #cross-review #formalization-review .cr-model-fields,
 #cross-review #formalization-editor .cr-model-fields {padding-inline:0}

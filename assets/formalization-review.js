@@ -68,16 +68,25 @@
   }
   const displayUnknown=t("未登记","Not recorded");
   const fmtDay = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
-  function validityStatus(row, followsEdition) {
+  function validityStatus(row, retained) {
     const now=Number(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
       .formatToParts(new Date()).filter(p=>p.type!=="literal").sort((a,b)=>
         ["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(p=>p.value).join(""));
-    const reasons={superseded:t("已被新版本替代","Superseded"),repealed:t("已废止","Repealed"),expired:t("已到期","Expired")};
-    return !row ? displayUnknown
-      : now < row.firstDay ? t("尚未生效","Not yet in force")
-      : row.endDay && now >= row.endDay ? (reasons[row.endReason] || t("效力已终止","No longer in force"))
-      : row.scope==="commencement" ? t("已登记生效日，当前状态未确认","Commencement recorded; current status unconfirmed")
-      : (followsEdition ? t("有效（随版别）","In force according to the edition") : t("有效","In force"));
+    const reasons={superseded:t("已被替代","Superseded"),repealed:t("已废止","Repealed"),expired:t("已到期","Expired")};
+    const windows=retained ? retained.windows : (row ? [row] : []);
+    const active=windows.filter(w=>w.scope!=="commencement" && w.firstDay<=now && (!w.endDay || now<w.endDay))
+      .sort((a,b)=>b.firstDay-a.firstDay)[0];
+    const last=retained ? windows.find(w=>w.edition===retained.editions.at(-1)) : row;
+    const ending=last?.endReason==="repealed" || last?.endReason==="expired" ||
+      (last?.scope==="provision" && last.endReason==="superseded") ? last : null;
+    const earliest=retained?.firstDay || (row?.scope==="provision" ? row.firstDay : null);
+    const notBefore=retained?.firstDay || (!retained ? row?.firstDay : null);
+    const status=active ? t("有效","In force") :
+      ending?.endDay && now>=ending.endDay ? reasons[ending.endReason] :
+      notBefore && now<notBefore ? t("尚未生效","Not yet in force") :
+      t("当前效力未核实","Current validity unverified");
+    return {status, earliest, ending:ending?.endDay, source:(active || ending ||
+      (retained ? windows.at(-1) : row))?.source, asOf:fmtDay(now)};
   }
   function compactValidity(parent, row, {edition,retained,provision=false,path}={}) {
     const line=el("div",null,parent);
@@ -89,20 +98,15 @@
       el("span",label+t("：",": "),field);
       el("strong",value,field);
     };
+    const outcome=validityStatus(row,retained);
     if (edition) add(t("版别","Edition"),edition,"edition");
     if (path) add(t("条文位置","Provision path"),path,"path");
-    add(provision ? t("条文状态","Provision status") : t("效力","Validity"),
-      validityStatus(row,provision && row?.scope==="edition"),"status");
-    if (row?.scope==="edition" && provision) line.title=t("条文沿用所属法律版别的效力","The provision follows the validity of its edition");
-    if (retained) {
-      add(t("规则最早生效","Earliest rule commencement"),fmtDay(retained.firstDay),"retained-start");
-      add(t("最早保留版","Earliest retained edition"),retained.edition,"retained-edition");
-    }
-    const datedLabel=provision ? t("生效","Effective") :
-      row?.scope==="provision" ? t("法源条款生效","Source provision effective") : t("本版生效","Edition effective");
-    add(datedLabel,fmtDay(row?.firstDay),"effective");
-    add(t("终止","Ends"),fmtDay(row?.endDay),"ending");
-    if (row?.source) link(t("效力依据","Validity source"),row.source,line);
+    add(provision ? t("条文状态","Provision status") : t("效力","Validity"),outcome.status,"status");
+    line.querySelector('[data-field="status"]').title=t("截至 ","As of ")+outcome.asOf+t("（中国时间）"," (China time)");
+    add(t("生效日期","Effective date"),fmtDay(outcome.earliest),"effective");
+    if (retained) add(t("最早保留版","Earliest retained edition"),retained.edition,"retained-edition");
+    add(t("终止","Ends"),fmtDay(outcome.ending),"ending");
+    if (outcome.source) link(t("效力依据","Validity source"),outcome.source,line);
     return line;
   }
   function leanField(dl, reading, spans) {
@@ -454,7 +458,7 @@
     }
     root.hidden=false;
   }
-  function show(group, entries, pressed, move = false, visibleText="") {
+  function show(group, entries, pressed, move = false) {
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
     resetReview();
@@ -469,8 +473,9 @@
     } else for (const r of available) grouped.set(r,[]);
     const title=el("div",null,models);
     title.className="fr-section-head";
-    el("h2",(visibleText || (isNorm ? t("Norm 记录","Norm records") : t("法律模型","Legal models")))+" ("+grouped.size+")",title);
-    if (pressed) button(t("显示全部","Show all"),title,()=>show(group,[],null));
+    if (pressed) button(isNorm ? t("显示全部 Norm","Show all Norm records") :
+      t("显示全部模型","Show all models"),title,()=>show(group,[],null));
+    else el("h2",(isNorm ? t("Norm 记录","Norm records") : t("法律模型","Legal models"))+" ("+grouped.size+")",title);
     const summary=el("section",null,models);
     summary.className="fr-distribution";
     summary.hidden=true;
@@ -544,7 +549,8 @@
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
-    const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,{provision:true});
+    const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,
+      {provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
     if (g.source?.url || g.source?.file) {
       const original=g.source.url ? el("a",t("固定版原文","Pinned text"),statusLine) :
         link(t("固定版原文","Pinned text"),g.source.file,statusLine);
@@ -564,7 +570,8 @@
     } else {
       for (const p of g.source.paragraphs) {
         const chars = [...p.text], line = el("p", null, statute);
-        line.className = "fr-text";
+        line.className = "fr-text fr-paragraph";
+        line.dataset.number=t("第","¶ ")+p.number+t("款","");
         const terms = [];
         for (const reading of (isNorm ? (g.norms || []) : g.readings)) {
           for (const span of [...reading.anchors, ...(reading.modelReview ? [reading.modelReview] : [])]) {
@@ -576,7 +583,7 @@
         const shownAlternatives=new Set();
         const putMarker = (text, entry, fragment, alternate) => {
           const {span,reading}=entry;
-          const marker=button(text,line,()=>show(g,[entry],marker,true,fragment));
+          const marker=button(text,line,()=>show(g,[entry],marker,true));
           marker.className="fr-term";
           marker.dataset.points=span.pointId||"";
           marker.dataset.declaration=reading.declaration;
@@ -603,6 +610,7 @@
             putMarker("",entry,entry.span.term,(isNorm?"N":"M")+objectIndex);
           }
         }
+        for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
     }
     markLocalDisagreements(g);
