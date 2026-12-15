@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from formalization_review import unique_span
+from formalization_review import LEGAL_ID, ROOT, corpus_articles, unique_span
 
 
 def covers_quote(source, fresh, paragraphs):
@@ -27,10 +27,22 @@ def covers_quote(source, fresh, paragraphs):
     return False
 
 
-def overlay(snapshot, rows, revision):
+def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
     prefix = "REVIEW EVIDENCE "
     items = [json.loads(line[len(prefix):]) for line in rows.splitlines() if line.startswith(prefix)]
     models = {m["declaration"]: m for m in items if m["kind"] == "reading"}
+    retention_prefix = "REVIEW RETENTION "
+    retention = [json.loads(line[len(retention_prefix):]) for line in rows.splitlines()
+                 if line.startswith(retention_prefix)]
+    if retention:
+        replaced_declarations = {r["declaration"] for r in retention}
+        snapshot["compiledRetention"] = [r for r in snapshot.get("compiledRetention", [])
+                                         if r["declaration"] not in replaced_declarations] + retention
+    if validity is not None:
+        snapshot["compiledValidity"] = merge_validity(snapshot.get("compiledValidity", []), validity)
+        if isinstance(validity, dict):
+            snapshot["compiledProvisionValidity"] = merge_validity(
+                snapshot.get("compiledProvisionValidity", []), validity.get("provisions", []), provision=True)
     ordered = {}
     for record in items:
         if record["kind"] != "orderedSourceMapping":
@@ -44,10 +56,28 @@ def overlay(snapshot, rows, revision):
     from formalization_review import display_readings, review_question, excerpt_question
 
     def location(source):
-        return tuple(source.get(k) for k in ("law", "edition", "article", "suffix"))
+        return tuple(source[k] for k in LEGAL_ID)
 
     def group_location(group):
         return location(group["location"])
+
+    by_location = {group_location(group): group for group in snapshot["groups"]}
+    requested = {location(models[name]["source"]) for name in ordered}
+    needs_source = {key for key in requested if not by_location.get(key, {}).get("source")}
+    articles = corpus_articles(root, {(k[0],k[1]) for k in needs_source}, replay=True) if needs_source else {}
+    titles = {g["location"]["law"]:g["lawTitle"] for g in snapshot["groups"] if g.get("lawTitle")}
+    for key in sorted(needs_source, key=lambda k: (k[0], k[1], str(k[2]), k[3])):
+        if key not in articles:
+            raise ValueError(f"No independently verified historical text for {key}")
+        if key not in by_location:
+            group = dict(location=dict(zip(LEGAL_ID, key)), lawTitle=titles.get(key[0],key[0]),
+                         source=articles[key], readings=[], norms=[])
+            snapshot["groups"].append(group)
+            by_location[key] = group
+        else:
+            by_location[key]["source"] = articles[key]
+    snapshot["groups"].sort(key=lambda g: (g["location"]["law"],
+        str(g["location"]["article"]).zfill(6), g["location"]["edition"], g["location"]["suffix"]))
 
     replaced = set()
     for group in snapshot["groups"]:
@@ -90,15 +120,41 @@ def overlay(snapshot, rows, revision):
     return snapshot
 
 
+def merge_validity(old, new, *, provision=False):
+    """Accept only canonical edition windows, never infer commencement from a key."""
+    rows = {}
+    if isinstance(new, dict):
+        new = new["editions"]
+    for row in (*old, *new):
+        key = (row["law"], row["edition"])
+        if provision:
+            path = row["path"]
+            if not isinstance(path, list) or any(type(i) is not int or i <= 0 for i in path):
+                raise ValueError(f"Invalid compiled provision path: {path}")
+            key += (str(row["article"]), row["suffix"], tuple(path))
+        day, ending = row["firstDay"], row["endDay"]
+        reason = row["endReason"]
+        if (type(day) is not int or day < 10000101 or day > 99991231 or
+                (ending is not None and (type(ending) is not int or not day < ending <= 99991231)) or
+                (ending is None) != (reason is None) or
+                reason not in {None, "superseded", "repealed", "expired"} or not row.get("source")):
+            raise ValueError(f"Invalid compiled edition validity: {key}")
+        if (prior := rows.get(key)) and any(prior[k] != row[k] for k in ("firstDay", "endDay", "endReason")):
+            raise ValueError(f"Conflicting compiled edition validity: {key}")
+        rows[key] = row
+    return [rows[k] for k in sorted(rows)]
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("snapshot", type=Path)
     p.add_argument("lean_output", type=Path)
     p.add_argument("revision")
     p.add_argument("output", type=Path)
+    p.add_argument("--validity", type=Path, help="independently sourced edition windows exported by compiled Lean")
     a = p.parse_args()
     if len(a.revision) != 40 or any(c not in "0123456789abcdef" for c in a.revision):
         p.error("Use a full Git SHA")
     result = overlay(json.loads(a.snapshot.read_bytes()), a.lean_output.read_text(encoding="utf-8-sig"),
-                     a.revision)
+                     a.revision, validity=json.loads(a.validity.read_bytes()) if a.validity else None)
     a.output.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")

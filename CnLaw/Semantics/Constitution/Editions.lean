@@ -36,6 +36,24 @@ def edition2018 : CnLaw.Edition.Version :=
    "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb",
    20180311, none⟩
 
+/-- 1982年全国人大公告同日公布施行；保留条文的起点不读版别键字符串。 -/
+@[legal_auxiliary "国务院公报1982年第20号所载全国人大公告：1982年12月4日公布施行"]
+def enacted1982Window : CnLaw.TemporalValidity.ProvisionWindow :=
+  ⟨.corpus "constitution-history/edition-1982.txt", 19821204, some (19880412, .superseded)⟩
+
+/-- 已核对施行公告的1982宪法及修正文本；不假定重建文本是独立固定正文。 -/
+def constitutionEditionWindows :
+    List (Edition × CnLaw.TemporalValidity.ProvisionWindow × String) :=
+  [(.enacted1982, enacted1982Window, "https://www.gov.cn/gongbao/shuju/1982/gwyb198220.pdf#page=3"),
+   (.amended1988, ⟨.corpus "constitution-history/amendment-1988.txt", 19880412,
+       some (19930329, .superseded)⟩, "https://www.hzrd.gov.cn/wsxflszlclg/xx/zhrmghgxf/lcxfxza/index.html"),
+   (.amended1993, ⟨.corpus "constitution-history/amendment-1993.txt", 19930329,
+       some (19990315, .superseded)⟩, "https://www.hzrd.gov.cn/wsxflszlclg/xx/zhrmghgxf/lcxfxza/index.html"),
+   (.amended1999, ⟨.corpus "constitution-history/amendment-1999.txt", 19990315,
+       some (edition2004.firstDay, .superseded)⟩, "https://wb.flk.npc.gov.cn/xffl/PDF/1e02bf5f3d6f49079a8692e1f1cab72f.pdf#page=1"),
+   (.amended2004, edition2004.validityWindow, "CnLaw/Semantics/Constitution/Editions.lean"),
+   (.amended2018, edition2018.validityWindow, "CnLaw/Semantics/Constitution/Editions.lean")]
+
 /-- 本法唯一版别身份关联。四次独立制宪及七次修正的日期键
 取自 corpus/constitution-history 中已固定正文或修正案的通过日期。
 登记身份并不推定存在独立整合后的全篇正文，更不将通过日一律视为施行日。

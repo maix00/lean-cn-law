@@ -26,6 +26,28 @@ class HistoricalTexts(unittest.TestCase):
             self.assertEqual(edition_at(day), year)
             previous = year
 
+    def test_article_one_editions_and_insertion(self):
+        def rows(year):
+            return article(self.texts[year] if year in self.texts else source("edition", year), "一")
+
+        article_1954 = ["中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主国家。"]
+        article_1975 = ["中华人民共和国是工人阶级领导的以工农联盟为基础的无产阶级专政的社会主义国家。"]
+        retained = [
+            "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
+            "社会主义制度是中华人民共和国的根本制度。禁止任何组织或者个人破坏社会主义制度。",
+        ]
+        added = "中国共产党领导是中国特色社会主义最本质的特征。"
+        self.assertEqual(rows(1954), article_1954)
+        for year in (1975, 1978, 1979, 1980):
+            with self.subTest(year=year):
+                self.assertEqual(rows(year), article_1975)
+        for year in (1982, 1988, 1993, 1999, 2004):
+            with self.subTest(year=year):
+                self.assertEqual(rows(year), retained)
+        self.assertEqual(rows(2018), [retained[0], retained[1].replace("。", "。" + added, 1)])
+        self.assertIn("第三十六条　宪法第一条第二款", source("amendment", 2018))
+        self.assertIn(added, source("amendment", 2018))
+
     def test_1979_paragraph_movements(self):
         before = article(source("edition", 1978), "三十五")
         after = article(self.texts[1979], "三十五")

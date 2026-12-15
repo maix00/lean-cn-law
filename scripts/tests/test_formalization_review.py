@@ -124,6 +124,58 @@ class FormalizationReviewTest(unittest.TestCase):
         self.assertEqual(row["retainedStart"]["edition"],b)
         self.assertEqual(row["retainedStart"]["firstDay"],20100102)
 
+    def test_replayed_articles_use_verified_base_and_amendments(self):
+        from formalization_review import corpus_articles
+        law, original, cutoff = "cn_01_001", "1982-12-04", "2018-03-11"
+        old = [original, "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14"]
+        articles = corpus_articles(ROOT, {(law, ed) for ed in [*old, cutoff]}, replay=True)
+        def texts(ed):
+            return [p["text"] for p in articles[law, ed, 1, 0]["paragraphs"]]
+        for ed in old:
+            self.assertEqual(texts(ed), texts(original))
+        self.assertEqual(texts(cutoff)[0], texts(original)[0])
+        self.assertIn("中国特色社会主义最本质的特征", texts(cutoff)[1])
+        self.assertNotIn("中国特色社会主义最本质的特征", texts(original)[1])
+        self.assertEqual(articles[law, "1993-03-29", 1, 0]["reconstruction"]["year"], 1993)
+        self.assertNotIn("reconstruction", articles[law, "2004-03-14", 1, 0])
+
+    def test_historical_overlay_adds_no_norm_and_resolves_component_retention(self):
+        from formalization_review import corpus_articles
+        from overlay_compiled_ordered_review import overlay
+        law, early, later = "cn_01_001", "1982-12-04", "1988-04-12"
+        loc = dict(law=law, edition=later, article=1, suffix=0)
+        paragraph = corpus_articles(ROOT, {(law, later)}, replay=True)[law, later, 1, 0]["paragraphs"][1]
+        quotation = paragraph["text"].split("。")[0] + "。"
+        source = dict(loc, registration="registered", paragraph="2", quotation=quotation)
+        binding = dict(kind="reading", source=source, module="test.Law", declaration="oldCase",
+                       type="Prop", expectedExpression="True", reviewQuestion="Is this exact?")
+        mapping = dict(kind="orderedSourceMapping", module="test.Law", declaration="mapOld",
+                       target="oldCase", entries=[dict(term=quotation, category="whole", values=["True"],
+                                                      valueType="Prop", explanation="Quoted")])
+        retention = [dict(kind="alias", declaration="oldCase", parent="model"),
+                     dict(kind="retained", declaration="model", familyKeys=[early,later],
+                          versions=[dict(source, edition=early),source])]
+        rows = "\n".join(["REVIEW EVIDENCE " + json.dumps(r) for r in [binding,mapping]] +
+                         ["REVIEW RETENTION " + json.dumps(r) for r in retention])
+        untouched = dict(location=dict(loc,edition="2018-03-11"), lawTitle="宪法",
+                         readings=[], norms=[{"mock": "untouched real-snapshot stand-in"}])
+        catalog = [dict(law=law,edition=early,firstDay=19821204,endDay=19880412,
+                        endReason="superseded",source="validated-window"),
+                   dict(law=law,edition=later,firstDay=19880412,endDay=19930329,
+                        endReason="superseded",source="validated-window")]
+        snapshot = overlay({"groups":[untouched],"sourceRef":"a"*40}, rows, "b"*40, root=ROOT,
+                           validity=catalog)
+        attach_review_validity(ROOT,snapshot)
+        group = next(g for g in snapshot["groups"] if g["location"] == loc)
+        self.assertEqual(group["norms"], [])
+        self.assertEqual(untouched["norms"], [{"mock": "untouched real-snapshot stand-in"}])
+        self.assertEqual(group["source"]["paragraphs"][1]["text"],paragraph["text"])
+        self.assertEqual(group["readings"][0]["retainedStart"]["firstDay"], 19821204)
+        self.assertEqual(group["editionValidity"]["firstDay"], 19880412)
+        self.assertEqual(group["reviewQuestions"][0]["sourceKind"], "independently-reconstructed")
+        # The retained fragment does not establish any whole-article continuation.
+        self.assertNotIn("provisionRetention",group)
+
     def test_review_validity_uses_exact_edition_and_provision_scope(self):
         def group(law, edition, article):
             return {"location":{"law":law, "edition":edition, "article":article, "suffix":0}}

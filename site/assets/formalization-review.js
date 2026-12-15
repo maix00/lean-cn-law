@@ -19,7 +19,8 @@
   const blob = "https://github.com/lean-cn-law/lean-cn-law/blob/";
   const link = (text, path, parent) => {
     const out = el("a", text, parent);
-    out.href = blob + data.sourceRef + "/" + path.split("/").map(encodeURIComponent).join("/");
+    out.href = path.startsWith("https://") ? path :
+      blob + data.sourceRef + "/" + path.split("/").map(encodeURIComponent).join("/");
     return out;
   };
   const models = $("model"), statute = $("statute"), select = $("provision");
@@ -324,6 +325,9 @@
       description.textContent=t("意见仅保存在本页，可导出。","Assessments stay in this page and can be exported.");
       if (q.sourceKind==="compiled-quotation") description.textContent+=" "+t(
         "仅有库内编译引文，请另核独立原文。","Only the compiled quotation is available; check an independent source.");
+      if (q.sourceKind==="independently-reconstructed") description.textContent+=" "+t(
+        "该版正文由固定原文与修正案逐次重建，不是独立发布的整合文本。",
+        "This edition is reconstructed from pinned base text and amendments, not a separately published consolidation.");
       controls.before(description);
       const prompt=el("p",point.prompt);
       prompt.className="review-comment-intro";
@@ -656,7 +660,14 @@
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
     const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,
       {provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
-    if (g.source?.url || g.source?.file) {
+    if (g.source?.reconstruction) {
+      const {program,amendment}=g.source.reconstruction;
+      const replay=link(t("重建正文依据","Reconstructed text provenance"),program,statusLine);
+      replay.title=t("由固定原文与修正案逐次重建，不是独立发布的整合文本",
+        "Reconstructed from pinned base text and amendments, not a separately published consolidation");
+      const decision=link(t("对应修正案","Corresponding amendment"),amendment,statusLine);
+      decision.title=t("重建所用修正案，不是该版逐条正文","Amendment used for reconstruction, not this edition's full text");
+    } else if (g.source?.url || g.source?.file) {
       const original=g.source.url ? el("a",t("固定版原文","Pinned text"),statusLine) :
         link(t("固定版原文","Pinned text"),g.source.file,statusLine);
       if (g.source.url) original.href=g.source.url;

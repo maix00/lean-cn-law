@@ -6,9 +6,12 @@ from collections import defaultdict
 from hashlib import sha256
 from html import escape
 import json
+import os
 from pathlib import Path
 from urllib.parse import quote as urlquote
 import re
+import subprocess
+import sys
 import tomllib
 
 from parsers import ArticleId, article_parts, parse_single_markdown
@@ -239,7 +242,7 @@ def display_readings(reading, paragraphs, models=None):
     return cards
 
 
-def corpus_articles(root, wanted, mirror=None):
+def corpus_articles(root, wanted, mirror=None, *, replay=False):
     # Only use exact law and edition bindings with checked digests.
 
     versions = defaultdict(dict)
@@ -249,7 +252,10 @@ def corpus_articles(root, wanted, mirror=None):
         if not isinstance(entries, list):
             continue
         for item in entries:
-            if not isinstance(item, dict) or item.get("kind") != "consolidated_edition":
+            if not isinstance(item, dict):
+                continue
+            reconstruction = item.get("reconstruction") if replay else None
+            if item.get("kind") != "consolidated_edition" and not reconstruction:
                 continue
             key = item.get("law_id"), item.get("edition")
             if key not in wanted:
@@ -261,23 +267,39 @@ def corpus_articles(root, wanted, mirror=None):
             digest = sha256(raw).hexdigest()
             if digest != item["body_sha256"]:
                 raise ValueError(f"Fixed source digest mismatch: {path}")
-            versions[key].setdefault(digest, (path, raw))
+            provenance = {}
+            if reconstruction:
+                # Run the checked-in replay program, never a program selected by untrusted metadata.
+                program = (corpus / "constitution-history" / "reconstruct.py").resolve()
+                if (manifest.parent / reconstruction["program"]).resolve() != program:
+                    raise ValueError(f"Unsupported historical reconstruction: {manifest}")
+                year = reconstruction["year"]
+                if not isinstance(year, int) or str(year) != key[1].split("-")[0]:
+                    raise ValueError(f"Reconstruction year is not its registered edition: {key}")
+                raw = subprocess.run([sys.executable, str(program), "--year", str(year)],
+                                     check=True, capture_output=True, text=True, encoding="utf-8",
+                                     env={**os.environ, "PYTHONIOENCODING": "utf-8"}).stdout.encode("utf-8")
+                digest = sha256(raw).hexdigest()
+                provenance = {"reconstruction": {"program": program.relative_to(root).as_posix(),
+                                                  "amendment": path.relative_to(root).as_posix(),
+                                                  "year": year}}
+            versions[key].setdefault(digest, (path, raw, provenance))
     articles = {}
     for (law, edition), candidates in sorted(versions.items()):
         if len(candidates) != 1:
             continue
-        digest, (path, raw) = next(iter(candidates.items()))
+        digest, (path, raw, provenance) = next(iter(candidates.items()))
         file = path.relative_to(root).as_posix()
         for article in parse_single_markdown(law, path, file, source_bytes=raw):
             number = article.article_no
             article_id, suffix = ((str(number), 0) if isinstance(number, ArticleId) and number.dot
                                   else article_parts(number))
-            paragraphs = [dict(number=str(p.para_no), text=p.text, line=p.line_no)
-                          for p in article.paragraphs]
+            paragraphs = [dict(number=str(p.para_no), text=p.text, line=p.line_no,
+                               **({"items": p.items} if p.items else {})) for p in article.paragraphs]
             key = law, edition, article_id, suffix
             if key in articles:
                 raise ValueError(f"Duplicate provision in pinned source: {key}")
-            articles[key] = dict(file=file, sha256=digest, paragraphs=paragraphs)
+            articles[key] = dict(file=file, sha256=digest, paragraphs=paragraphs, **provenance)
     local_manifest = root / "corpus/manifest.json"
     if local_manifest.is_file():
         for row in json.loads(local_manifest.read_bytes())["corpora"]:
@@ -380,7 +402,8 @@ def review_question(group, paragraph, source_ref):
                dep="constitutional", status="open")
     manifest = dict(schema="review-points/1", demo=True, id=qid, key=key,
                     edition=edition, points=[p["point"] for p in points.values()])
-    return dict(paragraph=paragraph["number"], sourceKind="independently-pinned", question=row, manifest=manifest,
+    source_kind = "independently-reconstructed" if group["source"].get("reconstruction") else "independently-pinned"
+    return dict(paragraph=paragraph["number"], sourceKind=source_kind, question=row, manifest=manifest,
                 pointKeys={pid: p["key"] for pid, p in points.items()})
 
 
@@ -492,9 +515,22 @@ def attach_review_validity(root, data):
         return
     records = json.loads(path.read_bytes())
     editions = {(r["law"], r["edition"]): dict(r, scope="edition") for r in records["editions"]}
+    for raw in data.get("compiledValidity", []):
+        key = raw["law"], raw["edition"]
+        row = dict(raw, scope="edition")
+        if (existing := editions.get(key)) and any(
+                existing[k] != row[k] for k in ("firstDay", "endDay", "endReason")):
+            raise ValueError(f"Conflicting edition validity witnesses: {key}")
+        editions[key] = row
     provisions = defaultdict(list)
-    for r in records["provisions"]:
-        provisions[tuple(r[k] for k in LEGAL_ID)].append(dict(r, scope="provision"))
+    checked = {}
+    for r in (*records["provisions"], *data.get("compiledProvisionValidity", [])):
+        key = tuple(r[k] for k in LEGAL_ID), tuple(r["path"])
+        if (prior := checked.get(key)) and any(prior[k] != r[k] for k in ("firstDay", "endDay", "endReason")):
+            raise ValueError(f"Conflicting provision validity witnesses: {key}")
+        checked[key] = r
+    for (key, _), r in checked.items():
+        provisions[key].append(dict(r, scope="provision"))
     registry = root / "scripts/norm_verify_registrations.json"
     registrations = {r["declaration"]:r for r in json.loads(registry.read_bytes())["sources"]} if registry.is_file() else {}
     for group in data["groups"]:
@@ -521,7 +557,7 @@ def attach_review_validity(root, data):
             group["provisionValidity"] = whole[0]
         if partial := [r for r in local if r["path"]]:
             group["provisionValidityDetails"] = partial
-    attach_retained_start(root, data, editions, provisions)
+    attach_retained_start(root, data, editions, provisions, data.get("compiledRetention", []))
 
 
 def attach_review_items(root, data):
@@ -530,7 +566,7 @@ def attach_review_items(root, data):
     corpus = (root / "corpus").resolve()
     for group in data["groups"]:
         source = group.get("source")
-        if not source or not source.get("file") or source.get("url"):
+        if not source or not source.get("file") or source.get("url") or source.get("reconstruction"):
             continue
         file = (root / source["file"]).resolve()
         if not file.is_relative_to(corpus) or not file.is_file():
@@ -553,19 +589,18 @@ def attach_review_items(root, data):
                 p["items"] = items
 
 
-def attach_retained_start(root, data, editions, provisions):
+def attach_retained_start(root, data, editions, provisions, extra=()):
     path = root / "docs/review/formalization-retention.json"
-    if not path.is_file():
-        return
-    evidence = json.loads(path.read_bytes())
+    evidence = json.loads(path.read_bytes()) if path.is_file() else []
+    replaced = {r["declaration"] for r in extra}
+    evidence = [r for r in evidence if r["declaration"] not in replaced] + list(extra)
     aliases = {r["declaration"]:r["parent"] for r in evidence if r["kind"] == "alias"}
     source_fields = (*LEGAL_ID, "paragraph", "quotation")
     index = defaultdict(dict)
 
     def window_for(loc):
         candidates = provisions.get(tuple(loc[k] for k in LEGAL_ID), [])
-        matching = [p for p in candidates if not p["path"] or
-                    ".".join(map(str,p["path"])) == loc["paragraph"]]
+        matching = [p for p in candidates if ".".join(map(str,p["path"])) == loc["paragraph"]]
         return max(matching, key=lambda p:len(p["path"]), default=None) or editions.get(
             (loc["law"], loc["edition"]))
 
@@ -597,12 +632,18 @@ def attach_retained_start(root, data, editions, provisions):
     for group in data["groups"]:
         group.pop("provisionRetention", None)
         for r in group.get("readings", []):
-            r.pop("retainedStart", None)
-            parent = aliases.get(r["declaration"],r["declaration"])
-            loc = r["source"]
-            matches = index.get((parent, *(loc[k] for k in source_fields)), {})
-            if len(matches)==1:
-                r["retainedStart"] = next(iter(matches.values()))
+            for reading in (r, *r.get("alternatives", [])):
+                reading.pop("retainedStart", None)
+                # Display components have a synthetic declaration; their registered
+                # parent binding is the compiled caseAt alias. Candidates must have
+                # their own alias or retained parent; don't inherit one from their host.
+                declaration = (r.get("component", {}).get("binding") if reading is r else None)
+                declaration = declaration or reading["declaration"]
+                parent = aliases.get(declaration, declaration)
+                loc = reading["source"]
+                matches = index.get((parent, *(loc[k] for k in source_fields)), {})
+                if len(matches) == 1:
+                    reading["retainedStart"] = next(iter(matches.values()))
         # A retained phrase cannot establish retention of the whole article.
         # Every independently pinned paragraph must have the same full chain.
         paragraphs = (group.get("source") or {}).get("paragraphs") or []
