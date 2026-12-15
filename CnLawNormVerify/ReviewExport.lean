@@ -135,7 +135,7 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
             let ty ← Meta.inferType field
             let fieldType ← Meta.ppExpr ty
             objectTypes := objectTypes ++ [fieldType.pretty]
-            for ref in ty.getUsedConstants do
+            for ref in ty.getUsedConstants ++ field.getUsedConstants do
               unless definitions.contains ref do definitions := definitions ++ [ref]
     let mut definitionRows : List Json := []
     for ref in definitions do

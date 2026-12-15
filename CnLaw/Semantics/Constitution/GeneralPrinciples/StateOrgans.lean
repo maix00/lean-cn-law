@@ -2,6 +2,7 @@ import CnLaw.Kernel.Objects
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Shared.PoliticalConcepts
 
 /-!
 # 宪法序言、第1—3、29条：政治组织、国家机关的一般分类与武装力量
@@ -113,21 +114,9 @@ example : communistPartyId ≠ politicalConsultativeConferenceId := by decide
 open CnLaw.LegalModel
 open CnLaw.Objects (ObjectProfile PersonCollection PropertyAttribution PropertyCoordination)
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+open CnLaw.Semantics.Shared.PoliticalConcepts
 
 /-! ### 第1条第1款：同一国家主体的四项性质 -/
-
-/-- 人的集合类别；不向内核的组织身份类型加入虚构的组织。 -/
-@[legal_model, legal_non_action] inductive StateNatureCollectiveKind where
-  | socialClass | alliance
-  deriving DecidableEq, Repr
-
-@[legal_model, legal_non_action] inductive StateNatureCollective where
-  | workerClass | workerPeasantAlliance
-  deriving DecidableEq, Repr
-
-@[legal_model] def StateNatureCollective.kind : StateNatureCollective → StateNatureCollectiveKind
-  | .workerClass => .socialClass
-  | .workerPeasantAlliance => .alliance
 
 /-- 本款不决定成员资格；实例由另有依据的解释或事实提供。
 工农联盟不自动等同于工人和农民集合的并集。 -/
@@ -135,28 +124,16 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   workerClassMembers : PersonCollection Person
   workerPeasantAllianceMembers : PersonCollection Person
 
-@[legal_auxiliary "仅选择已提供的成员集合，不推定成员资格"] def StateNatureCollective.members {Person : Type}
-    (population : StateNaturePopulation Person) : StateNatureCollective → PersonCollection Person
+@[legal_auxiliary "仅选择已提供的成员集合，不推定成员资格"] def membersOfStateNatureCollective {Person : Type}
+    (population : StateNaturePopulation Person) : CollectiveConcept → PersonCollection Person
   | .workerClass => population.workerClassMembers
   | .workerPeasantAlliance => population.workerPeasantAllianceMembers
 
-@[legal_model, legal_non_action] inductive StateNatureIdeology where
-  | socialism
-  deriving DecidableEq, Repr
-
-@[legal_model, legal_non_action] inductive StateNatureSystem where
-  | peoplesDemocraticDictatorship
-  deriving DecidableEq, Repr
-
-@[legal_model, legal_non_action] inductive StateNatureQualifier where
-  | foundation
-  deriving DecidableEq, Repr
-
 @[legal_model, legal_non_action] inductive StateNatureProperty where
-  | leadership (group : StateNatureCollective) (act : Action)
-  | basedOn (group : StateNatureCollective) (qualifier : StateNatureQualifier)
-  | politicalSystem (system : StateNatureSystem)
-  | ideology (ideology : StateNatureIdeology)
+  | leadership (group : CollectiveConcept) (act : Action)
+  | basedOn (relation : FoundationRelation OrgId CollectiveConcept) (qualifier : BasisQualifier)
+  | politicalSystem (system : PoliticalSystem)
+  | ideology (ideology : Ideology)
   deriving DecidableEq
 
 @[legal_model, legal_non_action] inductive StatePrinciple where
@@ -173,24 +150,27 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   | organization (id : OrgId)
   | propertyPredication (subject : OrgId)
   | organizationType (tag : OrgType)
-  | collective (group : StateNatureCollective) (kind : StateNatureCollectiveKind) (valid : group.kind = kind)
+  | collective (group : CollectiveConcept) (kind : CollectiveKind) (valid : group.kind = kind)
   | action (act : Action)
-  | basisFrame
-  | qualifier (qualifier : StateNatureQualifier)
-  | system (system : StateNatureSystem)
-  | ideology (ideology : StateNatureIdeology)
+  | basisFrame (relation : FoundationRelation OrgId CollectiveConcept)
+  | qualifier (qualifier : BasisQualifier)
+  | system (system : PoliticalSystem)
+  | ideology (ideology : Ideology)
   | modifies (relation : PropertyAttribution OrgId StateNatureProperty)
   | coordinates (relation : PropertyCoordination OrgId StateNatureProperty)
   | sentenceEnd
   deriving DecidableEq
 
 @[legal_model] def prcOrgId : OrgId := ⟨"cn-prc"⟩
-@[legal_model] def stateOrgType : OrgType := ⟨"state"⟩
-@[legal_model] def workerClass : StateNatureCollective := .workerClass
-@[legal_model] def workerPeasantAlliance : StateNatureCollective := .workerPeasantAlliance
+@[legal_model] def workerClass : CollectiveConcept := .workerClass
+@[legal_model] def workerPeasantAlliance : CollectiveConcept := .workerPeasantAlliance
 
 @[legal_model] def workerLeadershipProperty : StateNatureProperty := .leadership workerClass .lead
-@[legal_model] def workerPeasantBasisProperty : StateNatureProperty := .basedOn workerPeasantAlliance .foundation
+@[legal_model] def workerPeasantFoundation : FoundationRelation OrgId CollectiveConcept :=
+  ⟨prcOrgId, workerPeasantAlliance⟩
+
+@[legal_model] def workerPeasantBasisProperty : StateNatureProperty :=
+  .basedOn workerPeasantFoundation .foundation
 @[legal_model] def peoplesDemocraticSystemProperty : StateNatureProperty :=
   .politicalSystem .peoplesDemocraticDictatorship
 @[legal_model] def socialistIdeologyProperty : StateNatureProperty := .ideology .socialism
@@ -229,15 +209,15 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", .action .lead⟩,
       ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerLeadershipProperty⟩⟩,
       ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", .coordinates ⟨stateNatureArticle1.subject, workerLeadershipProperty, workerPeasantBasisProperty⟩⟩,
-      ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", .basisFrame⟩,
+      ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", .basisFrame workerPeasantFoundation⟩,
       ⟨"工农联盟", "collective", "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。", .collective workerPeasantAlliance .alliance rfl⟩,
-      ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", .basisFrame⟩,
+      ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", .basisFrame workerPeasantFoundation⟩,
       ⟨"基础", "qualifier", "限定工农联盟与国家的关系。", .qualifier .foundation⟩,
       ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerPeasantBasisProperty⟩⟩,
       ⟨"人民民主专政", "system", "对象类别是政治制度。", .system .peoplesDemocraticDictatorship⟩,
       ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, peoplesDemocraticSystemProperty⟩⟩,
       ⟨"社会主义", "ideology", "对象类别是主义；作为第四项性质直接修饰「国家」。", .ideology .socialism⟩,
-      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", .organizationType stateNatureArticle1.classification⟩,
+      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", .organizationType stateOrgType⟩,
       ⟨"。", "punctuation", "结束同一性质陈述。", .sentenceEnd⟩] }
 
 /-- 兼容既有以整句为单位的覆盖与 Norm 投影。这里不重复登记词项：
@@ -257,14 +237,18 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     decode := decodeStateNatureStatement }
 
 example : constitutionalStateNature.expected.length = 4 := by decide
+example : workerPeasantFoundation.subject = stateNatureArticle1.subject ∧
+    workerPeasantFoundation.basis = workerPeasantAlliance := by decide
+example : workerPeasantFoundation ≠ ⟨stateNatureArticle1.subject, workerClass⟩ := by decide
+
 example : workerClass.kind ≠ workerPeasantAlliance.kind := by decide
 example {Person : Type} (population : StateNaturePopulation Person) (p : Person) :
-    workerClass.members population p ↔ population.workerClassMembers p := Iff.rfl
+    membersOfStateNatureCollective population workerClass p ↔ population.workerClassMembers p := Iff.rfl
 example {Person : Type} (population : StateNaturePopulation Person) (p : Person) :
-    workerPeasantAlliance.members population p ↔ population.workerPeasantAllianceMembers p := Iff.rfl
+    membersOfStateNatureCollective population workerPeasantAlliance p ↔ population.workerPeasantAllianceMembers p := Iff.rfl
 -- 集合的成员可以不同；一方成员事实不必传给另一方。
-example : (workerClass.members (Person := _root_.Unit) ⟨fun _ => True, fun _ => False⟩) () ∧
-    ¬(workerPeasantAlliance.members (Person := _root_.Unit) ⟨fun _ => True, fun _ => False⟩) () :=
+example : membersOfStateNatureCollective (Person := _root_.Unit) ⟨fun _ => True, fun _ => False⟩ workerClass () ∧
+    ¬membersOfStateNatureCollective (Person := _root_.Unit) ⟨fun _ => True, fun _ => False⟩ workerPeasantAlliance () :=
   ⟨True.intro, id⟩
 
 example : decodeStateNatureStatement
