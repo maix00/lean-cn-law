@@ -120,7 +120,9 @@
       leanCaption(section,t("映射值","Mapped value"));
       codeBlock(section,reading.expectedExpression);
       if (c.objectTypes?.length) {
-        leanCaption(section,t("对象的 Lean 类型","Lean types of the objects"));
+        leanCaption(section,reading.interpretationLabel ?
+          t("候选适用域的 Lean 类型","Lean type of the candidate domain") :
+          t("对象的 Lean 类型","Lean types of the objects"));
         for (const type of c.objectTypes) codeBlock(section,type);
       }
       if (c.objectDefinitions?.length) {
@@ -197,7 +199,7 @@
         collective:t("人的集合","Group of people"), action:t("动作","Action"),
         relation:t("关系","Relation"), qualifier:t("限定词","Qualifier"),
         modification:t("修饰关系","Modification"), coordination:t("并列关系","Coordination"), ideology:t("主义","Ideology"),
-        system:t("制度","System"), punctuation:t("标点","Punctuation")
+        system:t("制度集合","System family"), setCriterion:t("子集成员条件","Subset membership criterion"), punctuation:t("标点","Punctuation")
       };
       pair(dl,t("模型类别","Component category"),labels[r.component.category]||r.component.category,true);
     }
@@ -534,7 +536,9 @@
     root.hidden=false;
   }
   const chevronSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
-  function show(group, entries, pressed, move = false) {
+  function show(group, entries, pressed) {
+    const oldScroll = pressed ? [window.scrollX, window.scrollY] : null;
+    document.documentElement.style.removeProperty("--fr-retained-page-height");
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
     resetReview();
@@ -570,7 +574,7 @@
       // Match the original Zhang modelCard structure; the form uses our own object.
       const card = el("details", null, models);
       card.className="cr-model fr-object-card";
-      card.open=Boolean(pressed);
+      card.open=Boolean(pressed && !reading.interpretationLabel);
       card.dataset.objectKind=isNorm?"norm":"semantics";
       card.dataset.declaration=reading.declaration;
       const header=el("summary",null,card);
@@ -594,15 +598,10 @@
         if (selectCard && pressed && !reading.interpretationLabel) selectCard();
         if (selectCard && reading.interpretationLabel) {
           button(t("复核此解释","Review this interpretation"),card,()=>selectCard());
-          header.addEventListener("click", event => {
-            event.preventDefault();
-            card.open=true;
-            selectCard();
-          });
         }
         card.addEventListener("toggle", event => {
           if (event.target !== card || !card.open) return;
-          if (selectCard && !reading.interpretationLabel) selectCard();
+          if (selectCard) selectCard();
           else if (!reading.interpretationLabel) {
             resetReview();
             showDistribution();
@@ -610,7 +609,21 @@
         });
       }
     }
-    if (move && matchMedia("(max-width: 780px)").matches) models.scrollIntoView({block:"nearest"});
+    if (oldScroll) {
+      // Changing the cards must not move the reading position. Only retain extra
+      // height when a shorter card list would otherwise clamp the current scroll.
+      const targetHeight=oldScroll[1]+window.innerHeight;
+      if (document.scrollingElement.scrollHeight<targetHeight) {
+        document.documentElement.style.setProperty("--fr-retained-page-height",targetHeight+"px");
+      }
+      const keepPosition=()=>{
+        if (window.scrollX!==oldScroll[0] || window.scrollY!==oldScroll[1]) {
+          window.scrollTo({left:oldScroll[0],top:oldScroll[1],behavior:"instant"});
+        }
+      };
+      keepPosition();
+      requestAnimationFrame(keepPosition);
+    }
   }
   function render() {
     const g = data.groups[Number(select.value || 0)];
@@ -675,15 +688,20 @@
         const shownAlternatives=new Set();
         const putMarker = (text, entry, fragment, alternate) => {
           const {span,reading}=entry;
-          const marker=button(text,line,()=>show(g,[entry],marker,true));
+          const marker=button(text,line,()=>show(g,[entry],marker));
           marker.className="fr-term";
           marker.dataset.points=span.pointId||"";
           marker.dataset.declaration=reading.declaration;
           marker.dataset.kind=["whole-model","norm-record"].includes(span.category)?"whole-model":span.category;
           if (reading.alternatives?.length) {
             marker.dataset.interpretations=String(reading.alternatives.length);
-            marker.title=t("有两种候选解释","Two candidate interpretations");
+            marker.title=t("有"+reading.alternatives.length+"种候选解释",
+              reading.alternatives.length+" candidate interpretations");
             marker.classList.add("fr-competing");
+            marker.setAttribute("aria-label",text+" · "+marker.title);
+            const badge=el("sup",String(reading.alternatives.length),marker);
+            badge.className="fr-competing-count";
+            badge.setAttribute("aria-hidden","true");
           }
           marker.setAttribute("aria-pressed","false");
           if (alternate) {

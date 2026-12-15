@@ -76,4 +76,26 @@ details button{margin:3px}
 .fr-term[data-kind=whole-model].fr-disputed{background:#ffe1be;color:#5c2a00}
 
 /* Competing readings share one source hit and independent review points. */
-.fr-term.fr-competing { text-decoration: underline dotted; text-underline-offset: 0.22em; }
+.fr-term.fr-competing {
+  position: relative;
+  margin-inline-end: 0.45em;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.22em;
+}
+.fr-term.fr-competing > .fr-competing-count {
+  position: absolute;
+  inset-block-start: -0.55em;
+  inset-inline-end: -0.5em;
+  min-inline-size: 1.25em;
+  block-size: 1.25em;
+  border-radius: 50%;
+  background: #293c62;
+  color: #fff;
+  font: 600 0.66em/1.25 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+#model { overflow-anchor: none; }
+
+body { min-height: var(--fr-retained-page-height, 100vh); }
