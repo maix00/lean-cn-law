@@ -15,8 +15,7 @@
 #cross-review #formalization-review .fr-overlap::before {content:attr(data-badge)}
 #cross-review #formalization-review .fr-term.fr-disputed {background:#ffe1be;color:#5c2a00;box-shadow:inset 0 0 0 1px #b06013}
 #cross-review #formalization-review .fr-legend {color:var(--cr-muted);font-size:.85em}
-#cross-review #formalization-review details {margin-block:8px}
-#cross-review #formalization-review article {border:1px solid var(--cr-line);border-radius:7px;padding:12px;margin-block:9px}
+#cross-review #formalization-review details:not(.cr-model) {margin-block:8px}
 #cross-review #formalization-review .cr-model-fields,
 #cross-review #formalization-editor .cr-model-fields {padding-inline:0}
 #cross-review :is(#formalization-review,#formalization-editor) .cr-model-fields :is(dt,dd) {overflow-wrap:anywhere;min-width:0}
@@ -31,15 +30,11 @@
 #cross-review #cr-open-editor[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 #cross-review #cr-export{display:none!important}
 #cross-review #cr-content:has(#formalization-review) :is(#cr-stats,#cr-pitfalls,#cr-models,.cr-claim){display:none!important}
-#cross-review #formalization-review .fr-object-card {cursor:pointer;overflow-wrap:anywhere}
+#cross-review #formalization-review .cr-model-role {overflow-wrap:anywhere;margin-right:auto}
 #cross-review #formalization-review .fr-distribution:not([hidden]) {padding:10px 12px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;margin-block:8px}
 #cross-review #formalization-review .fr-distribution :is(h3,p) {margin:0}
-#formalization-editor{padding:12px 10px}
-#formalization-editor form label{display:grid;grid-template-columns:minmax(5rem,7rem) minmax(0,1fr);align-items:start;gap:12px;margin-block:9px}
-#formalization-editor form label>span{padding-top:5px;color:var(--cr-muted);font-size:.92em;font-weight:550}
-@media(max-width:640px){#formalization-editor form label{grid-template-columns:minmax(0,1fr);gap:4px}}
-#formalization-editor :is(input,select,textarea){width:100%;padding:6px}
-#formalization-editor textarea{min-height:60px}
+#formalization-editor .review-comment-field>input:not([type]){width:100%;padding:8px}
+#formalization-editor #fr-review-comment-model{overflow-wrap:anywhere}
 
 #cross-review #cr-editor[open] {overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 64px);scrollbar-gutter:stable}
 #cross-review #cr-editor {max-width:100%}

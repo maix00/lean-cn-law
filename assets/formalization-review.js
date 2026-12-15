@@ -201,87 +201,131 @@
     const {q, target, point} = match;
     const right=$("formalization-editor");
     const buildReview = () => {
-    const panel = el("details", null);
-    el("summary", t("我的复核", "My review"), panel);
-    el("p", point.prompt, panel);
-    if (q.sourceKind==="compiled-quotation")
-      el("p",t("仅有库内编译引文；请另核独立原文，不能据此确认原文一致。",
-        "Only the compiled quotation is available. Check an independent source before confirming fidelity."),panel);
-    pair(fields(panel),reading?.norm?t("审核 Norm 记录","Norm under review"):t("审核模型","Model under review"),reading?.declaration || "");
-    if (target !== span) el("p",t("选区：","Selected text: ")+span.term,panel);
-    const history=el("details",null,panel);
-    el("summary",t("本模型的复核记录","Review history for this model"),history);
-    const past=el("ol",null,history);
-    const renderHistory=()=>{
-      past.replaceChildren();
-      const revisions=(localRecords.get(q.manifest.id)||[]).filter(r=>r.point_id===point.id);
-      if (!revisions.length) el("li",t("暂无已保存意见。","No saved reviews."),past);
-      for (const row of revisions) {
-        const item=el("li",row.actor+" · "+t("修订 ","Revision ")+row.revision+" · "+
-          (decisions[row.decision]?.[0]||row.decision),past);
-        el("p",row.reason,item);
-        if (row.issueType) el("small",issueLabels[row.issueType]||row.issueType,item);
-        if (row.selectedAnchor?.quote) el("p",t("选区：","Selected text: ")+row.selectedAnchor.quote,item);
+      // Reuse the pinned Zhang form's DOM, including its controls and native CSS.
+      const pane=$("comments");
+      const panel=el("section",null);
+      if (pane?.querySelector(".review-comment-form")) panel.append(...Array.from(pane.children,n=>n.cloneNode(true)));
+      else panel.innerHTML='<h2 class="review-comment-header">'+t("我的复核","My review")+'</h2>'+
+        '<form class="review-comment-form" id="review-comment-form">'+
+        '<div id="review-comment-scope"><div id="review-comment-context"><strong id="review-comment-heading"></strong>'+
+        '<span id="review-comment-model"></span></div></div>'+
+        '<fieldset class="review-comment-field" id="review-comment-verdict"><legend></legend><div class="review-choices"></div></fieldset>'+
+        '<label class="review-comment-field"><textarea id="review-comment-reason" required></textarea></label>'+
+        '<fieldset class="review-comment-field"><legend></legend><div class="review-comment-tags"></div></fieldset>'+
+        '<label class="review-comment-field"><textarea id="review-comment-evidence"></textarea></label>'+
+        '<div class="review-comment-actions"><button id="review-comment-save" type="submit"></button></div>'+
+        '<p id="review-comment-status" class="review-comment-status" role="status"></p></form>';
+      const byOriginalId=name=>panel.querySelector("#review-comment-"+name);
+      const controls=byOriginalId("form");
+      const scope=byOriginalId("scope");
+      scope.hidden=false;
+      byOriginalId("heading").textContent=reading?.norm?t("Norm 记录","Norm record"):t("法律模型","Legal model");
+      byOriginalId("model").textContent=reading?.declaration || "";
+      for (const name of ["return","copy","source","copy-fallback"]) byOriginalId(name)?.remove();
+      const description=panel.querySelector(".review-comment-intro") || el("p",null);
+      description.className="review-comment-intro";
+      description.textContent=t("意见仅保存在本页，可导出。","Assessments stay in this page and can be exported.");
+      if (q.sourceKind==="compiled-quotation") description.textContent+=" "+t(
+        "仅有库内编译引文，请另核独立原文。","Only the compiled quotation is available; check an independent source.");
+      controls.before(description);
+      const prompt=el("p",point.prompt);
+      prompt.className="review-comment-intro";
+      scope.after(prompt);
+      if (target !== span) el("p",t("选区：","Selected text: ")+span.term,scope);
+      const verdict=byOriginalId("verdict");
+      verdict.querySelector("legend").textContent=t("对照判断","Formalization assessment");
+      const choices=verdict.querySelector(".review-choices");
+      choices.replaceChildren();
+      for (const [key,[label]] of Object.entries(decisions)) {
+        const option=el("label",null,choices);
+        const input=el("input",null,option);
+        input.type="radio"; input.name="decision"; input.value=key; input.required=true;
+        option.append(document.createTextNode(label));
       }
-    };
-    renderHistory();
-    const controls = el("form", null, panel);
-    const field = (label, tag) => {
-      const row = el("label", null, controls);
-      el("span", label, row);
-      return el(tag, null, row);
-    };
-    const user = field(t("复核人标识", "Reviewer ID"), "input");
-    user.required=true; user.pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}"; user.maxLength=64;
-    const verdict = field(t("对照判断", "Formalization assessment"), "select");
-    verdict.name="decision"; verdict.required=true;
-    el("option",t("请选择", "Choose"),verdict).value="";
-    for (const [k,[v]] of Object.entries(decisions)) el("option",v,verdict).value=k;
-    const issue = field(t("问题类型", "Issue type"), "select");
-    issue.name="issueType";
-    el("option",t("不选问题类型", "No issue type selected"),issue).value="";
-    for (const x of data.reviewIssueTypes||[]) el("option",issueLabels[x.kind]||x.kind,issue).value=x.kind;
-    const noPreset=t("没有合适类型时，注明理由，不强行归类。","If no existing type fits, explain why without forcing a classification.");
-    el("small",noPreset,controls);
-    const reason = field(t("理由", "Reason"), "textarea"); reason.required=true;
-    const sources = field(t("依据（每行一项）", "Sources (one per line)"), "textarea");
-    const save=el("button",t("保存本轮意见","Save assessment"),controls); save.type="submit";
-    const note=el("p","",panel); note.setAttribute("role","status");
-    controls.addEventListener("submit", e => {
-      e.preventDefault();
-      const refs=sources.value.split(/\n/).map(x=>x.trim()).filter(Boolean);
-      if (!reason.value.trim() || (!refs.length && verdict.value!=="evidenceInsufficient")) {
-        note.textContent=t("请填写理由；不是「材料不足」时还须填写依据。","Enter a reason; assessments other than insufficient evidence also need sources."); return;
+      const tags=controls.querySelector(".review-comment-tags");
+      tags.previousElementSibling.textContent=t("问题类型（可不选）","Issue type (optional)");
+      tags.replaceChildren();
+      for (const [key,label] of [["",t("不指定","Unspecified")],...(data.reviewIssueTypes||[]).map(x=>[x.kind,issueLabels[x.kind]||x.kind])]) {
+        const tag=el("label",null,tags); tag.className="review-comment-tag";
+        const input=el("input",null,tag);
+        input.type="radio"; input.name="issueType"; input.value=key; input.checked=key==="";
+        el("span",label,tag);
       }
-      const m=q.manifest, rows=localRecords.get(m.id)||[];
-      const pkey=q.pointKeys[point.id];
-      const revision=1+rows.filter(r=>r.actor===user.value && r.point_key===pkey).length;
-      const problem=(data.reviewIssueTypes||[]).find(x=>x.kind===issue.value);
-      rows.push({schema:"review-point-record/1",demo:true,id:m.id,key:m.key,edition:m.edition,
-        point_id:point.id,point_key:pkey,actor:user.value,kind:"human",round:1,revision,
-        decision:verdict.value,assessment:decisions[verdict.value][1],issueType:problem?.kind||null,
-        layer:problem?.layer||null,reportField:problem?.reportField||null,
-        modelDeclaration:reading?.declaration||span.mapping,objectKind:reading?.norm?"norm":"semantics",selectedPointId:span.pointId,
-        selectedAnchor:{field:"quote",start:span.start,quote:span.term},
-        reason:reason.value.trim(),sources:refs});
-      localRecords.set(m.id, rows);
-      markLocalDisagreements(group);
+      const reason=byOriginalId("reason"), sources=byOriginalId("evidence");
+      function relabel(input,label,placeholder) {
+        input.parentElement.replaceChildren(document.createTextNode(label),input);
+        input.placeholder=placeholder;
+        input.value="";
+      }
+      relabel(reason,t("复核理由","Reasoning"),t("哪段原文或哪个模型字段支持你的判断？","Which passage or model field supports your assessment?"));
+      relabel(sources,t("依据（每行一项）","Sources (one per line)"),t("可填写法源、条文或链接。","Add sources, provisions or links."));
+      const actions=controls.querySelector(".review-comment-actions");
+      const actor=el("label",t("复核人标识","Reviewer ID"),null);
+      actor.className="review-comment-field";
+      const user=el("input",null,actor);
+      user.required=true; user.pattern="[A-Za-z0-9][A-Za-z0-9._\\-]{0,63}"; user.maxLength=64;
+      actions.before(actor);
+      byOriginalId("save").textContent=t("保存本轮意见","Save assessment");
+      const note=byOriginalId("status");
+      note.textContent="";
+      for (const node of panel.querySelectorAll("[id]")) node.id="fr-"+node.id;
+      for (const node of panel.querySelectorAll("[for]")) node.htmlFor="fr-"+node.htmlFor;
+      const history=el("details",null,panel);
+      history.className="cr-model";
+      el("summary",t("本对象的复核记录","Review history for this object"),history);
+      const past=el("ol",null,history);
+      const renderHistory=()=>{
+        past.replaceChildren();
+        const revisions=(localRecords.get(q.manifest.id)||[]).filter(r=>r.point_id===point.id);
+        if (!revisions.length) el("li",t("暂无已保存意见。","No saved reviews."),past);
+        for (const row of revisions) {
+          const item=el("li",row.actor+" · "+t("修订 ","Revision ")+row.revision+" · "+
+            (decisions[row.decision]?.[0]||row.decision),past);
+          el("p",row.reason,item);
+          if (row.issueType) el("small",issueLabels[row.issueType]||row.issueType,item);
+          if (row.selectedAnchor?.quote) el("p",t("选区：","Selected text: ")+row.selectedAnchor.quote,item);
+        }
+      };
       renderHistory();
-      onSelect();
-      note.textContent=t("已暂存在本页，可导出；没有发送。","Saved in this page. You can export it; nothing was sent.");
-    });
-    button(t("导出这一争点","Export this point"),panel,()=>exportPacket(group,{q:q.manifest.id,point:point.id}));
-    button(t("下载争点清单","Download points"),panel,()=>download("points.json",JSON.stringify(q.manifest,null,2),"application/json"));
-    button(t("下载题目","Download question"),panel,()=>
-      download("questions.jsonl",JSON.stringify({ ...q.question, group:"premises", choices:labels })+"\n","application/x-ndjson"));
-    button(t("下载校验材料","Download validation data"),panel,()=>
-      download("review-data.json",JSON.stringify({edition:q.manifest.edition, groups:[[q.question],[],[],[]]},null,2),"application/json"));
-    button(t("导出本题意见","Export assessment"),panel,()=>{
-      const rows=localRecords.get(q.manifest.id)||[];
-      if (!rows.length) { note.textContent=t("尚无已保存意见。","No saved assessment yet."); return; }
-      download("records.jsonl",rows.map(r=>JSON.stringify(toT01(r))).join("\n")+"\n","application/x-ndjson");
-    });
-    return panel;
+      controls.addEventListener("submit", e => {
+        e.preventDefault();
+        const choice=choices.querySelector("input:checked")?.value;
+        const issue=tags.querySelector("input:checked")?.value;
+        const refs=sources.value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+        if (!choice || !reason.value.trim() || (!refs.length && choice!=="evidenceInsufficient")) {
+          note.textContent=t("请填写理由；不是「材料不足」时还须填写依据。","Enter a reason; assessments other than insufficient evidence also need sources."); return;
+        }
+        const m=q.manifest, rows=localRecords.get(m.id)||[];
+        const pkey=q.pointKeys[point.id];
+        const revision=1+rows.filter(r=>r.actor===user.value && r.point_key===pkey).length;
+        const problem=(data.reviewIssueTypes||[]).find(x=>x.kind===issue);
+        rows.push({schema:"review-point-record/1",demo:true,id:m.id,key:m.key,edition:m.edition,
+          point_id:point.id,point_key:pkey,actor:user.value,kind:"human",round:1,revision,
+          decision:choice,assessment:decisions[choice][1],issueType:problem?.kind||null,
+          layer:problem?.layer||null,reportField:problem?.reportField||null,
+          modelDeclaration:reading?.declaration||span.mapping,objectKind:reading?.norm?"norm":"semantics",selectedPointId:span.pointId,
+          selectedAnchor:{field:"quote",start:span.start,quote:span.term},
+          reason:reason.value.trim(),sources:refs});
+        localRecords.set(m.id, rows);
+        markLocalDisagreements(group);
+        renderHistory();
+        onSelect();
+        note.textContent=t("已暂存在本页，可导出；没有发送。","Saved in this page. You can export it; nothing was sent.");
+      });
+      button(t("导出这一争点","Export this point"),actions,()=>exportPacket(group,{q:q.manifest.id,point:point.id}));
+      const downloads=el("details",null,panel);
+      downloads.className="cr-model-meta";
+      el("summary",t("题包与校验材料","Question and validation files"),downloads);
+      button(t("下载争点清单","Download points"),downloads,()=>download("points.json",JSON.stringify(q.manifest,null,2),"application/json"));
+      button(t("下载题目","Download question"),downloads,()=>
+        download("questions.jsonl",JSON.stringify({ ...q.question, group:"premises", choices:labels })+"\n","application/x-ndjson"));
+      button(t("下载校验材料","Download validation data"),downloads,()=>
+        download("review-data.json",JSON.stringify({edition:q.manifest.edition, groups:[[q.question],[],[],[]]},null,2),"application/json"));
+      button(t("导出本题意见","Export assessment"),downloads,()=>{
+        const rows=localRecords.get(q.manifest.id)||[];
+        download("records.jsonl",rows.map(r=>JSON.stringify(toT01(r))).join("\n")+"\n","application/x-ndjson");
+      });
+      return panel;
     };
     const label=reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model");
     let panel = null;
@@ -289,7 +333,6 @@
       setReviewTarget(open);
       onSelect();
       if (!panel || (!right && !panel.isConnected)) panel=buildReview();
-      panel.open=true;
       if (!right) { panel.classList.add("fr-inline-review"); card.append(panel); return; }
       if (!panel.isConnected) right.replaceChildren(panel);
       const dialog=$("cr-editor");
@@ -297,15 +340,11 @@
         if (matchMedia("(min-width: 1200px)").matches) dialog.open=true;
         else dialog.showModal();
       }
-      right.querySelector("input")?.focus();
+      (right.querySelector(".review-choices input:checked") || right.querySelector(".review-choices input"))?.focus();
     };
-    button(label,card,open).className="fr-review-action";
-    if (right) card.addEventListener("click", event => {
-      const selection=window.getSelection();
-      if (event.target.closest("a,button,details,input,select,textarea,label") ||
-          (selection?.toString() && card.contains(selection.anchorNode))) return;
-      open();
-    });
+    const actions=el("div",null,card);
+    actions.className="cr-model-actions";
+    button(label,actions,open).className="cr-comment-opinion";
     return open;
   }
   function markLocalDisagreements(group) {
@@ -379,11 +418,20 @@
       t("没有载入该版登记的 Norm；不能从模型推补。","No registered Norm for this edition was loaded; none was inferred from models.") :
       t("本条没有已登记的法律模型。","No registered legal models for this article."),models);
     for (const [reading, spans] of grouped) {
-      const card = el("article", null, models);
-      card.className="fr-object-card";
+      // Match the original Zhang modelCard structure; the form uses our own object.
+      const card = el("details", null, models);
+      card.className="cr-model fr-object-card";
       card.dataset.objectKind=isNorm?"norm":"semantics";
       card.dataset.declaration=reading.declaration;
-      if (!isNorm) el("h3",reading.declaration.split(".").at(-1),card);
+      const header=el("summary",null,card);
+      el("strong",isNorm ? "Norm" : t("法律模型","Legal model"),header);
+      const title=isNorm ? [reading.norm.fields.kind,reading.norm.location.paragraph].filter(Boolean).join(" · ") :
+        reading.declaration.split(".").at(-1);
+      el("span",title,header).className="cr-model-role";
+      const chevron=el("span",null,header);
+      chevron.className="cr-chevron";
+      chevron.setAttribute("aria-hidden","true");
+      chevron.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
       for (const span of spans) {
         const dl = fields(card);
         pair(dl, t("出处", "Source"), t("第", "Article ") + group.location.article +
@@ -404,9 +452,14 @@
       readingCard(reading, card);
       const selection = spans[0] || reading.modelReview || reading.anchors[0];
       if (selection) {
-        const open = reviewEditor(group, selection, card, reading,
-          ()=>distribution(summary,group,[[reading,spans]]));
+        const showDistribution=()=>distribution(summary,group,[[reading,spans]]);
+        const open = reviewEditor(group, selection, card, reading,showDistribution);
         if (open && pressed) setReviewTarget(open);
+        card.addEventListener("toggle", event => {
+          if (event.target !== card || !card.open) return;
+          setReviewTarget(open || null);
+          showDistribution();
+        });
       }
     }
     if (move && matchMedia("(max-width: 780px)").matches) models.scrollIntoView({block:"nearest"});
