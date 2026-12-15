@@ -2,18 +2,24 @@
 #cross-review #formalization-review {padding:0;color:var(--cr-text);min-width:0}
 #cross-review #formalization-review #statute {background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;padding:14px 16px}
 #cross-review #formalization-review #model {margin-top:16px}
-#cross-review #formalization-review .fr-section-head {display:flex;justify-content:space-between;align-items:center;gap:8px}
+#cross-review #formalization-review .fr-section-head {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#cross-review #formalization-review .fr-article-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+#cross-review #formalization-review .fr-object-views {display:inline-flex;gap:3px}
+#cross-review #formalization-review .fr-object-views [aria-pressed=true] {background:var(--cr-accent);color:#fff;border-color:var(--cr-accent)}
 #cross-review #formalization-review .fr-text {white-space:pre-wrap;line-height:2}
-#cross-review #formalization-review .fr-term {display:inline;margin-inline:.18em;min-height:0;border:0;border-radius:3px;padding:1px 3px;background:#e8f0f7;color:#173b59;white-space:nowrap}
+#cross-review #formalization-review .fr-term {display:inline;margin-inline:.18em;min-height:0;max-width:100%;border:0;border-radius:3px;padding:1px 3px;background:#e8f0f7;color:#173b59;white-space:normal;overflow-wrap:anywhere}
 #cross-review #formalization-review .fr-term[data-kind=organization] {background:#e8f3ea;color:#264b35}
 #cross-review #formalization-review .fr-term[data-kind=manner] {background:#efe9f8;color:#4c3672}
 #cross-review #formalization-review .fr-term[aria-pressed=true] {outline:2px solid var(--cr-accent)}
+#cross-review #formalization-review .fr-overlap {font-size:.72em;vertical-align:super;padding:0 3px;background:#fff1dc;color:#713f12;box-shadow:inset 0 0 0 1px #c89b5c}
+#cross-review #formalization-review .fr-overlap::before {content:attr(data-badge)}
 #cross-review #formalization-review .fr-term.fr-disputed {background:#ffe1be;color:#5c2a00;box-shadow:inset 0 0 0 1px #b06013}
 #cross-review #formalization-review .fr-legend {color:var(--cr-muted);font-size:.85em}
 #cross-review #formalization-review details {margin-block:8px}
 #cross-review #formalization-review article {border:1px solid var(--cr-line);border-radius:7px;padding:12px;margin-block:9px}
-#cross-review #formalization-review dd {margin:0 0 .35em;overflow-wrap:anywhere}
-#cross-review #formalization-review dt {font-weight:650}
+#cross-review #formalization-review .cr-model-fields,
+#cross-review #formalization-editor .cr-model-fields {padding-inline:0}
+#cross-review :is(#formalization-review,#formalization-editor) .cr-model-fields :is(dt,dd) {overflow-wrap:anywhere;min-width:0}
 #cross-review #formalization-review pre {white-space:pre-wrap;overflow:auto;max-height:24rem}
 #cross-review #formalization-review form label {display:grid;margin:8px 0;gap:3px}
 #cross-review #formalization-review form textarea {min-height:65px;padding:5px}
@@ -22,8 +28,14 @@
 #cross-review #formalization-review .fr-term[data-kind=whole-model] {background:#eef0f3;color:#383b40}
 #cross-review #formalization-review .fr-term[data-kind=whole-model].fr-disputed {background:#ffe1be;color:#5c2a00}
 #cross-review .fr-native-review{display:none!important}
+#cross-review #cr-content:has(#formalization-review) :is(#cr-stats,#cr-pitfalls,#cr-models,.cr-claim){display:none!important}
+#cross-review #formalization-review .fr-object-card {cursor:pointer;overflow-wrap:anywhere}
+#cross-review #formalization-review .fr-distribution:not([hidden]) {padding:10px 12px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;margin-block:8px}
+#cross-review #formalization-review .fr-distribution :is(h3,p) {margin:0}
 #formalization-editor{padding:12px 10px}
-#formalization-editor form label{display:grid;gap:4px;margin-block:9px}
+#formalization-editor form label{display:grid;grid-template-columns:minmax(5rem,7rem) minmax(0,1fr);align-items:start;gap:12px;margin-block:9px}
+#formalization-editor form label>span{padding-top:5px;color:var(--cr-muted);font-size:.92em;font-weight:550}
+@media(max-width:640px){#formalization-editor form label{grid-template-columns:minmax(0,1fr);gap:4px}}
 #formalization-editor :is(input,select,textarea){width:100%;padding:6px}
 #formalization-editor textarea{min-height:60px}
 

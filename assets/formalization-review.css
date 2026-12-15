@@ -11,6 +11,15 @@ a{color:var(--accent);text-underline-offset:.17em}
 .fr-section-head{justify-content:space-between;margin-bottom:8px}
 .fr-section-head h2{margin:0}
 .fr-section-head button{font-size:13px;color:var(--accent)}
+.fr-article-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.fr-object-views{display:inline-flex;gap:3px}
+.fr-object-views [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cr-model-fields{display:grid;gap:10px;margin:0 0 12px}
+.cr-model-fields>div{display:grid;grid-template-columns:minmax(5rem,7rem) minmax(0,1fr);align-items:start;gap:12px}
+.cr-model-fields dt{margin:0;color:var(--muted);font-size:.92em;font-weight:550}
+.cr-model-fields dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cr-model-fields ul{margin:0;padding-inline-start:1.2em}
+@media(max-width:640px){.cr-model-fields>div{grid-template-columns:minmax(0,1fr);gap:4px}}
 #review-scope{padding:8px clamp(12px,2vw,32px);margin:0;background:var(--band);color:var(--muted)}
 .fr-columns{display:grid;grid-template-columns:clamp(180px,18vw,248px) minmax(0,1.25fr) minmax(0,1fr);min-height:calc(100vh - 96px)}
 .fr-columns>section,.fr-index{padding:clamp(12px,2vw,24px);min-width:0;overflow-wrap:anywhere;border-right:1px solid var(--line)}
@@ -24,9 +33,11 @@ button{cursor:pointer;padding:4px 8px}
 #question-list button{text-align:left;background:transparent;border-color:transparent}
 #question-list button:hover,#question-list [aria-current=true]{background:#e8edf3;color:#203c58}
 .fr-text{white-space:pre-wrap;line-height:1.9}
-.fr-term{border:0;border-radius:3px;background:#e8f0f7;color:#173b59;padding:1px 3px;margin-inline:.18em;vertical-align:baseline;white-space:nowrap}
+.fr-term{border:0;border-radius:3px;background:#e8f0f7;color:#173b59;padding:1px 3px;margin-inline:.18em;vertical-align:baseline;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .fr-term[data-kind=organization]{background:#e8f3ea;color:#264b35}
 .fr-term[aria-pressed=true]{background:#ffe49a;color:#291e08}
+.fr-term.fr-overlap{font-size:.72em;vertical-align:super;padding:0 3px}
+.fr-overlap::before{content:attr(data-badge)}
 :focus-visible{outline:2px solid #52525a;outline-offset:3px}
 dd{margin:0 0 .4rem}
 dt{font-weight:650;margin-top:.4rem}

@@ -23,6 +23,7 @@
     return out;
   };
   const models = $("model"), statute = $("statute"), select = $("provision");
+  let objectView = "semantics";
   const describe = name => ({
     OrgType: t("机构类型", "organization type"), OrgId: t("机构标识", "organization identity"),
     TerritoryRecord: t("辖区记录", "territory record"), TerritoryId: t("辖区标识", "territory identity"),
@@ -45,21 +46,32 @@
     }
     return [...result, raw.slice(start).trim()];
   }
-  function pair(parent, key, val) {
-    if (!val) return;
-    el("dt", key, parent); el("dd", val, parent);
+  function fields(parent) {
+    const list = el("dl", null, parent);
+    list.className = "cr-model-fields";
+    return list;
+  }
+  function pair(parent, key, val = null) {
+    if (val === "") return;
+    const row = el("div", null, parent);
+    el("dt", key, row);
+    return el("dd", val, row);
   }
   function readingCard(r, parent) {
     if (r.norm) {
       const n=r.norm, f=n.fields;
       el("h3",t("Norm 抽取记录","Stored Norm record"),parent);
-      const dl=el("dl",null,parent);
+      const dl=fields(parent);
       pair(dl,t("抽取位置","Extraction location"),n.law+" · "+n.edition+" · "+n.location.article+" · "+n.location.paragraph);
       pair(dl,t("读取状态","Read status"),n.read?t("已读","Read"):t("未读：不能当成已核实","Unread: not verified"));
       for(const [key,label] of Object.entries({kind:t("模态","Modality"),who:t("主体","Actor"),
         what:t("规范内容","Rule text"),cond:t("前提","Conditions"),exc:t("例外","Exceptions"),
         when:t("时间","Time"),amt:t("数量","Quantity"),scope:t("范围","Scope"),quote:t("抽取时保存的引句","Stored quotation")})){
-        const v=f[key];pair(dl,label,Array.isArray(v)?v.join("；"):v);
+        const v=f[key];
+        if (Array.isArray(v) && v.length) {
+          const list=el("ul",null,pair(dl,label));
+          for (const item of v) el("li",item,list);
+        } else if (v) pair(dl,label,v);
       }
       pair(dl,t("引用","References"),f.refs.map(x=>[x.law,x.article,x.paragraph].join(" / ")).join("；"));
       link(t("Norm 源码","Norm source"),r.module.replaceAll(".","/")+".lean",parent);
@@ -67,7 +79,7 @@
     }
     const types = splitArrow(r.type || "");
     const result = types.at(-1);
-    const dl = el("dl", null, parent);
+    const dl = fields(parent);
     const category = types.length > 1 ? (result.endsWith(".FactStatus") ? t("判定函数", "Decision function") : t("函数", "Function")) :
       result.startsWith("List") ? t("列表", "List") :
         result === "Prop" ? t("命题", "Proposition") : t("值", "Value");
@@ -76,13 +88,12 @@
       pair(dl, t("输入", "Inputs"), types.slice(0,-1).map(describeType).join("；"));
       pair(dl, t("返回", "Returns"), describeType(result));
     } else pair(dl, t("数据", "Data"), describeType(result));
-    pair(dl, t("法律含义", "Legal meaning"), r.conclusion);
-    pair(dl, t("适用范围", "Scope"), r.scopeNote);
+    pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "");
+    pair(dl, t("适用范围", "Scope"), r.scopeNote || "");
     const source = r.source;
-    pair(dl,t("法源版本","Source edition"),source?.edition);
+    pair(dl,t("法源版本","Source edition"),source?.edition || "");
     if (r.modelReview?.category==="unverified-quotation") {
-      el("dt",t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)"),dl);
-      el("blockquote",source?.quotation,el("dd",null,dl));
+      el("blockquote",source?.quotation,pair(dl,t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)")));
     }
     const methods={literal:t("文义","Textual"),systematic:t("体系","Systematic"),
       purposive:t("目的","Purposive"),historical:t("历史","Historical"),constitutional:t("宪法","Constitutional")};
@@ -91,18 +102,18 @@
     if (r.methods?.length || r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
       const why=el("details",null,parent);
       el("summary",t("解释方法与依据","Methods and sources"),why);
-      const expl=el("dl",null,why);
+      const expl=fields(why);
       pair(expl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "));
       for (const [name,list] of [[t("建模假设","Model assumptions"),r.assumptions],
           [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts]]) {
         if (!list?.length) continue;
-        el("dt",name,expl); const ul=el("ul",null,el("dd",null,expl));
+        const ul=el("ul",null,pair(expl,name));
         for (const fact of list) el("li",fact,ul);
       }
       for (const basis of r.supportingDetails||[]) {
         const b=basis.source;
-        el("dt",[roles[basis.role]||basis.role,b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "),expl);
-        const dd=el("dd",null,expl); if (basis.scopeNote) el("p",basis.scopeNote,dd);
+        const dd=pair(expl,[roles[basis.role]||basis.role,b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "));
+        if (basis.scopeNote) el("p",basis.scopeNote,dd);
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
     }
@@ -166,19 +177,26 @@
         .map(r=>({declaration:r.declaration,source:r.source,conclusion:r.conclusion})),
       packets},null,2),"application/json");
   }
-  function reviewEditor(group, span, card, reading) {
-    const q = (group.reviewQuestions || []).find(x => x.paragraph === span.paragraph);
+  function reviewPoint(group, span, reading) {
     const target=reading?.modelReview || span;
+    if (!target) return null;
+    const q = (group.reviewQuestions || []).find(x => x.paragraph === target.paragraph);
     const point = q?.manifest.points.find(p => p.id === target.pointId);
-    if (!point) return;
+    return point ? {q, target, point} : null;
+  }
+  function reviewEditor(group, span, card, reading, onSelect) {
+    const match = reviewPoint(group, span, reading);
+    if (!match) return;
+    const {q, target, point} = match;
     const right=$("formalization-editor");
-    const panel = el("details", null, right ? null : card);
+    const buildReview = () => {
+    const panel = el("details", null);
     el("summary", t("我的复核", "My review"), panel);
     el("p", point.prompt, panel);
     if (q.sourceKind==="compiled-quotation")
       el("p",t("仅有库内编译引文；请另核独立原文，不能据此确认原文一致。",
         "Only the compiled quotation is available. Check an independent source before confirming fidelity."),panel);
-    pair(el("dl",null,panel),reading?.norm?t("审核 Norm 记录","Norm under review"):t("审核模型","Model under review"),reading?.declaration);
+    pair(fields(panel),reading?.norm?t("审核 Norm 记录","Norm under review"):t("审核模型","Model under review"),reading?.declaration || "");
     if (target !== span) el("p",t("选区：","Selected text: ")+span.term,panel);
     const history=el("details",null,panel);
     el("summary",t("本模型的复核记录","Review history for this model"),history);
@@ -197,7 +215,11 @@
     };
     renderHistory();
     const controls = el("form", null, panel);
-    const field = (label, tag) => el(tag, null, el("label", label, controls));
+    const field = (label, tag) => {
+      const row = el("label", null, controls);
+      el("span", label, row);
+      return el(tag, null, row);
+    };
     const user = field(t("复核人标识", "Reviewer ID"), "input");
     user.required=true; user.pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}"; user.maxLength=64;
     const verdict = field(t("对照判断", "Formalization assessment"), "select");
@@ -234,23 +256,11 @@
       localRecords.set(m.id, rows);
       markLocalDisagreements(group);
       renderHistory();
+      onSelect();
       note.textContent=t("已暂存在本页，可导出；没有发送。","Saved in this page. You can export it; nothing was sent.");
     });
     button(t("导出这一争点","Export this point"),panel,()=>exportPacket(group,{q:q.manifest.id,point:point.id}));
     button(t("下载争点清单","Download points"),panel,()=>download("points.json",JSON.stringify(q.manifest,null,2),"application/json"));
-    if (right) {
-      button(reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model"),card,()=>{
-        right.replaceChildren(el("h2",t("我的复核","My review")));
-        right.append(panel);
-        panel.open=true;
-        const dialog=$("cr-editor");
-        if (!dialog.open) {
-          if (matchMedia("(min-width: 1200px)").matches) dialog.open=true;
-          else dialog.showModal();
-        }
-        right.querySelector("input")?.focus();
-      });
-    }
     button(t("下载题目","Download question"),panel,()=>
       download("questions.jsonl",JSON.stringify({ ...q.question, group:"premises", choices:labels })+"\n","application/x-ndjson"));
     button(t("下载校验材料","Download validation data"),panel,()=>
@@ -259,6 +269,28 @@
       const rows=localRecords.get(q.manifest.id)||[];
       if (!rows.length) { note.textContent=t("尚无已保存意见。","No saved assessment yet."); return; }
       download("records.jsonl",rows.map(r=>JSON.stringify(toT01(r))).join("\n")+"\n","application/x-ndjson");
+    });
+    return panel;
+    };
+    const label=reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model");
+    const open = () => {
+      if (!right && card.querySelector(".fr-inline-review")) return;
+      onSelect();
+      const panel=buildReview();
+      panel.open=true;
+      if (!right) { panel.classList.add("fr-inline-review"); card.append(panel); return; }
+      right.replaceChildren(panel);
+      const dialog=$("cr-editor");
+      if (!dialog.open) {
+        if (matchMedia("(min-width: 1200px)").matches) dialog.open=true;
+        else dialog.showModal();
+      }
+      right.querySelector("input")?.focus();
+    };
+    button(label,card,open).className="fr-review-action";
+    if (right) card.addEventListener("click", event => {
+      if (event.target.closest("a,button,details,input,select,textarea,label") || window.getSelection()?.toString()) return;
+      open();
     });
   }
   function markLocalDisagreements(group) {
@@ -273,39 +305,90 @@
       const flag=(node.dataset.points||"").split(" ").some(p=>disputed.has(p));
       node.classList.toggle("fr-disputed",flag);
       const message=t("本页有异议，未提交","Unsubmitted objection in this page");
-      if (flag) {node.title=message; node.setAttribute("aria-label",node.textContent+" · "+message);}
-      else {node.removeAttribute("title"); node.removeAttribute("aria-label");}
+      const label=node.dataset.baseLabel;
+      if (flag || label) {
+        node.title=[label,flag?message:null].filter(Boolean).join(" · ");
+        node.setAttribute("aria-label",flag && !label ? node.textContent+" · "+message : node.title);
+      } else {node.removeAttribute("title"); node.removeAttribute("aria-label");}
     }
+  }
+  function resetReview() {
+    const editor = $("formalization-editor");
+    if (editor) editor.textContent = t("请选择一个对象进行复核。", "Select an object to review.");
+  }
+  function distribution(root, group, entries) {
+    root.replaceChildren();
+    const unique = new Map();
+    for (const [reading, spans] of entries) {
+      const found = reviewPoint(group, spans[0] || reading.anchors[0], reading);
+      if (found) unique.set(found.q.manifest.id + ":" + found.point.id, found);
+    }
+    el("h3",t("判断分布","Assessment distribution"),root);
+    const counts = new Map();
+    for (const {q,point} of unique.values()) {
+      const latest = new Map();
+      for (const r of localRecords.get(q.manifest.id) || []) if (r.point_id===point.id) latest.set(r.actor,r);
+      for (const r of latest.values()) counts.set(r.decision,(counts.get(r.decision)||0)+1);
+    }
+    if (!counts.size) el("p",t("本页尚无已保存的复核判断。","No saved assessments in this page."),root);
+    else {
+      const dl=fields(root);
+      for (const [key,count] of counts) pair(dl,decisions[key][0],String(count));
+    }
+    root.hidden=false;
   }
   function show(group, entries, pressed, move = false, visibleText="") {
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
-    if (!entries.length) {
-      el("h2", t("法律模型", "Legal model"), models);
-      el("p", t("点击原文中标记的术语查看实际映射。", "Select a marked term to view its model mapping."), models);
-      return;
-    }
-    const location = group.location;
-    el("h2",visibleText || entries[0].span.term,models);
-    for (const { span, reading } of entries) {
+    resetReview();
+    const isNorm = objectView === "norm";
+    const available = isNorm ? (group.norms || []) : group.readings;
+    const grouped = new Map();
+    if (pressed) {
+      for (const {span,reading} of entries) {
+        if (!grouped.has(reading)) grouped.set(reading,[]);
+        grouped.get(reading).push(span);
+      }
+    } else for (const r of available) grouped.set(r,[]);
+    const title=el("div",null,models);
+    title.className="fr-section-head";
+    el("h2",(visibleText || (isNorm ? t("Norm 记录","Norm records") : t("法律模型","Legal models")))+" ("+grouped.size+")",title);
+    if (pressed) button(t("显示全部","Show all"),title,()=>show(group,[],null));
+    const summary=el("section",null,models);
+    summary.className="fr-distribution";
+    summary.hidden=true;
+    summary.setAttribute("aria-live","polite");
+    if (pressed) distribution(summary,group,grouped);
+    if (!available.length) el("p",isNorm ?
+      t("没有载入该版登记的 Norm；不能从模型推补。","No registered Norm for this edition was loaded; none was inferred from models.") :
+      t("本条没有已登记的法律模型。","No registered legal models for this article."),models);
+    for (const [reading, spans] of grouped) {
       const card = el("article", null, models);
+      card.className="fr-object-card";
+      card.dataset.objectKind=isNorm?"norm":"semantics";
       card.dataset.declaration=reading.declaration;
-      const dl = el("dl", null, card);
-      pair(dl, t("出处", "Source"), t("第", "Article ") + location.article +
-        t("条，第", ", paragraph ") + span.paragraph + t("款 · ", " · ") + location.edition);
-      pair(dl, t("原文位置", "Character range"), (span.start + 1) + "–" + span.end);
-      const categories={organization:t("组织","Organization"),action:t("动作","Action"),manner:t("方式限定词","Manner modifier")};
-      pair(dl, t("词项类别", "Term category"), categories[span.category] || t("模型中的映射项","Mapped model entry"));
-      pair(dl, t("登记名称", "Registered name"), span.registeredTerm);
-      pair(dl, t("映射声明", "Mapping declaration"), span.mapping);
-      if (span.category==="whole-model" || span.category==="norm-record") pair(dl,t("原文绑定层级","Source binding level"),
-        t("整句引文，不表示词项逐一核对","Whole quotation, not a term-by-term check"));
-      pair(dl, t("词项定位依据", "Term location evidence"), span.subjectProjection);
-      el("h3", t("映射值", "Mapped values"), card);
-      const ul = el("ul", null, card);
-      for (const v of span.values) el("code", v, el("li", null, ul));
+      if (!isNorm) el("h3",reading.declaration.split(".").at(-1),card);
+      for (const span of spans) {
+        const dl = fields(card);
+        pair(dl, t("出处", "Source"), t("第", "Article ") + group.location.article +
+          t("条，第", ", paragraph ") + span.paragraph + t("款 · ", " · ") + group.location.edition);
+        pair(dl, t("原文位置", "Character range"), (span.start + 1) + "–" + span.end);
+        const categories={organization:t("组织","Organization"),action:t("动作","Action"),manner:t("方式限定词","Manner modifier")};
+        pair(dl, t("词项类别", "Term category"), categories[span.category] || t("模型中的映射项","Mapped model entry"));
+        pair(dl, t("登记名称", "Registered name"), span.registeredTerm || "");
+        pair(dl, t("映射声明", "Mapping declaration"), span.mapping || "");
+        if (span.category==="whole-model" || span.category==="norm-record") pair(dl,t("原文绑定层级","Source binding level"),
+          t("整句引文，不表示词项逐一核对","Whole quotation, not a term-by-term check"));
+        pair(dl, t("词项定位依据", "Term location evidence"), span.subjectProjection || "");
+        if (span.values.length) {
+          const ul = el("ul", null, pair(dl,t("映射值", "Mapped values")));
+          for (const v of span.values) el("code", v, el("li", null, ul));
+        }
+      }
       readingCard(reading, card);
-      reviewEditor(group, span, card, reading);
+      const selection = spans[0] || reading.modelReview || reading.anchors[0];
+      if (selection) reviewEditor(group, selection, card, reading,
+        ()=>distribution(summary,group,[[reading,spans]]));
     }
     if (move && matchMedia("(max-width: 780px)").matches) models.scrollIntoView({block:"nearest"});
   }
@@ -318,9 +401,28 @@
     const heading = el("div",null,statute);
     heading.className="fr-section-head";
     el("h2", t("第", "Article ") + l.article + t("条", ""), heading);
-    button(t("导出本条","Export this article"),heading,()=>exportPacket(g));
-    el("p", t("彩色为词项映射，浅灰为整句绑定，橙色为尚未提交的异议。点任一处可查看所有对应模型。",
-      "Colored terms have specific mappings; light gray marks whole-quotation links; orange marks unsent objections. Select any location to see all linked models."),statute).className="fr-legend";
+    const actions = el("div", null, heading);
+    actions.className = "fr-article-actions";
+    const choices = el("div", null, actions);
+    choices.className = "fr-object-views";
+    choices.setAttribute("role", "group");
+    choices.setAttribute("aria-label", t("条文视图", "Article view"));
+    for (const [view, label] of [["semantics", t("法律模型", "Legal models")], ["norm", t("Norm 形式", "Norm")]]) {
+      const toggle = button(label, choices, () => {
+        if (objectView === view) return;
+        objectView = view;
+        render();
+        statute.querySelector('[data-object-view="' + view + '"]')?.focus({preventScroll:true});
+      });
+      toggle.dataset.objectView = view;
+      toggle.setAttribute("aria-pressed", String(objectView === view));
+    }
+    button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
+    const isNorm = objectView === "norm";
+    el("p", isNorm ? t("浅灰为 Norm 的原文引文，橙色为尚未提交的异议。点击可查看抽取字段。",
+      "Light gray marks Norm quotations; orange marks unsent objections. Select a highlight to view the extracted fields.") :
+      t("彩色为词项映射，浅灰为整句绑定，橙色为尚未提交的异议。点击可查看对应模型。",
+        "Colored terms have specific mappings; light gray marks whole-quotation links; orange marks unsent objections. Select a highlight to see its models."),statute).className="fr-legend";
     if (!g.source) {
       el("p", t("该版本暂无经校验原文。", "No verified source text for this edition."), statute);
     } else {
@@ -332,54 +434,56 @@
         const chars = [...p.text], line = el("p", null, statute);
         line.className = "fr-text";
         const terms = [];
-        for (const reading of [...g.readings,...(g.norms||[])]) {
+        for (const reading of (isNorm ? (g.norms || []) : g.readings)) {
           for (const span of [...reading.anchors, ...(reading.modelReview ? [reading.modelReview] : [])]) {
             if (span.paragraph !== p.number || chars.slice(span.start, span.end).join("") !== span.term) continue;
             terms.push({span,reading});
           }
         }
         const cuts=[...new Set([0,chars.length,...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
+        const shownAlternatives=new Set();
+        const putMarker = (text, entry, fragment, alternate) => {
+          const {span,reading}=entry;
+          const marker=button(text,line,()=>show(g,[entry],marker,true,fragment));
+          marker.className="fr-term";
+          marker.dataset.points=span.pointId||"";
+          marker.dataset.declaration=reading.declaration;
+          marker.dataset.kind=["whole-model","norm-record"].includes(span.category)?"whole-model":span.category;
+          marker.setAttribute("aria-pressed","false");
+          if (alternate) {
+            marker.classList.add("fr-overlap");
+            marker.dataset.badge=alternate;
+            marker.dataset.baseLabel=t("定位重叠，待复核","Overlapping source anchor; review needed")+" · "+fragment+" · "+reading.declaration;
+          }
+        };
         for(let i=0;i+1<cuts.length;i++){
           const start=cuts[i],end=cuts[i+1],term=chars.slice(start,end).join("");
           const entries=terms.filter(e=>e.span.start<=start && e.span.end>=end).sort((a,b)=>
             Number(["whole-model","norm-record"].includes(a.span.category))-Number(["whole-model","norm-record"].includes(b.span.category)) ||
             (a.span.end-a.span.start)-(b.span.end-b.span.start));
           if (!entries.length) {line.append(document.createTextNode(term)); continue;}
-          const marker=button(term,line,()=>show(g,entries,marker,true,term));
-          marker.dataset.points=entries.map(x=>x.span.pointId||"").join(" ");
-          // A whole-quotation link is deliberately weaker than a typed term.
-          const typed=entries.find(x=>["organization","action","manner"].includes(x.span.category));
-          if (typed) marker.dataset.kind=typed.span.category;
-          else if (entries.every(x=>["whole-model","norm-record"].includes(x.span.category))) marker.dataset.kind="whole-model";
-          marker.dataset.modelCount=String(new Set(entries.map(x=>x.reading.declaration)).size);
-          marker.className="fr-term";marker.setAttribute("aria-pressed","false");
+          const primary=entries[0];
+          putMarker(term,primary,term);
+          for (const entry of entries.slice(1)) {
+            if (entry.reading===primary.reading || shownAlternatives.has(entry.reading)) continue;
+            shownAlternatives.add(entry.reading);
+            const objectIndex=(isNorm?(g.norms||[]):g.readings).indexOf(entry.reading)+1;
+            putMarker("",entry,entry.span.term,(isNorm?"N":"M")+objectIndex);
+          }
         }
       }
-    }
-    const unmarked = g.readings.filter(r => !r.anchors.length);
-    if (unmarked.length) {
-      const extra = el("details", null, statute);
-      el("summary", t("其他法律模型", "Other legal models") + " (" + unmarked.length + ")", extra);
-      for (const r of unmarked) {
-        const card=el("article",null,extra);
-        readingCard(r,card);
-        if (r.modelReview) reviewEditor(g,r.modelReview,card,r);
-        else el("p",t("未能在固定版本中唯一核对引文，暂不生成题包。","The quotation could not be located uniquely in the pinned edition; no question was generated."),card);
-      }
-    }
-    const normObjects=g.norms||[];
-    const norms=el("details",null,statute);
-    el("summary",t("本条 Norm 记录","Stored Norm records for this article")+" ("+normObjects.length+")",norms);
-    if (!normObjects.length) el("p",t("没有载入该版登记的 Norm；不能从模型推补。","No registered Norm for this edition was loaded; none was inferred from models."),norms);
-    for (const r of normObjects) {
-      const card=el("article",null,norms);
-      readingCard(r,card);
-      if (r.modelReview) reviewEditor(g,r.modelReview,card,r);
-      else el("p",t("该抽取记录尚无可唯一核对的原文位置。","This record has no uniquely verified original span."),card);
     }
     markLocalDisagreements(g);
     show(g, [], null);
   }
+  function clearSelection(event) {
+    if (event.target !== models && event.target !== statute && !event.target.classList.contains("fr-text")) return;
+    if (!statute.querySelector('.fr-term[aria-pressed="true"]') || window.getSelection()?.toString()) return;
+    const group = data.groups[Number(select.value || 0)];
+    if (group) show(group, [], null);
+  }
+  statute.addEventListener("click", clearSelection);
+  models.addEventListener("click", clearSelection);
   const hasNorm = data.conclusionsStatus === "verified-artifact";
   $("review-scope").textContent = hasNorm ? t("含生成的 NormVerify 证据。", "Includes generated NormVerify evidence.") :
     t("本页只标记有模型证据的词项；未标记不等于未建模。复核题包是草稿，意见不会提交到正式队列。", "Only terms linked to model evidence are marked; unmarked text may still be modeled. Draft reviews are not sent to the official queue.");

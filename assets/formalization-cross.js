@@ -21,7 +21,7 @@
   const right = document.createElement("section");
   right.id = "formalization-editor";
   editor?.append(right);
-  const reminder = () => t("点选原文里的模型，再选择在右侧复核。","Select a model in the source, then choose Review in side panel.");
+  const reminder = () => t("请选择一个对象进行复核。","Select an object to review.");
   right.textContent = reminder();
   let last = null;
   function update() {
