@@ -140,7 +140,6 @@
     }
     compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
-    leanField(dl,r);
     const roleText = r.component?.roleText;
     if (r.conclusion && r.conclusion !== roleText) {
       pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,true);
@@ -183,6 +182,7 @@
         codeBlock(details,example.statement);
       }
     }
+    leanField(dl,r);
   }
   const localRecords = new Map();
   // These are reviewer judgments, not an automated NormVerify result.
