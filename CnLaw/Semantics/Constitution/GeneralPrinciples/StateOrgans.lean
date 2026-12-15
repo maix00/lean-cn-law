@@ -475,6 +475,32 @@ def Article1ActorScope.eligible (scope : Article1ActorScope)
   | .inl organization => scope.requireChinaRegistration = true → registration organization prcOrgId
   | .inr person => scope.requireChineseNationality = true → nationality person prcOrgId
 
+@[legal_auxiliary "主体身份和法源保持原类型，事实取自国籍、登记的时变记录"]
+structure Article1ActorEvidence where
+  history : IdentityHistory Day CnLaw.LawSource.SourceText
+  validity : CnLaw.LawSource.Provision → Option ProvisionWindow
+
+@[legal_auxiliary "只有受限解释才检查相应身份属性；无证据与明确否定分开"]
+def Article1ActorScope.evidenceAt (scope : Article1ActorScope) (evidence : Article1ActorEvidence)
+    (day : Day) : SystemProhibitionActor → FactStatus :=
+  let applies := fun (reading : ConceptReading) onDay => sourceInForce evidence.validity onDay reading.source
+  fun actor =>
+    match actor with
+    | .inl org =>
+      if scope.requireChinaRegistration then evidence.history.registrationAt applies org prcOrgId day
+      else .established
+    | .inr person =>
+      if scope.requireChineseNationality then evidence.history.nationalityAt applies person prcOrgId day
+      else .established
+
+@[legal_auxiliary "未知属性保留为显式待定条件，不等同于主体被排除"]
+def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Article1ActorEvidence)
+    (unresolved : Day → SystemProhibitionActor → Prop) (day : Day) (actor : SystemProhibitionActor) : Prop :=
+  match scope.evidenceAt evidence day actor with
+  | .established => True
+  | .negated => False
+  | .undetermined => unresolved day actor
+
 @[legal_model, legal_non_action] inductive Article1Paragraph2Component where
   | classifiedSystemFamily (value : IdeologicalSystemClass)
   | setMembershipCriterion (family : IdeologicalSystemClass)
@@ -494,7 +520,7 @@ def Article1ActorScope.eligible (scope : Article1ActorScope)
   | characteristicRole (statement : Article1Paragraph2Statement) (window : ProvisionWindow)
       (formula : Article1SystemFacts → (Day → PoliticalSystemId → Option (OrgId × Action)) → Prop)
   | universalScope (window : ProvisionWindow) (formula : Article1SystemFacts → Article1ProtectionTarget →
-      Article1ActorScope → (Day → OrganizationRegistration) → (Day → Nationality) →
+      Article1ActorScope → Article1ActorEvidence → (Day → SystemProhibitionActor → Prop) →
       (Day → SystemProhibitionActor → Action → PoliticalSystemId → Prop) → Prop)
   | disjunction (left right : FundamentalSystemSubject)
   | prohibitiveForce (statement : Article1Paragraph2Statement)
@@ -559,22 +585,24 @@ open CnLaw.Interpretation (Candidate)
 
 @[legal_model, legal_non_action] structure SystemProhibitionCase where
   conduct : ProhibitedSystemAct
-  nationality : Nationality
-  registration : OrganizationRegistration
+  day : Day
+  evidence : Article1ActorEvidence
+  unresolved : Day → SystemProhibitionActor → Prop
 
 /-- 只固定规范来自哪一国家及行为类型；行为是否实际发生须独立认定。 -/
 @[legal_model] private def isSystemProtectionCase (c : SystemProhibitionCase) : Prop :=
-  c.conduct.state = prcOrgId ∧ c.conduct.action = .undermine ∧
+  article1Paragraph2Window.statusAt c.day = .inForce ∧
+    c.conduct.state = prcOrgId ∧ c.conduct.action = .undermine ∧
     c.conduct.target = prcFundamentalSystemAttribute.admissibleClass
 
 @[legal_model] private def personDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
   match c.conduct.actor with
   | .inl _ => False
-  | .inr person => (Article1ActorScope.mk false restricted).eligible c.registration c.nationality (.inr person)
+  | .inr person => (Article1ActorScope.mk false restricted).conditionAt c.evidence c.unresolved c.day (.inr person)
 
 @[legal_model] private def organizationDomain (restricted : Bool) (c : SystemProhibitionCase) : Prop :=
   match c.conduct.actor with
-  | .inl org => (Article1ActorScope.mk restricted false).eligible c.registration c.nationality (.inl org)
+  | .inl org => (Article1ActorScope.mk restricted false).conditionAt c.evidence c.unresolved c.day (.inl org)
   | .inr _ => False
 
 @[legal_model] def allPersonsScope : LegalModel (Candidate SystemProhibitionCase) :=
@@ -596,7 +624,7 @@ open CnLaw.Interpretation (Candidate)
 @[legal_model] def chineseNationalsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "具有中国国籍的个人"
-      scopeNote := "需证明个人具有中国国籍；原文未明载限制，本候选不视为已采纳。"
+      scopeNote := "按行为日核对中国国籍。没有当日依据时保留条件，不按无国籍处理；候选未采纳。"
       assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
     { id := "art1.2.person.chinese-nationality"
       provisionId := "cn_01_001:2018-03-11:1:2"
@@ -628,7 +656,7 @@ open CnLaw.Interpretation (Candidate)
 @[legal_model] def chinaRegisteredOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "在中国注册的组织"
-      scopeNote := "需证明在中国注册；注册与组织身份、国籍和管辖权不等同。"
+      scopeNote := "按行为日核对在中国的登记。找不到当日依据不等于未注册；登记不直接决定管辖权。"
       assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
     { id := "art1.2.organization.china-registered"
       provisionId := "cn_01_001:2018-03-11:1:2"
@@ -658,14 +686,38 @@ def article1ProhibitionForScope (facts : Article1SystemFacts) (reading : Article
   article1OnEffectiveDays (article1ProhibitionOn facts reading
     (fun day => scope.eligible (registration day) (nationality day)) prohibited)
 
+@[legal_auxiliary "同一条禁止规则直接使用行为时点的身份属性；未核实事实保留为条件"]
+def article1ProhibitionFromEvidence (facts : Article1SystemFacts) (reading : Article1ProtectionTarget)
+    (scope : Article1ActorScope) (evidence : Article1ActorEvidence)
+    (unresolved : Day → SystemProhibitionActor → Prop)
+    (prohibited : Day → SystemProhibitionActor → Action → PoliticalSystemId → Prop) : Prop :=
+  article1OnEffectiveDays (article1ProhibitionOn facts reading
+    (scope.conditionAt evidence unresolved) prohibited)
+
 @[legal_auxiliary "第三句按日判断的事实及解释输入"]
 structure Article1ProhibitionInputs where
   facts : Article1SystemFacts
   reading : Article1ProtectionTarget
   scope : Article1ActorScope
-  registration : Day → OrganizationRegistration
-  nationality : Day → Nationality
+  evidence : Article1ActorEvidence
+  unresolved : Day → SystemProhibitionActor → Prop
   prohibited : Day → SystemProhibitionActor → Action → PoliticalSystemId → Prop
+
+example (e : Article1ActorEvidence) (day : Day) (actor : SystemProhibitionActor) :
+    (Article1ActorScope.mk false false).evidenceAt e day actor = .established := by
+  cases actor <;> rfl
+
+example (scope : Article1ActorScope) (e : Article1ActorEvidence) (day : Day)
+    (actor : SystemProhibitionActor) (unresolved : Day → SystemProhibitionActor → Prop)
+    (missing : scope.evidenceAt e day actor = .undetermined) :
+    scope.conditionAt e unresolved day actor ↔ unresolved day actor := by
+  simp [Article1ActorScope.conditionAt, missing]
+
+example (scope : Article1ActorScope) (e : Article1ActorEvidence) (day : Day)
+    (actor : SystemProhibitionActor) (unresolved : Day → SystemProhibitionActor → Prop)
+    (opposite : scope.evidenceAt e day actor = .negated) :
+    ¬ scope.conditionAt e unresolved day actor := by
+  simp [Article1ActorScope.conditionAt, opposite]
 
 example (scope : Article1ActorScope) (registration : OrganizationRegistration) (nationality : Nationality)
     (org : OrgId) (restricted : scope.requireChinaRegistration = true) :
@@ -777,14 +829,14 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
     OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2ReviewComponent :=
   { components := [
     ⟨"禁止", "modality", "禁止的对象是后述行为，不是禁止组织或个人本身。", .ordinary (.prohibitiveForce fundamentalSystemProhibition.expected)⟩,
-    ⟨"任何", "quantifier", "Lean 以 ∀ 量化满足所选条件的每个具体组织或个人；该禁止属于中华人民共和国宪法，不预先选定制度的指称范围。", .ordinary (.universalScope article1Paragraph2Window article1ProhibitionForScope)⟩,
+    ⟨"任何", "quantifier", "Lean 以 ∀ 量化满足所选条件的每个具体组织或个人；该禁止属于中华人民共和国宪法，不预先选定制度的指称范围。", .ordinary (.universalScope article1Paragraph2Window article1ProhibitionFromEvidence)⟩,
     ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .alternatives (.subjectClass .organization) allOrganizationsScope chinaRegisteredOrganizationsScope⟩,
     ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .ordinary (.disjunction .organization .person)⟩,
     ⟨"个人", "subject", "与组织并列的主体类别。", .alternatives (.subjectClass .person) allPersonsScope chineseNationalsScope⟩,
     ⟨"破坏", "action", "禁止的动作；具体事实是否构成破坏须另核。", .ordinary (.action .undermine)⟩,
     ⟨"社会主义", "setCriterion", "和首句复用同日的社会主义含义；不因处于末句而另造认识标准。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism))⟩,
     ⟨"制度", "system", "对象可解释为社会主义制度集合中的制度，或当时的中国特色社会主义制度。", .targetAlternatives (.classifiedSystemFamily socialistSystemClass) generalSocialistSystemScope datedChineseCharacteristicSystemScope⟩,
-    ⟨"。", "punctuation", "禁止分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1ProhibitionInputs) => article1ProhibitionOn c.facts c.reading (fun day => c.scope.eligible (c.registration day) (c.nationality day)) c.prohibited))⟩] }
+    ⟨"。", "punctuation", "禁止分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1ProhibitionInputs) => article1ProhibitionOn c.facts c.reading (c.scope.conditionAt c.evidence c.unresolved) c.prohibited))⟩] }
 
 @[legal_model] def socialistFundamentalSystem : LegalModel (List StatePrinciple) :=
   ⟨fundamentalSystemStatement.reading,
