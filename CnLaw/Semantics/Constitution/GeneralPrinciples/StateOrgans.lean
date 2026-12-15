@@ -668,10 +668,14 @@ def partyLeadershipAction : TemporalAction := ⟨.lead, [partyLeadershipReading]
   | socialistClass | chineseSystemAtDate
   deriving DecidableEq
 
+@[legal_auxiliary "同款新增中句是该项限缩候选的必要语境；不是把前句结论强加给末句"]
+def protectionReadingContext : RequiredEditionContext :=
+  ⟨partyLeadershipReading.source, article1Paragraph2Window⟩
+
 @[legal_auxiliary "限缩读法复用所选社会主义判据；只有两项归类均确认才生成单元素集合"]
 def FundamentalSystemStatementInputs.selectsDatedChineseSystemAt
     (inputs : FundamentalSystemStatementInputs) (day : Day) (members : PoliticalSystemSet) : Prop :=
-  article1Paragraph2Window.statusAt day = .inForce ∧
+  protectionReadingContext.activeOn day = true ∧
   ∃ (system : PoliticalSystemId) (socialist chinese : PoliticalSystemSet),
     inputs.facts.systemForRoleAt .inUse day = some system ∧
     inputs.socialistSystemSetAt day socialist ∧
@@ -688,7 +692,7 @@ example (inputs : FundamentalSystemStatementInputs) (day : Day)
     (identity : inputs.facts.systemForRoleAt .inUse day = some system)
     (selected : inputs.socialistSystemSetAt day socialist)
     (cc : inputs.facts.uniqueSystemsAt .socialismWithChineseCharacteristics day = some chinese)
-    (sourceInForce : article1Paragraph2Window.statusAt day = .inForce)
+    (sourceInForce : protectionReadingContext.activeOn day = true)
     (inSocialist : socialist system) (inChinese : chinese system) :
     inputs.selectsDatedChineseSystemAt day (fun candidate => candidate = system) :=
   ⟨sourceInForce, system, socialist, chinese, identity, selected, cc, inSocialist, inChinese, rfl⟩
@@ -696,7 +700,9 @@ example (inputs : FundamentalSystemStatementInputs) (day : Day)
 example (inputs : FundamentalSystemStatementInputs) (members : PoliticalSystemSet) :
     ¬ inputs.selectsDatedChineseSystemAt 20180310 members := by
   intro selected
-  exact (by decide : article1Paragraph2Window.statusAt 20180310 ≠ .inForce) selected.1
+  exact (by decide : protectionReadingContext.activeOn 20180310 ≠ true) selected.1
+
+example : protectionReadingContext.activeOn 20180311 = true := by decide
 
 example (inputs : FundamentalSystemStatementInputs) (day : Day) (members : PoliticalSystemSet)
     (missing : inputs.facts.systemForRoleAt .inUse day = none) :
@@ -1100,7 +1106,7 @@ def protectionTargetCandidate (tag conclusion note : String) (reading : Article1
     "行为日的中国特色社会主义制度"
     "把同款2018年新增中句作为此限缩读法的体系解释依据，不表示中句已明定限缩。须另证行为日实行的制度及两项归类。" .chineseSystemAtDate
   { candidate with reading := { candidate.reading with
-      supporting := [⟨partyLeadershipReading.source, .relatedProvision,
+      supporting := [⟨protectionReadingContext.source, .relatedProvision,
         "2018年新增中句提供同款解释语境；不独立证明末句应当限缩。"⟩] } }
 
 @[legal_model, legal_non_action] inductive Article1Paragraph2ReviewComponent where
@@ -1310,6 +1316,18 @@ private def retainComponents {α : Type} {β : Type u} {base target : LegalModel
     OrderedSourceMapping target β :=
   ⟨mapping.components, mapping.nonempty, mapping.exactQuotation.trans same.symm⟩
 
+@[legal_versioned_model] def article1LeadershipHistory :=
+  LegalModel.Versioned.fromEditions constitutionFamily id [
+    .retained [.amended2018] 1 "2" partyLeadershipStatement.quotation
+      (fun src => { partyLeadershipStatement.reading with source := src }) partyLeadershipStatement.expected
+  ] (namedProjections := [(.amended2018, "article1LeadershipHistory2018")])
+
+@[legal_model] def article1LeadershipHistory2018Components :
+    OrderedSourceMapping article1LeadershipHistory2018 Article1Paragraph2ReviewComponent := retainComponents (target := article1LeadershipHistory2018) partyLeadershipComponents rfl
+
+private def protectionContextSources : List CnLaw.LawSource.SourceText :=
+  article1LeadershipHistory.rules.map (·.reading.source)
+
 /-- 竞争读法的判断公式可跨版复用，候选身份及引用则由所绑定的版本生成。 -/
 private def candidateInEdition (source : CnLaw.LawSource.SourceText)
     (model : LegalModel (Candidate C)) : LegalModel (Candidate C) :=
@@ -1320,26 +1338,31 @@ private def candidateInEdition (source : CnLaw.LawSource.SourceText)
       id := candidate.id ++ "@" ++ edition
       provisionId := candidate.provisionId.replace model.reading.source.provision.edition edition }⟩
 
-/-- 旧版只复用不依赖2018新增中句的读法。受保护制度的限缩解释不回填。 -/
-private def historicProhibitionComponents (source : CnLaw.LawSource.SourceText) :
+/-- 主句沿用时，竞争解释另核其必要语境；上下文未登记则只保留一般读法。 -/
+private def prohibitionComponentsFor (source : CnLaw.LawSource.SourceText) :
     List (SourceComponent Article1Paragraph2ReviewComponent) :=
   fundamentalSystemProhibitionComponents.components.map fun c =>
     match c.value with
     | .alternatives value first second =>
-      { c with value := .alternatives value (candidateInEdition source first) (candidateInEdition source second) }
-    | .targetAlternatives value .. =>
-      { c with
-        explanation := "与款首共用同一时点所选解释下的社会主义制度集合；本版不登记依赖以后法源的限缩读法。"
-        value := .typed value (.termInContext (fun (inputs : FundamentalSystemStatementInputs) =>
-          inputs.socialistSystemSetAt)) }
+      if source = first.reading.source then c else
+        { c with value := .alternatives value (candidateInEdition source first) (candidateInEdition source second) }
+    | .targetAlternatives value first second =>
+      if protectionReadingContext.admittedIn source protectionContextSources then
+        if source = first.reading.source then c else
+          { c with value := .targetAlternatives value (candidateInEdition source first) (candidateInEdition source second) }
+      else
+        { c with
+          explanation := "与款首共用同一时点所选解释下的社会主义制度集合；本版不登记依赖以后法源的限缩读法。"
+          value := .typed value (.termInContext (fun (inputs : FundamentalSystemStatementInputs) =>
+            inputs.socialistSystemSetAt)) }
     | _ => c
 
 private def prohibitionAlternativesCount (source : CnLaw.LawSource.SourceText) : Nat :=
-  (historicProhibitionComponents source).countP fun c => match c.value with
+  (prohibitionComponentsFor source).countP fun c => match c.value with
     | .alternatives .. | .targetAlternatives .. => true
     | _ => false
 
-example (source : CnLaw.LawSource.SourceText) : prohibitionAlternativesCount source = 2 := rfl
+example : prohibitionAlternativesCount fundamentalSystemProhibition.reading.source = 3 := by decide
 
 example (source : CnLaw.LawSource.SourceText) (c : Article1ProtectionTargetCase) :
     (candidateInEdition source generalSocialistSystemScope).expected.holds c ↔
@@ -1389,15 +1412,6 @@ example (first second : CnLaw.LawSource.SourceText)
 @[legal_model] def article1FundamentalSystemHistory2018Components :
     OrderedSourceMapping article1FundamentalSystemHistory2018 Article1Paragraph2ReviewComponent := retainComponents (target := article1FundamentalSystemHistory2018) fundamentalSystemComponents rfl
 
-@[legal_versioned_model] def article1LeadershipHistory :=
-  LegalModel.Versioned.fromEditions constitutionFamily id [
-    .retained [.amended2018] 1 "2" partyLeadershipStatement.quotation
-      (fun src => { partyLeadershipStatement.reading with source := src }) partyLeadershipStatement.expected
-  ] (namedProjections := [(.amended2018, "article1LeadershipHistory2018")])
-
-@[legal_model] def article1LeadershipHistory2018Components :
-    OrderedSourceMapping article1LeadershipHistory2018 Article1Paragraph2ReviewComponent := retainComponents (target := article1LeadershipHistory2018) partyLeadershipComponents rfl
-
 @[legal_versioned_model] def article1ProhibitionHistory :=
   LegalModel.Versioned.fromEditions constitutionFamily id [
     .retained article1RetainedEditions 1 "2" fundamentalSystemProhibition.quotation
@@ -1405,17 +1419,20 @@ example (first second : CnLaw.LawSource.SourceText)
   ] (namedProjections := [(.enacted1982, "article1ProhibitionHistory1982"), (.amended1988, "article1ProhibitionHistory1988"), (.amended1993, "article1ProhibitionHistory1993"), (.amended1999, "article1ProhibitionHistory1999"), (.amended2004, "article1ProhibitionHistory2004"), (.amended2018, "article1ProhibitionHistory2018")])
 
 @[legal_model] def article1ProhibitionHistory1982Components :
-    OrderedSourceMapping article1ProhibitionHistory1982 Article1Paragraph2ReviewComponent := ⟨historicProhibitionComponents article1ProhibitionHistory1982.reading.source, by decide, by decide⟩
+    OrderedSourceMapping article1ProhibitionHistory1982 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsFor article1ProhibitionHistory1982.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory1988Components :
-    OrderedSourceMapping article1ProhibitionHistory1988 Article1Paragraph2ReviewComponent := ⟨historicProhibitionComponents article1ProhibitionHistory1988.reading.source, by decide, by decide⟩
+    OrderedSourceMapping article1ProhibitionHistory1988 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsFor article1ProhibitionHistory1988.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory1993Components :
-    OrderedSourceMapping article1ProhibitionHistory1993 Article1Paragraph2ReviewComponent := ⟨historicProhibitionComponents article1ProhibitionHistory1993.reading.source, by decide, by decide⟩
+    OrderedSourceMapping article1ProhibitionHistory1993 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsFor article1ProhibitionHistory1993.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory1999Components :
-    OrderedSourceMapping article1ProhibitionHistory1999 Article1Paragraph2ReviewComponent := ⟨historicProhibitionComponents article1ProhibitionHistory1999.reading.source, by decide, by decide⟩
+    OrderedSourceMapping article1ProhibitionHistory1999 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsFor article1ProhibitionHistory1999.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory2004Components :
-    OrderedSourceMapping article1ProhibitionHistory2004 Article1Paragraph2ReviewComponent := ⟨historicProhibitionComponents article1ProhibitionHistory2004.reading.source, by decide, by decide⟩
+    OrderedSourceMapping article1ProhibitionHistory2004 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsFor article1ProhibitionHistory2004.reading.source, by decide, by decide⟩
 @[legal_model] def article1ProhibitionHistory2018Components :
-    OrderedSourceMapping article1ProhibitionHistory2018 Article1Paragraph2ReviewComponent := retainComponents (target := article1ProhibitionHistory2018) fundamentalSystemProhibitionComponents rfl
+    OrderedSourceMapping article1ProhibitionHistory2018 Article1Paragraph2ReviewComponent := ⟨prohibitionComponentsFor article1ProhibitionHistory2018.reading.source, by decide, by decide⟩
+
+example : (article1ProhibitionHistory.rules.map fun rule =>
+    prohibitionAlternativesCount rule.reading.source) = [2, 2, 2, 2, 2, 3] := by decide
 
 @[legal_model] def socialistFundamentalSystem : LegalModel (List StatePrinciple) :=
   ⟨fundamentalSystemStatement.reading,

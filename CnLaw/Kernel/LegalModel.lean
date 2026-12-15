@@ -32,6 +32,37 @@ def supportingSource (m : LegalModel α) (location : Provision)
 def readingCompleteness (m : LegalModel α) : Option Bool := some (m.reading.described && !m.quotation.trimAscii.isEmpty &&
     m.supporting.all (fun s => !s.quotation.trimAscii.isEmpty))
 
+/-- 竞争解释所必需的同法同版语境。一般参考材料不使用这个类型。
+原文沿用不证明此语境沿用；若是另一版，须先独立登记该版的语境。 -/
+structure RequiredEditionContext where
+  source : SourceText
+  window : CnLaw.TemporalValidity.ProvisionWindow
+
+/-- 精确匹配法、版别以及已登记的出处与引文，不接受仅条款号相同。 -/
+def RequiredEditionContext.admittedIn (context : RequiredEditionContext)
+    (target : SourceText) (registered : List SourceText) : Bool :=
+  decide (context.source.provision.law = target.provision.law ∧
+    context.source.provision.edition = target.provision.edition) &&
+    decide (context.source ∈ registered)
+
+/-- 审阅候选并不改变法源效力；查询仍须位于必要语境的效力范围。 -/
+def RequiredEditionContext.activeOn (context : RequiredEditionContext)
+    (day : CnLaw.TemporalValidity.Day) : Bool :=
+  decide (context.window.statusAt day = .inForce)
+
+example (context : RequiredEditionContext) (target : SourceText) :
+    context.admittedIn target [] = false := by simp [RequiredEditionContext.admittedIn]
+
+example (context : RequiredEditionContext) (target : SourceText) (registered : List SourceText)
+    (wrongEdition : context.source.provision.edition ≠ target.provision.edition) :
+    context.admittedIn target registered = false := by
+  simp [RequiredEditionContext.admittedIn, wrongEdition]
+
+example (context : RequiredEditionContext) (target : SourceText) (registered : SourceText)
+    (wrongText : registered ≠ context.source) :
+    context.admittedIn target [registered] = false := by
+  simp [RequiredEditionContext.admittedIn, Ne.symm wrongText]
+
 /-- 按统一版别身份查询这一组实际绑定的规则。只读取模型主法源，
 不把解释的历史背景、配套法或其他辅助引文当作适用版本；同版多条候选不自动择一。
 未建模、未登记和重复规则均不进入唯一结果；解释完整性及证据由既有独立检查处理。 -/
