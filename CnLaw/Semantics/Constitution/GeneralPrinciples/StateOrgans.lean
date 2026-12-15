@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Objects
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -110,6 +111,7 @@ example : communistPartyId ≠ politicalConsultativeConferenceId := by decide
 相应条文、配套法律以及外部事实另行证明。 -/
 
 open CnLaw.LegalModel
+open CnLaw.Objects (ObjectProfile PersonCollection PropertyAttribution PropertyCoordination)
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 /-! ### 第1条第1款：同一国家主体的四项性质 -/
@@ -126,9 +128,6 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 @[legal_model] def StateNatureCollective.kind : StateNatureCollective → StateNatureCollectiveKind
   | .workerClass => .socialClass
   | .workerPeasantAlliance => .alliance
-
-/-- 有别于 OrgId 的成员谓词。不要求成员可判定、有限或已知。 -/
-@[legal_auxiliary "通用成员谓词，不规定任何人的成员资格"] abbrev PersonCollection (Person : Type) := Person → Prop
 
 /-- 本款不决定成员资格；实例由另有依据的解释或事实提供。
 工农联盟不自动等同于工人和农民集合的并集。 -/
@@ -168,10 +167,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   deriving DecidableEq
 
 /-- 既有的 OrgId / OrgType 不变。国家类别不算成第五项性质。 -/
-@[legal_model] structure StateNature where
-  subject : OrgId
-  organizationType : OrgType
-  properties : List StateNatureProperty
+@[legal_model] abbrev StateNature := ObjectProfile OrgId OrgType StateNatureProperty
 
 @[legal_model, legal_non_action] inductive StateNatureComponent where
   | organization (id : OrgId)
@@ -183,8 +179,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   | qualifier (qualifier : StateNatureQualifier)
   | system (system : StateNatureSystem)
   | ideology (ideology : StateNatureIdeology)
-  | modifies (property : StateNatureProperty) (subject : OrgId)
-  | coordinates (previous next : StateNatureProperty) (subject : OrgId)
+  | modifies (relation : PropertyAttribution OrgId StateNatureProperty)
+  | coordinates (relation : PropertyCoordination OrgId StateNatureProperty)
   | sentenceEnd
   deriving DecidableEq
 
@@ -231,17 +227,17 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       ⟨"是", "relation", "将国家类别和四项性质赋予该组织。", .propertyPredication stateNatureArticle1.subject⟩,
       ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", .collective workerClass .socialClass rfl⟩,
       ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", .action .lead⟩,
-      ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", .modifies workerLeadershipProperty stateNatureArticle1.subject⟩,
-      ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", .coordinates workerLeadershipProperty workerPeasantBasisProperty stateNatureArticle1.subject⟩,
+      ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerLeadershipProperty⟩⟩,
+      ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", .coordinates ⟨stateNatureArticle1.subject, workerLeadershipProperty, workerPeasantBasisProperty⟩⟩,
       ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", .basisFrame⟩,
       ⟨"工农联盟", "collective", "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。", .collective workerPeasantAlliance .alliance rfl⟩,
       ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", .basisFrame⟩,
       ⟨"基础", "qualifier", "限定工农联盟与国家的关系。", .qualifier .foundation⟩,
-      ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", .modifies workerPeasantBasisProperty stateNatureArticle1.subject⟩,
+      ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerPeasantBasisProperty⟩⟩,
       ⟨"人民民主专政", "system", "对象类别是政治制度。", .system .peoplesDemocraticDictatorship⟩,
-      ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", .modifies peoplesDemocraticSystemProperty stateNatureArticle1.subject⟩,
+      ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, peoplesDemocraticSystemProperty⟩⟩,
       ⟨"社会主义", "ideology", "对象类别是主义；作为第四项性质直接修饰「国家」。", .ideology .socialism⟩,
-      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", .organizationType stateNatureArticle1.organizationType⟩,
+      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", .organizationType stateNatureArticle1.classification⟩,
       ⟨"。", "punctuation", "结束同一性质陈述。", .sentenceEnd⟩] }
 
 /-- 兼容既有以整句为单位的覆盖与 Norm 投影。这里不重复登记词项：

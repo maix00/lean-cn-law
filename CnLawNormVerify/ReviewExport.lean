@@ -125,16 +125,30 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
     let reduced ← Meta.whnf v
     let valueDoc ← withOptions (fun o => o.setBool `pp.fullNames true) (Meta.ppExpr reduced)
     let mut objectTypes : List String := []
+    let mut definitions : List Name := []
+    let env ← getEnv
     if let some ctor := reduced.getAppFn.constName? then
       if let some (.ctorInfo info) := (← getEnv).find? ctor then
         let fields := reduced.getAppArgs.extract info.numParams (info.numParams + info.numFields)
         for field in fields do
           if !(← Meta.isProof field) then
-            let fieldType ← Meta.ppExpr (← Meta.inferType field)
+            let ty ← Meta.inferType field
+            let fieldType ← Meta.ppExpr ty
             objectTypes := objectTypes ++ [fieldType.pretty]
+            for ref in ty.getUsedConstants do
+              unless definitions.contains ref do definitions := definitions ++ [ref]
+    let mut definitionRows : List Json := []
+    for ref in definitions do
+      if let some ix := env.getModuleIdxFor? ref then
+        let home := env.header.moduleNames[ix]!.toString
+        let note := auxiliaryTag.getParam? env ref
+        if home.startsWith "CnLaw.Kernel." || note.isSome then
+          definitionRows := definitionRows ++ [Json.mkObj [
+            ("declaration", toJson ref.toString), ("module", toJson home),
+            ("auxiliary", toJson note)]]
     rows := Json.mkObj [("term", toJson term), ("category", toJson category),
       ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty),
-      ("objectTypes", toJson objectTypes), ("values", toJson [valueDoc.pretty])] :: rows
+      ("objectTypes", toJson objectTypes), ("objectDefinitions", toJson definitionRows), ("values", toJson [valueDoc.pretty])] :: rows
     xs := list.getAppArgs[2]!
   return rows.reverse
 

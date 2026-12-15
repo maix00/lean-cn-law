@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Objects
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LawSource
 
@@ -13,10 +14,6 @@ namespace CnLaw.OfficeHolding
 
 open CnLaw.Organization
 abbrev Day := CnLaw.TemporalValidity.Day
-
-structure PersonId where
-  key : String
-  deriving DecidableEq, Repr
 
 structure OfficeId where
   key : String

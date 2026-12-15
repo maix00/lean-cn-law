@@ -156,7 +156,8 @@ def display_readings(reading, paragraphs):
                       mapping=mapping["declaration"], category=entry["category"], values=entry["values"])
         component = dict(binding=reading["declaration"], mapping=mapping["declaration"], index=index,
                          category=entry["category"], term=term, valueType=entry["valueType"],
-                         objectTypes=entry.get("objectTypes", []))
+                         objectTypes=entry.get("objectTypes", []),
+                         objectDefinitions=entry.get("objectDefinitions", []))
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
                           conclusion=entry["explanation"], component=component, mappings=[],
                           expectedExpression="\n".join(entry["values"]), anchors=[anchor]))
