@@ -15,6 +15,23 @@ from overlay_compiled_ordered_review import covers_quote
 
 
 class InterpretationConversionTest(unittest.TestCase):
+    def test_review_projection_preserves_compiled_fields_and_rejects_duplicates(self):
+        source = dict(paragraph="q", quotation="object", registration="registered")
+        field = dict(name="item", type="VerifiedKind", value="checkedItem")
+        nested = dict(kind="structure", fields=[dict(field, name="key")])
+        shape = dict(kind="structure", fields=[dict(field, projection=nested)])
+        entry = dict(term="object", category="example", explanation="record",
+                     values=["encoded"], valueType="Wrapper",
+                     reviewType=dict(kind="term", type="VerifiedObject", projection=shape))
+        mapping = dict(kind="orderedSourceMapping", target="decl", declaration="mapping", entries=[entry])
+        reading = dict(source=source, declaration="decl", mappings=[mapping])
+        paragraphs = [dict(number="q", text="object")]
+        [card] = display_readings(reading, paragraphs)
+        self.assertEqual(card["component"]["reviewType"]["projection"], shape)
+        shape["fields"].append(field)
+        with self.assertRaisesRegex(ValueError, "Duplicate Lean projection fields"):
+            display_readings(reading, paragraphs)
+
     def test_review_type_uses_explicit_typed_anchor_not_punctuation(self):
         source = dict(paragraph="p", quotation="甲，乙。", registration="registered")
         entries = [dict(term=word, category="anything", explanation="role",

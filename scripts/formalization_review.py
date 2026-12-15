@@ -132,7 +132,40 @@ def anchors_for(reading, paragraphs):
     return spans
 
 
+def validate_review_projection(projection, depth=2):
+    """Validate exported shape; do not reconstruct one from displayed type names."""
+    if projection is None:
+        return
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    if depth < 1 or not isinstance(projection, dict):
+        raise ValueError("Invalid Lean projection")
+    kind = projection.get("kind")
+    if kind == "structure":
+        fields = projection.get("fields")
+        if not isinstance(fields, list) or not fields or any(
+            not isinstance(field, dict) or not all(text(field.get(k)) for k in ("name", "type", "value"))
+            for field in fields
+        ):
+            raise ValueError("Invalid Lean projection fields")
+        if len({field["name"] for field in fields}) != len(fields):
+            raise ValueError("Duplicate Lean projection fields")
+        for field in fields:
+            validate_review_projection(field.get("projection"), depth - 1)
+    elif kind in {"function", "proposition"}:
+        binders = projection.get("binders")
+        if not text(projection.get("result")) or not isinstance(binders, list) or any(
+            not isinstance(binder, dict) or not all(text(binder.get(k)) for k in ("name", "type"))
+            or not isinstance(binder.get("premise"), bool) for binder in binders
+        ):
+            raise ValueError("Invalid Lean projection signature")
+    else:
+        raise ValueError("Unknown Lean projection kind")
+
+
 def display_readings(reading, paragraphs, models=None):
+    validate_review_projection(reading.get("reviewProjection"))
     ordered = [m for m in reading.get("mappings", []) if m["kind"] == "orderedSourceMapping"]
     if not ordered:
         return [dict(reading, anchors=anchors_for(reading, paragraphs))]
@@ -171,6 +204,7 @@ def display_readings(reading, paragraphs, models=None):
                     isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip()
                                                 for k in ("summary", "statement")) for e in examples):
                 raise ValueError("Invalid proof-backed review examples")
+            validate_review_projection(review_type.get("projection"))
             component["reviewType"] = review_type
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
                           conclusion=entry["explanation"], component=component, mappings=[],
@@ -195,6 +229,7 @@ def display_readings(reading, paragraphs, models=None):
                 option_component = dict(component, valueType=option["type"],
                                         objectTypes=[context_type] if context_type else [])
                 option_component.pop("reviewType", None)
+                validate_review_projection(option.get("reviewProjection"))
                 options.append(dict(option, component=option_component, modelRevision=reading.get("modelRevision"),
                                     anchors=[dict(anchor, mapping=name, values=[option["expectedExpression"]])],
                                     interpretationLabel=option["conclusion"],

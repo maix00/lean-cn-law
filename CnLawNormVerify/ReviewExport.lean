@@ -30,6 +30,52 @@ private def roleLabel : SupportRole → String
   | .authoritativeInterpretation => "authoritativeInterpretation"
   | .historicalText => "historicalText"
 
+private def prettyTerm (e : Expr) : MetaM String := do
+  return (← Meta.ppExpr e).pretty
+
+/-- A bounded, presentation-only view of a checked Lean expression.
+    Field names come from structure metadata and values from kernel projections. -/
+private def reviewShape : Nat → Expr → MetaM Json
+  | 0, _ => pure Json.null
+  | depth + 1, value => do
+    if value.isLit || (← Meta.isProof value) then return Json.null
+    let ty ← Meta.inferType value
+    let normalized ← Meta.whnf ty
+    let env ← getEnv
+    if let some name := normalized.getAppFn.constName? then
+      if let some info := getStructureInfo? env name then
+        let mut fields := #[]
+        for idx in [:info.fieldNames.size] do
+          let projection := Expr.proj name idx value
+          if ← Meta.isProof projection then continue
+          let projectionType ← Meta.inferType projection
+          let nested ← reviewShape depth projection
+          let argument ← Meta.reduceProj? projection
+          let displayed ← if nested == Json.null then Meta.whnf projection
+            else pure (argument.getD projection)
+          fields := fields.push <| Json.mkObj [
+            ("name", toJson info.fieldNames[idx]!.toString),
+            ("type", toJson (← prettyTerm projectionType)),
+            ("value", toJson (← prettyTerm displayed)),
+            ("projection", nested)]
+        if !fields.isEmpty then
+          return Json.mkObj [("kind", toJson ("structure" : String)), ("fields", toJson fields)]
+    let isProposition ← Meta.isProp value
+    let signature ← if isProposition then Meta.whnf value else pure normalized
+    if !signature.isForall then return Json.null
+    Meta.forallTelescopeReducing signature fun params result => do
+      let binders ← params.mapM fun param => do
+        let decl ← param.fvarId!.getDecl
+        pure <| Json.mkObj [("name", toJson (← prettyTerm param)),
+          ("type", toJson (← prettyTerm decl.type)), ("premise", toJson (← Meta.isProp decl.type))]
+      pure <| Json.mkObj [("kind", toJson (if isProposition then "proposition" else "function")),
+        ("binders", toJson binders), ("result", toJson (← prettyTerm result))]
+
+/-- Describe an elaborated value without unfolding proof terms or walking deeper
+    than two record levels. The front end opens only the first level initially. -/
+def reviewValueProjection (value : Expr) : MetaM Json :=
+  reviewShape 2 value
+
 private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
     (modelType : Expr) : MetaM Json := do
   let term ← Meta.mkAppM ``LegalModel.reading #[value]
@@ -56,6 +102,7 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
       ("source", sourceJson basis.source), ("role", toJson (roleLabel basis.role)),
       ("scopeNote", toJson basis.scopeNote)])),
     ("type", toJson typeDoc.pretty), ("candidateContextType", toJson candidateContext), ("expectedExpression", toJson expectedDoc.pretty),
+    ("reviewProjection", ← reviewValueProjection expected),
     ("reviewQuestion", toJson question)]
 
 private unsafe def mappingEntriesJson (decl : Name) : MetaM (List Json) := do
@@ -132,11 +179,11 @@ private unsafe def reviewExamplesJson (input : Expr) : MetaM (List Json) := do
 /-- Explicit review hints carry typed Lean values. A clause's display type
     excludes its supplied context but keeps the date coordinate. -/
 private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
-  let emit (kind : String) (ty : Expr) (value : Option String := none)
-      (parameters : List String := []) (examples : List Json := []) : MetaM Json := do
-    let doc ← Meta.ppExpr ty
-    pure <| Json.mkObj [("kind", toJson kind), ("type", toJson doc.pretty),
-      ("value", toJson value), ("parameters", toJson parameters), ("examples", toJson examples)]
+  let emit (kind : String) (value : Expr) (parameters : List String := [])
+      (examples : List Json := []) : MetaM Json := do
+    pure <| Json.mkObj [("kind", toJson kind), ("type", toJson (← prettyTerm (← Meta.inferType value))),
+      ("value", toJson (← prettyTerm value)), ("parameters", toJson parameters),
+      ("examples", toJson examples), ("projection", ← reviewValueProjection value)]
   let mut types : Array Json := #[]
   for field in fields do
     if (← Meta.inferType field).isConstOf ``LegalModel.ReviewTypeBinding then
@@ -145,10 +192,10 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
       let row ←
         if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then do
           let value := args.back!
-          emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty)
+          emit "term" value
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termWithExamples then do
           let value := args[1]!
-          emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty) []
+          emit "term" value []
             (← reviewExamplesJson args.back!)
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termInContext then do
           Meta.lambdaTelescope args.back! fun params body => do
@@ -156,12 +203,12 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
               let decl ← param.fvarId!.getDecl
               let rendered ← Meta.ppExpr decl.type
               pure (decl.userName.toString ++ " : " ++ rendered.pretty)
-            emit "term" (← Meta.inferType body) (some (← Meta.ppExpr body).pretty) inputs
+            emit "term" body inputs
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.referent then do
           Meta.withLocalDeclD `context args[0]! fun ctx => do
             let value := mkApp args.back! ctx
             let input := "context : " ++ (← Meta.ppExpr args[0]!).pretty
-            emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty) [input]
+            emit "term" value [input]
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.clauseEnd then do
           let holdsAt := args.back!
           let .forallE _ domain body _ ← Meta.inferType holdsAt
@@ -170,7 +217,7 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
             throwError "Clause type must not depend on the context argument"
           Meta.withLocalDeclD `context domain fun ctx => do
             let input := "context : " ++ (← Meta.ppExpr domain).pretty
-            emit "clause" body (some (← Meta.ppExpr (mkApp holdsAt ctx)).pretty) [input]
+            emit "clause" (mkApp holdsAt ctx) [input]
         else
           throwError "Unknown review type binding"
       types := types.push row
