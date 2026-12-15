@@ -66,9 +66,9 @@
     caption.className="fr-lean-caption";
     return caption;
   }
+  const displayUnknown=t("未登记","Not recorded");
+  const fmtDay = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
   function validityRows(dl, row, isProvision = false) {
-    const displayUnknown=t("未登记","Not recorded");
-    const fmt = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
     const now=Number(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"})
       .formatToParts(new Date()).filter(p=>p.type!=="literal").sort((a,b)=>
         ["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(p=>p.value).join(""));
@@ -81,8 +81,10 @@
     const label=isProvision ? t("条文状态","Provision status") : row?.scope==="provision" ?
       t("法源条款状态","Source provision status") : t("法源版本有效状态","Source edition status");
     pair(dl,label,status);
-    pair(dl,t("生效日期","Effective date"),fmt(row?.firstDay));
-    pair(dl,t("终止生效日期","Cessation date"),fmt(row?.endDay));
+    pair(dl,isProvision ? t("条文生效日期","Provision effective date") :
+      (row?.scope==="provision" ? t("法源条款生效日期","Source provision effective date") :
+        t("本版生效日期","Edition effective date")),fmtDay(row?.firstDay));
+    pair(dl,t("终止生效日期","Cessation date"),fmtDay(row?.endDay));
     if (row?.source) link(t("查看效力依据","View validity source"),row.source,pair(dl,t("效力依据","Validity source")));
   }
   function leanField(dl, reading, spans) {
@@ -138,6 +140,9 @@
     pair(dl, t("适用范围", "Scope"), r.scopeNote || "",true);
     const source = r.source;
     pair(dl,t("法源版本","Source edition"),source?.edition || "");
+    const retained=r.retainedStart;
+    pair(dl,t("规则最早生效日期","Earliest rule commencement"),fmtDay(retained?.firstDay));
+    if (retained) pair(dl,t("连续保留的最早版别","Earliest continuously retained edition"),retained.edition);
     validityRows(dl,editionValidity);
     if (r.modelReview?.category==="unverified-quotation") {
       el("blockquote",source?.quotation,pair(dl,t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)")));
