@@ -5,6 +5,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.PoliticalConcepts
 import CnLaw.Semantics.Shared.LegalIdentityRelations
 import CnLaw.Semantics.Shared.StateOrganizations
+import CnLaw.Semantics.Shared.Qualifiers
 
 /-!
 # 宪法序言、第1—3、29条：政治组织、国家机关的一般分类与武装力量
@@ -18,6 +19,7 @@ namespace CnLaw.Semantics.Constitution.StateInstitutions
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Shared.StateOrganizations (PRC)
+open CnLaw.Semantics.Shared.Qualifiers (TemporalQualifier)
 
 /-! ## 第1条第2款：中国共产党的指称 -/
 
@@ -242,7 +244,7 @@ abbrev Article1StateNatureView :=
   | collective (group : CollectiveConcept) (kind : CollectiveKind) (valid : group.kind = kind)
   | action (act : Action)
   | basisFrame (relation : FoundationRelation OrgId CollectiveConcept)
-  | qualifier (qualifier : BasisQualifier)
+  | qualifier (qualifier : TemporalQualifier) (binding : ReviewTypeBinding)
   | system (system : PoliticalSystem)
   | ideology (ideology : IdeologyId) (value : ReviewTypeBinding)
   | modifies (relation : PropertyAttribution OrgId StateNatureProperty)
@@ -345,6 +347,10 @@ example :
   ⟨constitutionalStateNature.reading, fun context =>
     ∀ day, edition2018.validityWindow.statusAt day = .inForce → stateNatureOn context day⟩
 
+@[legal_auxiliary "按适用时点解释第1款中作为国家性质的基础关系"]
+def foundationQualifier : TemporalQualifier :=
+  ⟨.foundation, [constitutionalStateNature.reading]⟩
+
 @[legal_model] def constitutionalStateNatureComponents :
     OrderedSourceMapping constitutionalStateNature StateNatureComponent :=
   { components := [
@@ -357,7 +363,7 @@ example :
       ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", .basisFrame workerPeasantFoundation⟩,
       ⟨"工农联盟", "collective", "人的集合，由独立的成员谓词表示，类别是联盟，不是组织。", .collective workerPeasantAlliance .alliance rfl⟩,
       ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", .basisFrame workerPeasantFoundation⟩,
-      ⟨"基础", "qualifier", "限定工农联盟与国家的关系。", .qualifier .foundation⟩,
+      ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", .qualifier foundationQualifier (.term foundationQualifier)⟩,
       ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, workerPeasantBasisProperty⟩⟩,
       ⟨"人民民主专政", "system", "对象类别是政治制度。", .system .peoplesDemocraticDictatorship⟩,
       ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", .modifies ⟨stateNatureArticle1.subject, peoplesDemocraticSystemProperty⟩⟩,
@@ -958,6 +964,27 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
     ¬ article1ProhibitionOn facts reading eligible prohibited day := by
   simp [article1ProhibitionOn, missing]
 
+@[legal_auxiliary "以第2款首句的解释确定根本制度限定词的语义"]
+def fundamentalQualifier : TemporalQualifier :=
+  ⟨.fundamental, [fundamentalSystemStatement.reading]⟩
+
+@[legal_auxiliary "以第2款第二句的解释确定最本质一词的定性含义"]
+def mostEssentialQualifier : TemporalQualifier :=
+  ⟨.mostEssential, [partyLeadershipStatement.reading]⟩
+
+-- 三个词的解释都不能从缺省的法源效力推断。
+example : foundationQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
+example : fundamentalQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
+example : mostEssentialQualifier.meaningAt (fun _ => none) 20180311 = [] := rfl
+example :
+    (foundationQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
+example :
+    (fundamentalQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180310).length = 0 := by decide
+example :
+    (fundamentalQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
+example :
+    (mostEssentialQualifier.meaningAt (fun _ => some edition2018.validityWindow) 20180311).length = 1 := by decide
+
 @[legal_model] def fundamentalSystemComponents :
     OrderedSourceMapping fundamentalSystemStatement Article1Paragraph2ReviewComponent :=
   { components := [
@@ -972,7 +999,7 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
             _, historicalChineseSystemIsFundamental⟩])⟩,
     ⟨"中华人民共和国", "organization", "与第1款引用同一个共享国家对象。", .typed (.stateOrganization PRC) (.term PRC)⟩,
     ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .ordinary (.possessive prcOrgId fundamentalSystemStatement.expected)⟩,
-    ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位。", .ordinary (.fundamentalRole prcFundamentalSystemAttribute.role)⟩,
+    ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位；按时点读取首句解释。", .typed (.fundamentalRole prcFundamentalSystemAttribute.role) (.term fundamentalQualifier)⟩,
     ⟨"制度", "systemAttribute", "根本制度是中华人民共和国的制度属性；其值是当日的制度集合，不是单一制度。", .typed (.systemAttribute prcFundamentalSystemAttribute) (.referent (fun (input : Article1SystemFacts × Day) => input.1.fundamentalSetOn input.2))⟩,
     ⟨"。", "punctuation", "制度地位分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd fundamentalSystemAt)⟩] }
 
@@ -983,7 +1010,7 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
     ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .ordinary (.action .lead)⟩,
     ⟨"是", "relation", "在宪法本版效力区间内的任意日期，党的领导是该日所指制度的最本质特征。", .typed (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt) (.term isLeadershipFeature)⟩,
     ⟨"中国特色社会主义", "referent", "同时核对同日中国特色社会主义的含义与当日制度身份；缺依据不补造指代。", .typed (.datedSystemReference Article1SystemFacts.chineseSystemAt) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialismWithChineseCharacteristics))⟩,
-    ⟨"最本质", "qualifier", "对特征的定性限定，不转成数值门槛。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
+    ⟨"最本质", "qualifier", "对特征的定性限定；按时点读取第二句解释，不转成数值门槛。", .typed (.essentialDegree partyLeadershipStatement.expected) (.term mostEssentialQualifier)⟩,
     ⟨"的", "modification", "把最本质这一限定接到特征上。", .ordinary (.essentialDegree partyLeadershipStatement.expected)⟩,
     ⟨"特征", "relation", "明确党的领导与同日制度之间的最本质特征关系。", .ordinary (.characteristicRole partyLeadershipStatement.expected article1Paragraph2Window leadershipEssentialAt)⟩,
     ⟨"。", "punctuation", "领导特征分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd (fun (c : Article1SystemFacts × (Day → PoliticalSystemId → Option (OrgId × Action))) => leadershipEssentialOn c.1 c.2))⟩] }
