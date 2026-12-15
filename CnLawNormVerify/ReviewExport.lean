@@ -111,14 +111,32 @@ private unsafe def subjectEvidence (module decl : Name) (ty : Expr) : MetaM Unit
         ("module",toJson module.toString),("declaration",toJson decl.toString),
         ("target",toJson name.toString),("subject",toJson subject),("statement",toJson statement)]
       IO.println ("REVIEW EVIDENCE " ++ row.compress)
+/-- Preserve the exact proposition carried by each proof-backed example. -/
+private unsafe def reviewExamplesJson (input : Expr) : MetaM (List Json) := do
+  let mut pending := input
+  let mut rows := []
+  repeat
+    let list ← Meta.whnf pending
+    if list.isAppOf ``List.nil then break
+    unless list.isAppOf ``List.cons do
+      throwError "review example list did not reduce"
+    let exampleTerm := list.getAppArgs[1]!
+    let label ← Meta.mkAppM ``LegalModel.ReviewExample.summary #[exampleTerm]
+    let summary ← Meta.evalExpr String (mkConst ``String) label
+    let statement ← Meta.mkAppM ``LegalModel.ReviewExample.statement #[exampleTerm]
+    let doc ← Meta.ppExpr (← Meta.whnf statement)
+    rows := Json.mkObj [("summary", toJson summary), ("statement", toJson doc.pretty)] :: rows
+    pending := list.getAppArgs[2]!
+  return rows.reverse
+
 /-- Explicit review hints carry typed Lean values. A clause's display type
     excludes its supplied context but keeps the date coordinate. -/
-private def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
+private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
   let emit (kind : String) (ty : Expr) (value : Option String := none)
-      (parameters : List String := []) : MetaM Json := do
+      (parameters : List String := []) (examples : List Json := []) : MetaM Json := do
     let doc ← Meta.ppExpr ty
     pure <| Json.mkObj [("kind", toJson kind), ("type", toJson doc.pretty),
-      ("value", toJson value), ("parameters", toJson parameters)]
+      ("value", toJson value), ("parameters", toJson parameters), ("examples", toJson examples)]
   let mut types : Array Json := #[]
   for field in fields do
     if (← Meta.inferType field).isConstOf ``LegalModel.ReviewTypeBinding then
@@ -128,6 +146,10 @@ private def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
         if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then do
           let value := args.back!
           emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty)
+        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termWithExamples then do
+          let value := args[1]!
+          emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty) []
+            (← reviewExamplesJson args.back!)
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termInContext then do
           Meta.lambdaTelescope args.back! fun params body => do
             let inputs ← params.toList.mapM fun param => do

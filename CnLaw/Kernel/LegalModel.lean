@@ -533,10 +533,17 @@ private def subDayFixture : TemporalObject (Nat × Nat) Nat Nat String Nat :=
 example : subDayFixture.uniqueAttributeAt (fun _ _ => false) 2 (10, 11) = some "am" := by decide
 example : subDayFixture.uniqueAttributeAt (fun _ _ => false) 2 (10, 12) = some "pm" := by decide
 
+/-- 面向复核的条件示例，须给出实际可由 Lean 检查的陈述及证明。 -/
+structure ReviewExample where
+  summary : String
+  statement : Prop
+  proof : statement
+
 /-- Optional type evidence on a source component. The author supplies a real
     term, referent resolver, or dated predicate; clients do not guess from punctuation. -/
 inductive ReviewTypeBinding where
   | term {α : Type} (value : α)
+  | termWithExamples {α : Type} (value : α) (examples : List ReviewExample)
   | termInContext {Context α : Type} (value : Context → α)
   | referent {Context α : Type} (resolve : Context → Option α)
   | clauseEnd {Context : Type} (holdsAt : Context → TemporalValidity.Day → Prop)

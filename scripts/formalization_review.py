@@ -166,6 +166,11 @@ def display_readings(reading, paragraphs, models=None):
                     or not isinstance(review_type.get("parameters", []), list)
                     or not all(isinstance(p, str) for p in review_type.get("parameters", []))):
                 raise ValueError("Invalid explicit Lean review type")
+            examples = review_type.get("examples", [])
+            if not isinstance(examples, list) or not all(
+                    isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip()
+                                                for k in ("summary", "statement")) for e in examples):
+                raise ValueError("Invalid proof-backed review examples")
             component["reviewType"] = review_type
         cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
                           conclusion=entry["explanation"], component=component, mappings=[],
