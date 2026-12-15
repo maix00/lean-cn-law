@@ -95,11 +95,16 @@
       el("strong",value,field);
     };
     const outcome=validityStatus(row,retained);
-    if (edition) add(t("版别","Edition"),edition,"edition");
+    if (edition && !provision) add(t("版别","Edition"),edition,"edition");
     if (path) add(t("条文位置","Provision path"),path,"path");
     add(provision ? t("条文状态","Provision status") : t("效力","Validity"),outcome.status,"status");
     line.querySelector('[data-field="status"]').title=t("截至 ","As of ")+outcome.asOf+t("（中国时间）"," (China time)");
-    add(t("生效日期","Effective date"),fmtDay(outcome.earliest),"effective");
+    if (provision) {
+      const versionDate = typeof edition === "string" && /^\d{4}-\d{2}-\d{2}$/.test(edition) ? edition : displayUnknown;
+      add(t("版本日期","Version date"),versionDate,"version-date");
+    } else {
+      add(t("生效日期","Effective date"),fmtDay(outcome.earliest),"effective");
+    }
     if (retained) add(t("最早保留版","Earliest retained edition"),retained.edition,"retained-edition");
     add(t("终止","Ends"),fmtDay(outcome.ending),"ending");
     if (outcome.source) link(t("效力依据","Validity source"),outcome.source,line);
@@ -659,7 +664,7 @@
     }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
     const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,
-      {provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
+      {edition:g.location.edition,provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
     if (g.source?.reconstruction) {
       const {program,amendment}=g.source.reconstruction;
       const replay=link(t("重建正文依据","Reconstructed text provenance"),program,statusLine);
