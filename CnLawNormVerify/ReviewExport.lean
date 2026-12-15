@@ -157,14 +157,20 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
               let rendered ← Meta.ppExpr decl.type
               pure (decl.userName.toString ++ " : " ++ rendered.pretty)
             emit "term" (← Meta.inferType body) (some (← Meta.ppExpr body).pretty) inputs
-        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.referent then
-          emit "term" args[1]!
+        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.referent then do
+          Meta.withLocalDeclD `context args[0]! fun ctx => do
+            let value := mkApp args.back! ctx
+            let input := "context : " ++ (← Meta.ppExpr args[0]!).pretty
+            emit "term" (← Meta.inferType value) (some (← Meta.ppExpr value).pretty) [input]
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.clauseEnd then do
-          let .forallE _ _ body _ ← Meta.inferType args.back!
+          let holdsAt := args.back!
+          let .forallE _ domain body _ ← Meta.inferType holdsAt
             | throwError "Clause type must have a context argument"
           if body.hasLooseBVars then
             throwError "Clause type must not depend on the context argument"
-          emit "clause" body
+          Meta.withLocalDeclD `context domain fun ctx => do
+            let input := "context : " ++ (← Meta.ppExpr domain).pretty
+            emit "clause" body (some (← Meta.ppExpr (mkApp holdsAt ctx)).pretty) [input]
         else
           throwError "Unknown review type binding"
       types := types.push row

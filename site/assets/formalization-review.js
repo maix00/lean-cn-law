@@ -108,16 +108,13 @@
     const component = reading.component;
     const explicit = component?.reviewType;
     const type = explicit?.type || (reading.candidateContextType ? reading.type :
-      component?.objectTypes?.length === 1 ? component.objectTypes[0] : component?.valueType || reading.type);
-    if (!type) return;
-    const label = explicit?.kind === "clause" ?
-      t("分句类型（按日）","Clause type (by day)") : t("Lean 类型","Lean type");
-    codeBlock(pair(dl,label),type);
-    if (explicit?.value) {
-      const value = pair(dl,t("Lean 值","Lean value"));
-      const inputs = explicit.parameters || [];
-      codeBlock(value,inputs.length ? inputs.join("\n")+"\n\n"+explicit.value : explicit.value);
-    }
+      component?.valueType || reading.type);
+    const value = explicit ? explicit.value : reading.expectedExpression;
+    const inputs = explicit?.parameters || [];
+    const missing = t("未导出","Not exported");
+    codeBlock(pair(dl,t("Lean 类型","Lean type")),type || missing);
+    codeBlock(pair(dl,t("Lean 值","Lean value")),
+      value ? (inputs.length ? inputs.join("\n")+"\n\n"+value : value) : missing);
   }
   function readingCard(r, parent, spans, editionValidity) {
     if (r.norm) {
@@ -143,6 +140,7 @@
     }
     compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
+    leanField(dl,r);
     const roleText = r.component?.roleText;
     if (r.conclusion && r.conclusion !== roleText) {
       pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,true);
@@ -185,7 +183,6 @@
         codeBlock(details,example.statement);
       }
     }
-    leanField(dl,r);
   }
   const localRecords = new Map();
   // These are reviewer judgments, not an automated NormVerify result.

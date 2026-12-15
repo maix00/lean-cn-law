@@ -4,6 +4,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.PoliticalConcepts
 import CnLaw.Semantics.Shared.LegalIdentityRelations
+import CnLaw.Semantics.Shared.StateOrganizations
 
 /-!
 # 宪法序言、第1—3、29条：政治组织、国家机关的一般分类与武装力量
@@ -16,6 +17,7 @@ import CnLaw.Semantics.Shared.LegalIdentityRelations
 namespace CnLaw.Semantics.Constitution.StateInstitutions
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw.Semantics.Shared.StateOrganizations (PRC)
 
 /-! ## 第1条第2款：中国共产党的指称 -/
 
@@ -108,7 +110,7 @@ open CnLaw.Objects (ObjectProfile PersonCollection PropertyAttribution PropertyC
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 open CnLaw.Semantics.Shared.PoliticalConcepts
 
-@[legal_model] def prcOrgId : OrgId := ⟨"cn-prc"⟩
+@[legal_model] def prcOrgId : OrgId := PRC.id
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
@@ -229,13 +231,13 @@ def StateNatureProperty.key : StateNatureProperty → StateNatureKey
   | property (value : StateNatureProperty)
   deriving DecidableEq
 
-@[legal_auxiliary "以原有组织 ID 为身份的时变国家对象"]
-abbrev Article1StateObject :=
+@[legal_auxiliary "第1款法源下对共享国家对象的属性查询视图"]
+abbrev Article1StateNatureView :=
   TemporalObject Day OrgId StateNatureKey StateNatureValue CnLaw.LawSource.SourceText
 
 @[legal_model, legal_non_action] inductive StateNatureComponent where
-  | organization (value : Article1StateObject) (binding : ReviewTypeBinding)
-  | propertyPredication (value : Article1StateObject)
+  | organization (value : TemporalOrganization) (binding : ReviewTypeBinding)
+  | propertyPredication (value : Article1StateNatureView)
   | organizationType (tag : OrgType)
   | collective (group : CollectiveConcept) (kind : CollectiveKind) (valid : group.kind = kind)
   | action (act : Action)
@@ -290,13 +292,13 @@ def prcStateNaturePeriod : PropertyPeriod Day :=
   PropertyPeriod.ofDays edition2018.firstDay (edition2018.ending.map Prod.fst)
 
 @[legal_auxiliary "第1款同一法源支持一个国家类别与四项属性，均挂接到同一稳定身份"]
-def prcStateObject : Article1StateObject :=
-  let subject := stateNatureArticle1.subject
+def prcStateObject : Article1StateNatureView :=
+  let subject := PRC.id
   let basis := PropertyBasis.recorded constitutionalStateNature.reading.source
-  ⟨subject, [constitutionalStateNature.reading],
-    ⟨subject, .organizationType, .organizationType stateNatureArticle1.classification, prcStateNaturePeriod, basis⟩ ::
+  PRC.withEvidence [constitutionalStateNature.reading]
+    (⟨subject, .organizationType, .organizationType stateNatureArticle1.classification, prcStateNaturePeriod, basis⟩ ::
       stateNatureArticle1.properties.map
-        (fun property => ⟨subject, property.key, .property property, prcStateNaturePeriod, basis⟩)⟩
+        (fun property => ⟨subject, property.key, .property property, prcStateNaturePeriod, basis⟩))
 
 @[legal_auxiliary "第1款按日解释所需的上下文；对象属性不再由独立回调重复提供"]
 structure Article1StateNatureContext where
@@ -317,7 +319,8 @@ def stateNatureOn (context : Article1StateNatureContext) (day : Day) : Prop :=
             context.followsMeaning day prcStateObject.id interpretation
         | _ => True
 
-example : prcStateObject.id = prcOrgId := rfl
+example : prcOrgId = (⟨"cn-prc"⟩ : OrgId) := rfl
+example : prcStateObject.id = PRC.id := rfl
 example : prcStateObject.attributes.length = 5 := by decide
 example :
     prcStateObject.uniqueAttributeAt (fun _ _ => false) .organizationType 20180311 =
@@ -345,7 +348,7 @@ example :
 @[legal_model] def constitutionalStateNatureComponents :
     OrderedSourceMapping constitutionalStateNature StateNatureComponent :=
   { components := [
-      ⟨"中华人民共和国", "organization", "同一国家对象：身份为 prcOrgId，国家类别和四项性质按日期查阅；这不是国家的成立日期。", .organization prcStateObject (.term prcStateObject)⟩,
+      ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", .organization PRC (.term PRC)⟩,
       ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", .propertyPredication prcStateObject⟩,
       ⟨"工人阶级", "collective", "人的集合，由成员谓词表示，类别是阶级，不是组织。", .collective workerClass .socialClass rfl⟩,
       ⟨"领导", "action", "复用共享动作；领导者是工人阶级。", .action .lead⟩,
@@ -659,6 +662,7 @@ def Article1ActorScope.conditionAt (scope : Article1ActorScope) (evidence : Arti
   | setMembershipCriterion (family : IdeologicalSystemClass)
       (extension : PoliticalSystemSet → (PoliticalSystemId → IdeologyId → Prop) → PoliticalSystemSet)
   | organization (id : OrgId)
+  | stateOrganization (state : TemporalOrganization)
   | ideology (value : IdeologyId)
   | action (value : Action)
   | subjectClass (value : FundamentalSystemSubject)
@@ -966,7 +970,7 @@ example (facts : Article1SystemFacts) (day : Day) (reading : Article1ProtectionT
             _, fundamentalSetIsDatedChineseSingleton⟩,
           ⟨"若所选解释指参考日前、在核对范围内曾实行的全部中国特色社会主义制度，则其中每项都属于参考日的根本制度集合；不表示本版宪法追溯生效。",
             _, historicalChineseSystemIsFundamental⟩])⟩,
-    ⟨"中华人民共和国", "organization", "复用第1款的国家身份。", .ordinary (.organization prcOrgId)⟩,
+    ⟨"中华人民共和国", "organization", "与第1款引用同一个共享国家对象。", .typed (.stateOrganization PRC) (.term PRC)⟩,
     ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .ordinary (.possessive prcOrgId fundamentalSystemStatement.expected)⟩,
     ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位。", .ordinary (.fundamentalRole prcFundamentalSystemAttribute.role)⟩,
     ⟨"制度", "systemAttribute", "根本制度是中华人民共和国的制度属性；其值是当日的制度集合，不是单一制度。", .typed (.systemAttribute prcFundamentalSystemAttribute) (.referent (fun (input : Article1SystemFacts × Day) => input.1.fundamentalSetOn input.2))⟩,
