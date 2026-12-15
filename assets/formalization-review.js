@@ -68,6 +68,59 @@
     el("pre", [r.declaration, r.type, r.expectedExpression].filter(Boolean).join("\n\n"), reveal);
     link(t("完整 Lean 源码", "Full Lean source"), r.module.replaceAll(".", "/") + ".lean", reveal);
   }
+  const localRecords = new Map();
+  const labels = {yes:t("原文支持","Supported"), no:t("原文不支持","Not supported"),
+    depends:t("取决于条件","Conditional"), unknown:t("材料不足","Insufficient evidence")};
+  function download(name, value, mime) {
+    const url = URL.createObjectURL(new Blob([value], {type:mime}));
+    const a = el("a", null, document.body); a.href = url; a.download = name;
+    a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function reviewEditor(group, span, card) {
+    const q = (group.reviewQuestions || []).find(x => x.paragraph === span.paragraph);
+    const point = q?.manifest.points.find(p => p.id === span.pointId);
+    if (!point) return;
+    const panel = el("details", null, card);
+    el("summary", t("我的复核", "My review"), panel);
+    el("p", point.prompt, panel);
+    const controls = el("form", null, panel);
+    const field = (label, tag) => el(tag, null, el("label", label, controls));
+    const user = field(t("复核人标识", "Reviewer ID"), "input");
+    user.required=true; user.pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}"; user.maxLength=64;
+    const verdict = field(t("判断", "Assessment"), "select");
+    verdict.required=true;
+    el("option",t("请选择", "Choose"),verdict).value="";
+    for (const [k,v] of Object.entries(labels)) el("option",v,verdict).value=k;
+    const reason = field(t("理由", "Reason"), "textarea"); reason.required=true;
+    const sources = field(t("依据（每行一项）", "Sources (one per line)"), "textarea");
+    const save=el("button",t("保存本轮意见","Save assessment"),controls); save.type="submit";
+    const note=el("p","",panel); note.setAttribute("role","status");
+    controls.addEventListener("submit", e => {
+      e.preventDefault();
+      const refs=sources.value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+      if (!reason.value.trim() || (!refs.length && verdict.value!=="unknown")) {
+        note.textContent=t("请填写理由；不是「材料不足」时还须填写依据。","Enter a reason; assessments other than insufficient evidence also need sources."); return;
+      }
+      const m=q.manifest, rows=localRecords.get(m.id)||[];
+      const pkey=q.pointKeys[point.id];
+      const revision=1+rows.filter(r=>r.actor===user.value && r.point_key===pkey).length;
+      rows.push({schema:"review-point-record/1",demo:true,id:m.id,key:m.key,edition:m.edition,
+        point_id:point.id,point_key:pkey,actor:user.value,kind:"human",round:1,revision,
+        assessment:verdict.value,reason:reason.value.trim(),sources:refs});
+      localRecords.set(m.id, rows);
+      note.textContent=t("已暂存在本页，可导出；没有发送。","Saved in this page. You can export it; nothing was sent.");
+    });
+    button(t("下载争点清单","Download points"),panel,()=>download("points.json",JSON.stringify(q.manifest,null,2),"application/json"));
+    button(t("下载题目","Download question"),panel,()=>
+      download("questions.jsonl",JSON.stringify({ ...q.question, group:"premises", choices:labels })+"\n","application/x-ndjson"));
+    button(t("下载校验材料","Download validation data"),panel,()=>
+      download("review-data.json",JSON.stringify({edition:q.manifest.edition, groups:[[q.question],[],[],[]]},null,2),"application/json"));
+    button(t("导出本题意见","Export assessment"),panel,()=>{
+      const rows=localRecords.get(q.manifest.id)||[];
+      if (!rows.length) { note.textContent=t("尚无已保存意见。","No saved assessment yet."); return; }
+      download("records.jsonl",rows.map(r=>JSON.stringify(r)).join("\n")+"\n","application/x-ndjson");
+    });
+  }
   function show(group, entries, pressed, move = false) {
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
@@ -84,18 +137,22 @@
       pair(dl, t("出处", "Source"), t("第", "Article ") + location.article +
         t("条，第", ", paragraph ") + span.paragraph + t("款 · ", " · ") + location.edition);
       pair(dl, t("原文位置", "Character range"), (span.start + 1) + "–" + span.end);
+      pair(dl, t("词项类别", "Term category"), span.category === "organization" ? t("组织名称","Organization name") : t("模型中的映射项","Mapped model entry"));
+      pair(dl, t("登记名称", "Registered name"), span.registeredTerm);
       pair(dl, t("映射声明", "Mapping declaration"), span.mapping);
       pair(dl, t("词项定位依据", "Term location evidence"), span.subjectProjection);
       el("h3", t("映射值", "Mapped values"), card);
       const ul = el("ul", null, card);
       for (const v of span.values) el("code", v, el("li", null, ul));
       readingCard(reading, card);
+      reviewEditor(group, span, card);
     }
     if (move && matchMedia("(max-width: 780px)").matches) models.scrollIntoView({block:"nearest"});
   }
   function render() {
     const g = data.groups[Number(select.value || 0)];
     statute.replaceChildren();
+    for (const b of $("question-list").querySelectorAll("button")) b.setAttribute("aria-current",String(b.dataset.index===select.value));
     if (!g) { models.replaceChildren(); return; }
     const l = g.location;
     el("h2", t("第", "Article ") + l.article + t("条", ""), statute);
@@ -127,6 +184,7 @@
           const {start, end, term} = entries[0].span;
           line.append(document.createTextNode(chars.slice(pos,start).join("")));
           const marker = button(term, line, () => show(g, entries, marker, true));
+          if (entries.some(x => x.span.category === "organization")) marker.dataset.kind = "organization";
           marker.className = "fr-term"; marker.setAttribute("aria-pressed", "false");
           pos = end;
         }
@@ -151,11 +209,13 @@
   }
   const hasNorm = data.conclusionsStatus === "verified-artifact";
   $("review-scope").textContent = hasNorm ? t("含生成的 NormVerify 证据。", "Includes generated NormVerify evidence.") :
-    t("限于所列模块；未载入 NormVerify 结论。", "Limited to the listed modules; NormVerify conclusions are not loaded.");
+    t("本页只标记有模型证据的词项；未标记不等于未建模。复核题包是草稿，意见不会提交到正式队列。", "Only terms linked to model evidence are marked; unmarked text may still be modeled. Draft reviews are not sent to the official queue.");
   for (const [i,g] of data.groups.entries()) {
     const l = g.location;
     const name = l.law === "cn_01_001" ? t("宪法", "Constitution") : l.law;
-    el("option", name + " · " + l.article + (l.suffix ? "-" + l.suffix : "") + " · " + l.edition, select).value = String(i);
+    const label=name + " · " + l.article + (l.suffix ? "-" + l.suffix : "") + " · " + l.edition;
+    el("option",label,select).value=String(i);
+    button(label,$("question-list"),()=>{select.value=String(i);render();}).dataset.index=String(i);
   }
   select.addEventListener("change", render);
   const first = data.groups.findIndex(g => g.readings.some(r => r.anchors.length));
