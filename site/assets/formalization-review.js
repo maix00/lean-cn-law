@@ -61,11 +61,6 @@
     pre.className="fr-lean-code";
     el("code",text,pre);
   }
-  function leanCaption(parent, label) {
-    const caption=el("div",label,parent);
-    caption.className="fr-lean-caption";
-    return caption;
-  }
   const displayUnknown=t("未登记","Not recorded");
   const fmtDay = day => day ? String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : displayUnknown;
   function validityStatus(row, retained) {
@@ -109,72 +104,14 @@
     if (outcome.source) link(t("效力依据","Validity source"),outcome.source,line);
     return line;
   }
-  function leanField(dl, reading, spans) {
-    const section=pair(dl,"Lean");
-    if (reading.component) {
-      const c=reading.component;
-      const types=reading.candidateContextType
-        ? [reading.type].filter(Boolean)
-        : [...new Set(c.objectTypes?.length ? c.objectTypes : [c.valueType].filter(Boolean))];
-      if (types.length) {
-        leanCaption(section,t("Lean 类型","Lean type"));
-        for (const type of types) codeBlock(section,type);
-      }
-      if (reading.candidateContextType) {
-        leanCaption(section,t("解释适用域","Interpretation domain"));
-        codeBlock(section,reading.candidateContextType);
-      }
-      leanCaption(section,t("共同法源绑定","Shared source binding"));
-      codeBlock(section,c.binding);
-      leanCaption(section,t("映射声明","Mapping declaration"));
-      codeBlock(section,c.mapping);
-      leanCaption(section,t("映射值","Mapped value"));
-      codeBlock(section,reading.expectedExpression);
-      if (c.objectDefinitions?.length) {
-        leanCaption(section,t("定义来源","Definition sources"));
-        for (const definition of c.objectDefinitions) {
-          const line=el("div",null,section);
-          const file=definition.module.replaceAll(".","/")+".lean";
-          if (reading.modelRevision) el("a",definition.declaration,line).href=
-            "https://github.com/lean-cn-law/lean-cn-law/blob/"+reading.modelRevision+"/"+file;
-          else link(definition.declaration,file,line);
-          if (definition.auxiliary) el("p",definition.auxiliary,line);
-        }
-      }
-      const path=reading.module.replaceAll(".","/")+".lean";
-      if (reading.modelRevision) el("a",t("完整 Lean 源码","Full Lean source"),section).href=
-        "https://github.com/lean-cn-law/lean-cn-law/blob/"+reading.modelRevision+"/"+path;
-      else link(t("完整 Lean 源码","Full Lean source"),path,section);
-      return;
-    }
-    const mappings=(reading.mappings||[]).filter(m=>m.target===reading.declaration);
-    const selected=new Map(spans.map(s=>[s.mapping,s.registeredTerm || s.term]));
-    for (const mapping of mappings) {
-      if (selected.size && !selected.has(mapping.declaration) && !selected.has(reading.declaration)) continue;
-      leanCaption(section,t("映射声明","Mapping declaration"));
-      codeBlock(section,mapping.declaration);
-      const entries=(mapping.entries||[]).filter(e=>!selected.has(mapping.declaration)||selected.get(mapping.declaration)===e.term);
-      if (entries.length) {
-        leanCaption(section,t("映射值","Mapped values"));
-        for (const e of entries) {
-          el("span",e.term,section).className="fr-lean-caption";
-          codeBlock(section,e.values.join("\n"));
-        }
-      }
-    }
-    if (reading.type) {
-      leanCaption(section,t("Lean 类型","Lean type"));
-      codeBlock(section,reading.type);
-    }
-    leanCaption(section,t("声明","Declaration"));
-    codeBlock(section,reading.declaration);
-    if (reading.expectedExpression) {
-      const caption=leanCaption(section,t("期望值","Expected value"));
-      const origin=reading.fieldProvenance?.expectedExpression;
-      if (origin?.kind==="ai") aiMark(caption,origin);
-      codeBlock(section,reading.expectedExpression);
-    }
-    link(t("完整 Lean 源码", "Full Lean source"), reading.module.replaceAll(".", "/")+".lean",section);
+  function leanField(dl, reading) {
+    const component = reading.component;
+    const types = reading.candidateContextType ? [reading.type] :
+      component?.objectTypes?.length ? component.objectTypes : [component?.valueType || reading.type];
+    const unique = [...new Set(types.filter(Boolean))];
+    if (!unique.length) return;
+    const section = pair(dl,t("Lean 类型","Lean type"));
+    for (const type of unique) codeBlock(section,type);
   }
   function readingCard(r, parent, spans, editionValidity) {
     if (r.norm) {
@@ -233,7 +170,7 @@
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
     }
-    leanField(dl,r,spans);
+    leanField(dl,r);
   }
   const localRecords = new Map();
   // These are reviewer judgments, not an automated NormVerify result.
