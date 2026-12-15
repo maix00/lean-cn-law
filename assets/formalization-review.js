@@ -113,19 +113,23 @@
     const section=pair(dl,"Lean");
     if (reading.component) {
       const c=reading.component;
+      const types=reading.candidateContextType
+        ? [reading.type].filter(Boolean)
+        : [...new Set(c.objectTypes?.length ? c.objectTypes : [c.valueType].filter(Boolean))];
+      if (types.length) {
+        leanCaption(section,t("Lean 类型","Lean type"));
+        for (const type of types) codeBlock(section,type);
+      }
+      if (reading.candidateContextType) {
+        leanCaption(section,t("解释适用域","Interpretation domain"));
+        codeBlock(section,reading.candidateContextType);
+      }
       leanCaption(section,t("共同法源绑定","Shared source binding"));
       codeBlock(section,c.binding);
       leanCaption(section,t("映射声明","Mapping declaration"));
       codeBlock(section,c.mapping);
       leanCaption(section,t("映射值","Mapped value"));
       codeBlock(section,reading.expectedExpression);
-      if (reading.candidateContextType) {
-        leanCaption(section,t("解释适用域的 Lean 类型","Lean type of the interpretation domain"));
-        codeBlock(section,reading.candidateContextType);
-      } else if (c.objectTypes?.length) {
-        leanCaption(section,t("成分的 Lean 类型","Lean types of the components"));
-        for (const type of c.objectTypes) codeBlock(section,type);
-      }
       if (c.objectDefinitions?.length) {
         leanCaption(section,t("定义来源","Definition sources"));
         for (const definition of c.objectDefinitions) {
@@ -137,8 +141,6 @@
           if (definition.auxiliary) el("p",definition.auxiliary,line);
         }
       }
-      leanCaption(section,t("表示的 Lean 类型","Lean type of the representation"));
-      codeBlock(section,c.valueType);
       const path=reading.module.replaceAll(".","/")+".lean";
       if (reading.modelRevision) el("a",t("完整 Lean 源码","Full Lean source"),section).href=
         "https://github.com/lean-cn-law/lean-cn-law/blob/"+reading.modelRevision+"/"+path;
@@ -160,8 +162,12 @@
         }
       }
     }
-    leanCaption(section,t("声明与类型","Declaration and type"));
-    codeBlock(section,[reading.declaration,reading.type].filter(Boolean).join(" : "));
+    if (reading.type) {
+      leanCaption(section,t("Lean 类型","Lean type"));
+      codeBlock(section,reading.type);
+    }
+    leanCaption(section,t("声明","Declaration"));
+    codeBlock(section,reading.declaration);
     if (reading.expectedExpression) {
       const caption=leanCaption(section,t("期望值","Expected value"));
       const origin=reading.fieldProvenance?.expectedExpression;
