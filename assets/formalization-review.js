@@ -197,17 +197,43 @@
       pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,true);
     }
     if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,true);
-    if (r.scopeNote) pair(dl,t("适用范围","Scope"),r.scopeNote,true);
+    if (r.scopeNote || r.scopeFacets?.length) {
+      const scope = pair(dl,t("适用范围","Scope"),r.scopeNote || null,true);
+      if (r.scopeFacets?.length) {
+        const list = el("ul",null,scope);
+        for (const {label,description} of r.scopeFacets) {
+          const item = el("li",null,list);
+          el("strong",label,item);
+          item.append(document.createTextNode(`：${description}`));
+        }
+      }
+    }
     const source = r.source;
     if (r.modelReview?.category==="unverified-quotation") {
       el("blockquote",source?.quotation,pair(dl,t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)")));
     }
     const methods={literal:t("文义","Textual"),systematic:t("体系","Systematic"),
       purposive:t("目的","Purposive"),historical:t("历史","Historical"),constitutional:t("宪法","Constitutional")};
+    const scopeEffects = {
+      restricted:t("限缩","Restricted"), expanded:t("扩张","Expanded"), unchanged:t("不变","Unchanged")
+    };
+    const candidateStatuses = {
+      activeAuthoritative:t("有权规范已确认","Confirmed by an authoritative source"),
+      admissibleOpen:t("仍属可接受的候选","Open admissible interpretation"),
+      unverified:t("待复核","Pending review"),
+      supersededByAuthority:t("已被有权规范取代","Superseded by an authoritative source"),
+      counterfactual:t("反事实或修法方案","Counterfactual or draft amendment")
+    };
+    const scopeEffect = scopeEffects[r.scopeEffect];
+    const candidateStatus = candidateStatuses[r.candidateStatus];
     const roles={relatedProvision:t("关联条文","Related provision"),companionNorm:t("配套规范","Companion norm"),
       authoritativeInterpretation:t("有权解释","Authoritative interpretation"),historicalText:t("历史文本","Historical text")};
     if (r.methods?.length || r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
       pair(dl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "),true);
+    }
+    if (scopeEffect) pair(dl,t("范围效果","Effect on scope"),scopeEffect);
+    if (candidateStatus) pair(dl,t("采纳状态","Acceptance status"),candidateStatus);
+    if (r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
       for (const [name,list] of [[t("建模假设","Model assumptions"),r.assumptions],
           [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts]]) {
         if (!list?.length) continue;
