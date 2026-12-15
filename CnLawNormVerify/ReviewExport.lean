@@ -35,6 +35,12 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
   let term ← Meta.mkAppM ``LegalModel.reading #[value]
   let reading ← Meta.evalExpr (Reading SourceText) (← Meta.inferType term) term
   let typeDoc ← Meta.ppExpr modelType
+  let candidateType ← Meta.whnf modelType
+  let candidateContext : Option String ←
+    if candidateType.isAppOf ``CnLaw.Interpretation.Candidate then do
+      let doc ← Meta.ppExpr candidateType.getAppArgs[0]!
+      pure (some doc.pretty)
+    else pure none
   let expected ← Meta.mkAppM ``LegalModel.expected #[value]
   let expectedDoc ← Meta.ppExpr (← Meta.whnf expected)
   let question := s!"固定版原文是否支持现有读法「{reading.conclusion}」？请核对判断范围及适用条件。"
@@ -49,7 +55,7 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
     ("supportingDetails", toJson (reading.supporting.map fun basis => Json.mkObj [
       ("source", sourceJson basis.source), ("role", toJson (roleLabel basis.role)),
       ("scopeNote", toJson basis.scopeNote)])),
-    ("type", toJson typeDoc.pretty), ("expectedExpression", toJson expectedDoc.pretty),
+    ("type", toJson typeDoc.pretty), ("candidateContextType", toJson candidateContext), ("expectedExpression", toJson expectedDoc.pretty),
     ("reviewQuestion", toJson question)]
 
 private unsafe def mappingEntriesJson (decl : Name) : MetaM (List Json) := do

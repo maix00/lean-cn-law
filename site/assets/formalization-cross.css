@@ -63,3 +63,28 @@
 #cross-review #formalization-review .fr-term[data-kind=qualifier] {background:#f4ebdd;color:#654717}
 #cross-review #formalization-review .fr-term:is([data-kind=modification],[data-kind=coordination],[data-kind=punctuation]) {background:#f0f1f3;color:#43454a}
 #cross-review #formalization-review .fr-term:is([data-kind=system],[data-kind=ideology]) {background:#f1e9f8;color:#52396c}
+
+/* Competing readings share one source hit and independent review points. */
+.fr-term.fr-competing {
+  position: relative;
+  margin-inline-end: 0.45em;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.22em;
+}
+.fr-term.fr-competing > .fr-competing-count {
+  position: absolute;
+  inset-block-start: -0.55em;
+  inset-inline-end: -0.5em;
+  min-inline-size: 1.25em;
+  block-size: 1.25em;
+  border-radius: 50%;
+  background: #293c62;
+  color: #fff;
+  font: 600 0.66em/1.25 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+#model { overflow-anchor: none; }
+
+body { min-height: var(--fr-retained-page-height, 100vh); }

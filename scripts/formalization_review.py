@@ -170,7 +170,10 @@ def display_readings(reading, paragraphs, models=None):
                 option = models.get(name)
                 if not option or option["source"] != source or "Candidate" not in option["type"]:
                     raise ValueError(f"Interpretation {name} is not a compiled candidate with the same source")
-                options.append(dict(option, component=component, modelRevision=reading.get("modelRevision"),
+                context_type = option.get("candidateContextType")
+                option_component = dict(component, valueType=option["type"],
+                                        objectTypes=[context_type] if context_type else [])
+                options.append(dict(option, component=option_component, modelRevision=reading.get("modelRevision"),
                                     anchors=[dict(anchor, mapping=name, values=[option["expectedExpression"]])],
                                     interpretationLabel=option["conclusion"]))
             cards[-1]["alternatives"] = options
