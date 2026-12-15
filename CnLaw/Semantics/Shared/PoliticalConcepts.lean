@@ -12,12 +12,12 @@ open CnLaw.Organization
 
 @[legal_auxiliary "政治思想的共享概念，不断言任何国家奉行特定主义"]
 inductive Ideology where
-  | socialism
+  | socialism | socialismWithChineseCharacteristics
   deriving DecidableEq, Repr
 
 @[legal_auxiliary "政治制度的共享概念，不规定任何国家实行何种制度"]
 inductive PoliticalSystem where
-  | peoplesDemocraticDictatorship
+  | peoplesDemocraticDictatorship | socialistSystem
   deriving DecidableEq, Repr
 
 @[legal_auxiliary "人的集合的概念分类，不认定其成员或机构身份"]

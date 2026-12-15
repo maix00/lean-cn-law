@@ -20,15 +20,6 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 
 @[legal_model] def communistPartyId : OrgId := ⟨"cn-cpc"⟩
 
-@[legal_model] def communistPartyIdentity : LegalModel OrgId :=
-  ⟨{ source := constitutionFamily.source .amended2018 1 "2" "社会主义制度是中华人民共和国的根本制度。中国共产党领导是中国特色社会主义最本质的特征。禁止任何组织或者个人破坏社会主义制度。"
-     methods := [.literal]
-     conclusion := "本款明确中国共产党的政治组织身份及领导原则。"
-     scopeNote := "名称和原则的建模不自动产生任何具体国家机关的法定职权。" }, communistPartyId⟩
-
-@[legal_model, legal_organization] def communistPartyNames : IdentityNames communistPartyIdentity :=
-  ⟨["中国共产党"], by decide, by decide, by decide, false, []⟩
-
 /-! ## 序言第10、6段：具名统一战线组织和历史叙述中的人民解放军 -/
 
 /-- 序言中的具名组织身份；历史或政治性叙述不形式化为个别强制权限。 -/
@@ -259,27 +250,124 @@ example : decodeStateNatureStatement
 example : decodeStateNatureStatement
     "是工农联盟领导的、以工人阶级为基础的人民民主专政的社会主义国家" = none := by decide
 
+@[legal_model, legal_non_action] inductive FundamentalSystemSubject where
+  | organization | person deriving DecidableEq
+
+@[legal_model, legal_non_action] inductive Article1Paragraph2Statement where
+  | fundamentalSystem (system : PoliticalSystem) (state : OrgId)
+  | essentialCharacteristic (leader : OrgId) (act : Action) (tradition : Ideology)
+  | prohibition (subjects : List FundamentalSystemSubject) (act : Action) (target : PoliticalSystem)
+  deriving DecidableEq
+
+@[legal_model, legal_non_action] inductive Article1Paragraph2Component where
+  | system (value : PoliticalSystem)
+  | organization (id : OrgId)
+  | ideology (value : Ideology)
+  | action (value : Action)
+  | subjectClass (value : FundamentalSystemSubject)
+  | predication (statement : Article1Paragraph2Statement)
+  | possessive (state : OrgId) (statement : Article1Paragraph2Statement)
+  | fundamentalRole (statement : Article1Paragraph2Statement)
+  | essentialDegree (statement : Article1Paragraph2Statement)
+  | characteristicRole (statement : Article1Paragraph2Statement)
+  | universalScope (subjects : List FundamentalSystemSubject)
+  | disjunction (left right : FundamentalSystemSubject)
+  | prohibitiveForce (statement : Article1Paragraph2Statement)
+  | sentenceEnd
+  deriving DecidableEq
+
+private def socialistFundamentalReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
+  {
+    source := constitutionFamily.source .amended2018 1 "2" "社会主义制度是中华人民共和国的根本制度。"
+    methods := [.literal],conclusion := "社会主义制度为国家根本制度。"
+    scopeNote := "制度性质为宪法规范表述，不定义任何具体组织或制裁。" }
+
+private def partyLeadershipReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
+  {
+    source := constitutionFamily.source .amended2018 1 "2" "中国共产党领导是中国特色社会主义最本质的特征。"
+    methods := [.literal],conclusion := "中国共产党领导是中国特色社会主义最本质的特征。"
+    scopeNote := "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。" }
+
+private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
+  {
+    source := constitutionFamily.source .amended2018 1 "2" "禁止任何组织或者个人破坏社会主义制度。"
+    methods := [.literal],conclusion := "任何组织或者个人均不得破坏社会主义制度。"
+    scopeNote := "是否构成具体破坏及法律责任须另依法源认定。"
+    externalFacts := ["具体行为及适用法律的破坏行为认定。"] }
+
+@[legal_model] def fundamentalSystemStatement : LegalModel Article1Paragraph2Statement :=
+  ⟨socialistFundamentalReading, .fundamentalSystem .socialistSystem prcOrgId⟩
+
+@[legal_model] def partyLeadershipStatement : LegalModel Article1Paragraph2Statement :=
+  ⟨partyLeadershipReading, .essentialCharacteristic communistPartyId .lead .socialismWithChineseCharacteristics⟩
+
+@[legal_model] def fundamentalSystemProhibition : LegalModel Article1Paragraph2Statement :=
+  ⟨systemProhibitionReading,
+    .prohibition [.organization, .person] .undermine .socialistSystem⟩
+
+@[legal_model] def fundamentalSystemComponents :
+    OrderedSourceMapping fundamentalSystemStatement Article1Paragraph2Component :=
+  { components := [
+    ⟨"社会主义制度", "system", "本句主语是制度对象，不是第一款中的主义对象。", .system .socialistSystem⟩,
+    ⟨"是", "relation", "断定制度在该国的地位，不是设立机构。", .predication fundamentalSystemStatement.expected⟩,
+    ⟨"中华人民共和国", "organization", "复用第1款的国家身份。", .organization prcOrgId⟩,
+    ⟨"的", "modification", "将根本制度的归属限定为同一国家。", .possessive prcOrgId fundamentalSystemStatement.expected⟩,
+    ⟨"根本制度", "qualifier", "标记制度的根本地位，不增加另一制度。", .fundamentalRole fundamentalSystemStatement.expected⟩,
+    ⟨"。", "punctuation", "结束制度地位陈述。", .sentenceEnd⟩] }
+
+@[legal_model] def partyLeadershipComponents :
+    OrderedSourceMapping partyLeadershipStatement Article1Paragraph2Component :=
+  { components := [
+    ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .organization communistPartyId⟩,
+    ⟨"领导", "action", "标记领导动作；本句不列具体职权。", .action .lead⟩,
+    ⟨"是", "relation", "把该领导关系标记为后述思想体系的特征。", .predication partyLeadershipStatement.expected⟩,
+    ⟨"中国特色社会主义", "ideology", "特征所归属的对象，不等同于泛指社会主义。", .ideology .socialismWithChineseCharacteristics⟩,
+    ⟨"最本质", "qualifier", "对特征的定性限定，不转成数值门槛。", .essentialDegree partyLeadershipStatement.expected⟩,
+    ⟨"的", "modification", "把最本质这一限定接到特征上。", .essentialDegree partyLeadershipStatement.expected⟩,
+    ⟨"特征", "relation", "明确领导在该思想体系中的特征关系。", .characteristicRole partyLeadershipStatement.expected⟩,
+    ⟨"。", "punctuation", "结束特征陈述。", .sentenceEnd⟩] }
+
+@[legal_model] def fundamentalSystemProhibitionComponents :
+    OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2Component :=
+  { components := [
+    ⟨"禁止", "modality", "禁止的对象是后述行为，不是禁止组织或个人本身。", .prohibitiveForce fundamentalSystemProhibition.expected⟩,
+    ⟨"任何", "quantifier", "覆盖组织与个人两类主体中的任一主体。", .universalScope [.organization, .person]⟩,
+    ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .subjectClass .organization⟩,
+    ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .disjunction .organization .person⟩,
+    ⟨"个人", "subject", "与组织并列的主体类别。", .subjectClass .person⟩,
+    ⟨"破坏", "action", "禁止的动作；具体事实是否构成破坏须另核。", .action .undermine⟩,
+    ⟨"社会主义制度", "system", "被保护的制度对象，与本款首句相同。", .system .socialistSystem⟩,
+    ⟨"。", "punctuation", "结束禁止规范。", .sentenceEnd⟩] }
+
 @[legal_model] def socialistFundamentalSystem : LegalModel (List StatePrinciple) :=
-  ⟨{ source := constitutionFamily.source .amended2018 1 "2" "社会主义制度是中华人民共和国的根本制度。"
-     methods := [.literal],conclusion := "社会主义制度为国家根本制度。"
-     scopeNote := "制度性质为宪法规范表述，不定义任何具体组织或制裁。" },
-    [.socialistFundamentalSystem]⟩
+  ⟨fundamentalSystemStatement.reading,
+    match fundamentalSystemStatement.expected with
+    | .fundamentalSystem .. => [.socialistFundamentalSystem]
+    | _ => []⟩
 
 @[legal_model] def socialistFundamentalSystemMapping : EnumerationMapping socialistFundamentalSystem :=
-  { entries := [("社会主义制度是中华人民共和国的根本制度",[.socialistFundamentalSystem])] }
+  { entries := [(String.join (fundamentalSystemComponents.components.dropLast.map SourceComponent.text),
+    socialistFundamentalSystem.expected)] }
 
 @[norm_projection] def socialistFundamentalSystemProjection : EnumerationProjection socialistFundamentalSystem :=
   { relation := .composition,actor := "社会主义制度",prerequisites := []
     decode := fun text => socialistFundamentalSystemMapping.decode ("社会主义制度" ++ text) }
 
+@[legal_model] def communistPartyIdentity : LegalModel OrgId :=
+  ⟨partyLeadershipStatement.reading, communistPartyId⟩
+
+@[legal_model, legal_organization] def communistPartyNames : IdentityNames communistPartyIdentity :=
+  ⟨["中国共产党"], by decide, by decide, by decide, false, []⟩
+
 @[legal_model] def partyLeadershipPrinciple : LegalModel (List StatePrinciple) :=
-  ⟨{ source := constitutionFamily.source .amended2018 1 "2" "中国共产党领导是中国特色社会主义最本质的特征。"
-     methods := [.literal],conclusion := "明示中国共产党领导这一宪法原则。"
-     scopeNote := "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。" },
-    [.partyLeadershipCharacteristic communistPartyId]⟩
+  ⟨partyLeadershipStatement.reading,
+    match partyLeadershipStatement.expected with
+    | .essentialCharacteristic id _ _ => [.partyLeadershipCharacteristic id]
+    | _ => []⟩
 
 @[legal_model] def partyLeadershipPrincipleMapping : EnumerationMapping partyLeadershipPrinciple :=
-  { entries := [("中国共产党领导是中国特色社会主义最本质的特征",[.partyLeadershipCharacteristic communistPartyId])] }
+  { entries := [(String.join (partyLeadershipComponents.components.dropLast.map SourceComponent.text),
+    partyLeadershipPrinciple.expected)] }
 
 @[legal_model, legal_organization_use] def partyLeadershipPrincipleRefs :
     OrganizationReferences partyLeadershipPrincipleMapping :=
@@ -291,28 +379,57 @@ example : decodeStateNatureStatement
   { relation := .composition,actor := "中国共产党领导",prerequisites := []
     decode := fun text => partyLeadershipPrincipleMapping.decode ("中国共产党领导" ++ text) }
 
-@[legal_model, legal_non_action] inductive FundamentalSystemSubject where
-  | organization | person deriving DecidableEq
-
 /-- 第1条第二款的禁止适用于任意组织或者个人。何谓具体破坏行为
 须有适用解释和事实，缺证时不认定发生违法。 -/
 @[legal_model] def fundamentalSystemProhibitedConduct (disruptsSystem : FactStatus) := disruptsSystem
 
 @[legal_model] def fundamentalSystemProhibitionBinding : LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := constitutionFamily.source .amended2018 1 "2" "禁止任何组织或者个人破坏社会主义制度。"
-     methods := [.literal],conclusion := "任何组织或者个人均不得破坏社会主义制度。"
-     scopeNote := "是否构成具体破坏及法律责任须另依法源认定。"
-     externalFacts := ["具体行为及适用法律的破坏行为认定。"] },fundamentalSystemProhibitedConduct⟩
+  ⟨fundamentalSystemProhibition.reading,fundamentalSystemProhibitedConduct⟩
 
 @[legal_model] def fundamentalSystemSubjects : LegalModel (List FundamentalSystemSubject) :=
-  ⟨fundamentalSystemProhibitionBinding.reading,[.organization,.person]⟩
+  ⟨fundamentalSystemProhibition.reading,
+    match fundamentalSystemProhibition.expected with
+    | .prohibition subjects _ _ => subjects
+    | _ => []⟩
 
 @[legal_model] def fundamentalSystemSubjectsMapping : EnumerationMapping fundamentalSystemSubjects :=
-  { entries := [("禁止任何组织或者个人破坏社会主义制度",[.organization,.person])] }
+  { entries := [(String.join (fundamentalSystemProhibitionComponents.components.dropLast.map SourceComponent.text),
+    fundamentalSystemSubjects.expected)] }
 
 @[norm_projection] def fundamentalSystemSubjectsProjection : EnumerationProjection fundamentalSystemSubjects :=
   { relation := .prohibition,focus := .subject "禁止破坏社会主义制度",prerequisites := [],auditModelOmissions := true
     decode := fun text => fundamentalSystemSubjectsMapping.decode ("禁止" ++ text ++ "破坏社会主义制度") }
+
+/-! ### 第1条第2款：同一制度的根本地位、领导特征与禁止破坏 -/
+
+/-- 三句各自有明确的指向；不能把思想与制度、领导特征与授权混为一谈。 -/
+@[legal_model] def fundamentalSystemProhibitionApplies (subject : FundamentalSystemSubject)
+    (action : Action) (target : PoliticalSystem) (conduct : FactStatus) : FactStatus :=
+  match fundamentalSystemProhibition.expected with
+  | .prohibition subjects prohibited protectedSystem =>
+    if subjects.contains subject && action == prohibited && target == protectedSystem then conduct else .negated
+  | _ => .negated
+
+@[legal_model] def fundamentalSystemApplicability :
+    LegalModel (FundamentalSystemSubject → Action → PoliticalSystem → FactStatus → FactStatus) :=
+  ⟨fundamentalSystemProhibition.reading, fundamentalSystemProhibitionApplies⟩
+
+example : fundamentalSystemProhibitionApplies .organization .undermine .socialistSystem .established =
+    .established := by decide
+example : fundamentalSystemProhibitionApplies .person .undermine .socialistSystem .established =
+    .established := by decide
+example : socialistFundamentalSystemProjection.decode "是中华人民共和国的制度" = none := by decide
+example : partyLeadershipPrincipleProjection.decode "是中国特色社会主义的特征" = none := by decide
+example : fundamentalSystemSubjectsProjection.decode "任何组织" = none := by decide
+
+example : fundamentalSystemProhibitionApplies .organization .undermine .socialistSystem .undetermined =
+    .undetermined := by decide
+example : fundamentalSystemProhibitionApplies .person .undermine .socialistSystem .undetermined =
+    .undetermined := by decide
+example : fundamentalSystemProhibitionApplies .person .lead .socialistSystem .undetermined =
+    .negated := by decide
+example : fundamentalSystemProhibitionApplies .person .undermine .peoplesDemocraticDictatorship .undetermined =
+    .negated := by decide
 
 @[legal_model] def popularSovereigntyPrinciple : LegalModel (List StatePrinciple) :=
   ⟨{ source := constitutionFamily.source .amended2018 2 "1" "中华人民共和国的一切权力属于人民。"
