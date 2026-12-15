@@ -28,6 +28,8 @@
 #cross-review #formalization-review .fr-term[data-kind=whole-model] {background:#eef0f3;color:#383b40}
 #cross-review #formalization-review .fr-term[data-kind=whole-model].fr-disputed {background:#ffe1be;color:#5c2a00}
 #cross-review .fr-native-review{display:none!important}
+#cross-review #cr-open-editor[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+#cross-review #cr-export{display:none!important}
 #cross-review #cr-content:has(#formalization-review) :is(#cr-stats,#cr-pitfalls,#cr-models,.cr-claim){display:none!important}
 #cross-review #formalization-review .fr-object-card {cursor:pointer;overflow-wrap:anywhere}
 #cross-review #formalization-review .fr-distribution:not([hidden]) {padding:10px 12px;background:var(--cr-band);border:1px solid var(--cr-line);border-radius:7px;margin-block:8px}
@@ -40,4 +42,5 @@
 #formalization-editor textarea{min-height:60px}
 
 #cross-review #cr-editor[open] {overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 64px);scrollbar-gutter:stable}
+#cross-review #cr-editor {max-width:100%}
 #cross-review #cr-editor[open] #formalization-editor {padding-bottom:28px}

@@ -24,6 +24,17 @@
   };
   const models = $("model"), statute = $("statute"), select = $("provision");
   let objectView = "semantics";
+  let selectedReview = null;
+  const headerReview = $("cr-open-editor");
+  const setReviewTarget = open => {
+    selectedReview = open;
+    if (headerReview) headerReview.setAttribute("aria-disabled", String(!open));
+  };
+  if (headerReview) {
+    headerReview.querySelector("span").textContent = t("我的复核", "My review");
+    headerReview.onclick = () => selectedReview?.();
+    $("cr-editor").setAttribute("aria-label", t("我的复核", "My review"));
+  }
   const describe = name => ({
     OrgType: t("机构类型", "organization type"), OrgId: t("机构标识", "organization identity"),
     TerritoryRecord: t("辖区记录", "territory record"), TerritoryId: t("辖区标识", "territory identity"),
@@ -273,13 +284,14 @@
     return panel;
     };
     const label=reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model");
+    let panel = null;
     const open = () => {
-      if (!right && card.querySelector(".fr-inline-review")) return;
+      setReviewTarget(open);
       onSelect();
-      const panel=buildReview();
+      if (!panel || (!right && !panel.isConnected)) panel=buildReview();
       panel.open=true;
       if (!right) { panel.classList.add("fr-inline-review"); card.append(panel); return; }
-      right.replaceChildren(panel);
+      if (!panel.isConnected) right.replaceChildren(panel);
       const dialog=$("cr-editor");
       if (!dialog.open) {
         if (matchMedia("(min-width: 1200px)").matches) dialog.open=true;
@@ -289,9 +301,12 @@
     };
     button(label,card,open).className="fr-review-action";
     if (right) card.addEventListener("click", event => {
-      if (event.target.closest("a,button,details,input,select,textarea,label") || window.getSelection()?.toString()) return;
+      const selection=window.getSelection();
+      if (event.target.closest("a,button,details,input,select,textarea,label") ||
+          (selection?.toString() && card.contains(selection.anchorNode))) return;
       open();
     });
+    return open;
   }
   function markLocalDisagreements(group) {
     const disputed = new Set();
@@ -313,6 +328,7 @@
     }
   }
   function resetReview() {
+    setReviewTarget(null);
     const editor = $("formalization-editor");
     if (editor) editor.textContent = t("请选择一个对象进行复核。", "Select an object to review.");
   }
@@ -387,8 +403,11 @@
       }
       readingCard(reading, card);
       const selection = spans[0] || reading.modelReview || reading.anchors[0];
-      if (selection) reviewEditor(group, selection, card, reading,
-        ()=>distribution(summary,group,[[reading,spans]]));
+      if (selection) {
+        const open = reviewEditor(group, selection, card, reading,
+          ()=>distribution(summary,group,[[reading,spans]]));
+        if (open && pressed) setReviewTarget(open);
+      }
     }
     if (move && matchMedia("(max-width: 780px)").matches) models.scrollIntoView({block:"nearest"});
   }
