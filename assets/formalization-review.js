@@ -76,6 +76,22 @@
     const a = el("a", null, document.body); a.href = url; a.download = name;
     a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  function exportPacket(group, only=null) {
+    const questions = (group.reviewQuestions || []).filter(q => !only || q.manifest.id === only.q);
+    const packets = questions.map(q => {
+      const points = q.manifest.points.filter(p => !only || p.id === only.point);
+      const ids = new Set(points.map(p => p.id));
+      return {
+        question: {...q.question, group:"premises", choices:labels},
+        data: {edition:q.manifest.edition, groups:[[q.question],[],[],[]]},
+        manifest: {...q.manifest, points},
+        records: (localRecords.get(q.manifest.id)||[]).filter(r=>ids.has(r.point_id)),
+      };
+    });
+    const name = only ? "point-"+only.point : ["article",group.location.article,group.location.edition].join("-");
+    download(name+".json",JSON.stringify({schema:"formalization-review-export/1",demo:true,
+      source:group.location,packets},null,2),"application/json");
+  }
   function reviewEditor(group, span, card) {
     const q = (group.reviewQuestions || []).find(x => x.paragraph === span.paragraph);
     const point = q?.manifest.points.find(p => p.id === span.pointId);
@@ -110,6 +126,7 @@
       localRecords.set(m.id, rows);
       note.textContent=t("已暂存在本页，可导出；没有发送。","Saved in this page. You can export it; nothing was sent.");
     });
+    button(t("导出这一争点","Export this point"),panel,()=>exportPacket(group,{q:q.manifest.id,point:point.id}));
     button(t("下载争点清单","Download points"),panel,()=>download("points.json",JSON.stringify(q.manifest,null,2),"application/json"));
     button(t("下载题目","Download question"),panel,()=>
       download("questions.jsonl",JSON.stringify({ ...q.question, group:"premises", choices:labels })+"\n","application/x-ndjson"));
@@ -155,7 +172,10 @@
     for (const b of $("question-list").querySelectorAll("button")) b.setAttribute("aria-current",String(b.dataset.index===select.value));
     if (!g) { models.replaceChildren(); return; }
     const l = g.location;
-    el("h2", t("第", "Article ") + l.article + t("条", ""), statute);
+    const heading = el("div",null,statute);
+    heading.className="fr-section-head";
+    el("h2", t("第", "Article ") + l.article + t("条", ""), heading);
+    if ((g.reviewQuestions || []).length) button(t("导出本条","Export this article"),heading,()=>exportPacket(g));
     if (!g.source) {
       el("p", t("该版本暂无经校验原文。", "No verified source text for this edition."), statute);
     } else {

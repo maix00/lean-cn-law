@@ -3,7 +3,14 @@
 body{background:white;color:var(--ink);font:15px/1.6 var(--font);margin:0}
 a{color:var(--accent);text-underline-offset:.17em}
 .fr-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;min-height:57px;padding:8px clamp(12px,2vw,32px)}
-.fr-header h1{font-size:16px;margin:0;font-weight:670}
+.fr-brand,.fr-header nav,.fr-section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fr-brand>span{font-size:16px;font-weight:670;letter-spacing:-.3px}
+.fr-header h1{font-size:14px;margin:0;font-weight:500;color:var(--muted)}
+.fr-header h1::before{content:"/";margin-right:12px;color:#b6b6bf}
+.fr-header nav a{color:#515159;padding:4px 7px;min-height:32px}
+.fr-section-head{justify-content:space-between;margin-bottom:8px}
+.fr-section-head h2{margin:0}
+.fr-section-head button{font-size:13px;color:var(--accent)}
 #review-scope{padding:8px clamp(12px,2vw,32px);margin:0;background:var(--band);color:var(--muted)}
 .fr-columns{display:grid;grid-template-columns:clamp(180px,18vw,248px) minmax(0,1.25fr) minmax(0,1fr);min-height:calc(100vh - 96px)}
 .fr-columns>section,.fr-index{padding:clamp(12px,2vw,24px);min-width:0;overflow-wrap:anywhere;border-right:1px solid var(--line)}
@@ -17,9 +24,9 @@ button{cursor:pointer;padding:4px 8px}
 #question-list button{text-align:left;background:transparent;border-color:transparent}
 #question-list button:hover,#question-list [aria-current=true]{background:#e8edf3;color:#203c58}
 .fr-text{white-space:pre-wrap;line-height:1.9}
-.fr-term{border:0;border-radius:3px;border-bottom:2px solid #6593b4;background:#e8f0f7;color:#173b59;padding:0 1px}
-.fr-term[data-kind=organization]{border-color:#658971;background:#e8f3ea;color:#264b35}
-.fr-term[aria-pressed=true]{background:#ffe49a;border-color:#936617;color:#291e08}
+.fr-term{border:0;border-radius:3px;background:#e8f0f7;color:#173b59;padding:1px 3px;margin-inline:.18em;vertical-align:baseline;white-space:nowrap}
+.fr-term[data-kind=organization]{background:#e8f3ea;color:#264b35}
+.fr-term[aria-pressed=true]{background:#ffe49a;color:#291e08}
 :focus-visible{outline:2px solid #52525a;outline-offset:3px}
 dd{margin:0 0 .4rem}
 dt{font-weight:650;margin-top:.4rem}

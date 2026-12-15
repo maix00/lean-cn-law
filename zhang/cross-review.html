@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交叉复核工作台 · LEAN-CHINA-LAW</title>
+<style>:root {
+  color-scheme: light;
+  --cr-ink: #0d0d0f;
+  --cr-text: #252529;
+  --cr-muted: #686872;
+  --cr-line: #e7e7e9;
+  --cr-control: #d7d7da;
+  --cr-accent: #2e5c85;
+  --cr-band: #f7f7f8;
+  --cr-hover: #f1f1f3;
+  --cr-tree: clamp(248px, 20vw, 284px);
+  --cr-editor: clamp(332px, 25.5vw, 384px);
+  --cr-font: Figtree, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #fff; color: var(--cr-ink); font: 15px/1.6 var(--cr-font); }
+body:has(dialog:modal) { overflow: hidden; }
+#cross-review { min-height: 100vh; overflow-wrap: anywhere; }
+#cross-review :is(h1,h2,h3,p) { margin: 0; }
+#cross-review a { color: var(--cr-accent); text-underline-offset: .17em; }
+#cross-review :is(button,select,textarea,input) { font: inherit; }
+#cross-review :focus-visible { outline: 2px solid #52525a; outline-offset: 3px; }
+#cross-review :is(button,select,textarea), #cr-share-fallback, #cr-language {
+  color: var(--cr-text);
+  border: 1px solid var(--cr-control);
+  border-radius: 7px;
+  background: #fff;
+}
+#cross-review :is(button,summary,select) { cursor: pointer; }
+#cross-review button { min-height: 32px; border-color: transparent; padding: 4px 9px; }
+#cross-review button:hover:not(:disabled), #cross-review #cr-language:hover { background: var(--cr-hover); }
+#cross-review :disabled { opacity: .42; cursor: default; }
+#cross-review svg { flex: 0 0 auto; vertical-align: middle; }
+
+.cr-header, .cr-brand, .cr-tools, .cr-arrows, .cr-header button, .cr-arrows button,
+.cr-model-top button, .cr-drawer-head, #cr-language, .cr-tool {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cr-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  border-bottom: 1px solid var(--cr-line);
+  min-height: 57px;
+  padding: 9px clamp(12px, 2vw, 32px);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.cr-brand { gap: 13px; }
+.cr-brand > span { font-weight: 670; letter-spacing: -.3px; font-size: 16px; }
+.cr-brand h1 { font-size: 14px; font-weight: 500; color: var(--cr-muted); }
+.cr-brand h1::before { content: "/"; margin-right: 13px; color: #b6b6bf; }
+#cross-review .cr-tool, #cross-review #cr-language {
+  justify-content: center;
+  width: 34px;
+  min-height: 34px;
+  border: 0;
+  padding: 0;
+  text-decoration: none;
+  color: #515159;
+  font-size: 13px;
+}
+.cr-tool svg { width: 18px; height: 18px; }
+#cross-review #cr-open-editor, #cross-review #review-comment-save {
+  background: var(--cr-text);
+  color: white;
+  font-weight: 550;
+  padding-inline: 14px;
+}
+#cross-review #cr-open-editor { margin-left: 6px; }
+#cross-review #cr-open-editor:hover, #cross-review #review-comment-save:hover { background: var(--cr-ink); }
+#cr-main, #cross-review .cr-notice { width: min(760px, 100% - 40px); margin-inline: auto; }
+#cross-review .cr-notice { margin-top: 20px; padding: 10px 14px; border-radius: 8px; background: var(--cr-band); font-size: 14px; }
+#cr-main { padding: clamp(32px, 5vh, 68px) 0 40px; scroll-margin-top: 58px; }
+#cross-review dialog {
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  width: 360px;
+  border: 0;
+  border-right: 1px solid var(--cr-line);
+  padding: 20px 24px;
+  color: inherit;
+  overscroll-behavior: contain;
+  box-shadow: 0 8px 40px #1010190a;
+}
+#cross-review dialog::backdrop { background: #14141a24; }
+#cross-review #cr-editor { margin-left: auto; width: 420px; border: 0; border-left: 1px solid var(--cr-line); }
+.cr-drawer-head { justify-content: space-between; }
+#cr-close-editor { position: absolute; top: 20px; right: 16px; }
+.cr-list h2, .cr-model-top h3, #comments h2 { font-size: 18px; font-weight: 630; line-height: 1.4; }
+#cross-review select { display: block; width: 100%; min-width: 0; min-height: 38px; padding: 5px 10px; }
+#cr-batch { margin: 16px 0; font-size: 14px !important; }
+#cr-progress label { display: block; margin-bottom: 7px; color: var(--cr-muted); font-size: 13px; }
+#cr-progress progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 10px; background: var(--cr-line); overflow: hidden; }
+#cr-progress progress::-webkit-progress-bar { background: var(--cr-line); }
+#cr-progress progress::-webkit-progress-value { background: var(--cr-text); }
+#cr-progress progress::-moz-progress-bar { background: var(--cr-text); }
+.cr-filters, .cr-stats-switch { display: flex; padding: 3px; border-radius: 8px; background: var(--cr-hover); }
+.cr-filters { margin: 20px 0 12px; }
+html[lang="en"] .cr-filters { display: grid; grid-template-columns: 1fr 1.4fr; }
+.cr-filters button { flex: 1 1 auto; min-width: 0; }
+#cross-review :is(.cr-filters,.cr-stats-switch) button {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  min-height: 28px;
+  font-size: 13px;
+  color: var(--cr-muted);
+}
+#cross-review :is(.cr-filters,.cr-stats-switch) button[aria-pressed="true"] {
+  color: var(--cr-ink);
+  font-weight: 600;
+  background: white;
+  box-shadow: 0 1px 3px #1010181a;
+}
+#cr-list { display: grid; gap: 10px; }
+#cr-list summary, #cr-pitfalls > summary {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 580;
+  list-style: none;
+  padding: 6px 0;
+  font-size: 14px;
+}
+#cr-list summary::-webkit-details-marker, #cr-pitfalls > summary::-webkit-details-marker { display: none; }
+#cr-list summary svg, #cr-pitfalls > summary svg { color: var(--cr-muted); }
+#cr-list details:not([open]) > summary svg, #cr-pitfalls:not([open]) > summary svg { transform: rotate(-90deg); }
+#cr-list summary small { margin-left: auto; margin-right: 7px; color: var(--cr-muted); font-weight: 400; }
+.cr-law { margin: 3px 0 4px 14px; }
+#cr-list .cr-law summary { font-size: 13px; font-weight: 500; color: #48484f; }
+#cr-list summary:hover { background: var(--cr-hover); border-radius: 6px; }
+#cross-review .cr-question {
+  width: calc(100% - 14px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 2px 0 2px 14px;
+  padding: 8px 10px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+}
+#cross-review .cr-question[aria-current="true"] { background: #e9e9ec; }
+.cr-question strong { width: 100%; font-weight: 600; }
+.cr-subject {
+  width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #4a4a50;
+}
+.cr-question-status { display: inline-flex; gap: 6px; color: var(--cr-muted); font-size: 12px; }
+.cr-dot { flex: 0 0 auto; display: inline-block; width: 6px; height: 6px; border-radius: 50%; align-self: center; background: #92929c; }
+.cr-green { background: #347b53; }
+.cr-amber { background: #ba8036; }
+.cr-red { background: #ac5156; }
+.cr-empty { margin: 1rem 0 !important; color: var(--cr-muted); }
+.cr-empty h2 { margin-bottom: 1em !important; }
+#cross-review .cr-empty button { margin-bottom: .65em; border-color: var(--cr-control); }
+
+.cr-question-top, .cr-model-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.cr-question-top > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.cr-law-title { margin-left: -.47em; color: #55555d; font-size: 15px; font-weight: 550; }
+#cross-review #cr-title { margin: 15px 0 0; font-size: clamp(22px, 2.15vw, 28px); font-weight: 650; line-height: 1.48; letter-spacing: -.025em; text-wrap: pretty; }
+.cr-question-top:not(:has(.cr-law-title:not([hidden]),.cr-demo)) { justify-content: flex-end; }
+.cr-question-top:has(nav[hidden]):not(:has(.cr-law-title:not([hidden]),.cr-demo)) { display: none; }
+.cr-demo { color: var(--cr-muted); background: var(--cr-hover); padding: 2px 8px; border-radius: 5px; font-size: 12px; }
+.cr-arrows { flex: 0 0 auto; font-size: 13px; }
+#cross-review .cr-arrows button { padding: 4px 6px; color: var(--cr-muted); white-space: nowrap; gap: 3px; }
+.cr-sides { margin-top: 18px; }
+#cross-review .cr-claim { margin: 12px 0 18px; color: #47474f; font-size: 15px; line-height: 1.75; }
+.cr-claim strong { margin-right: 10px; color: var(--cr-muted); font-weight: 450; font-size: 13px; }
+.cr-sides article + article { margin-top: 1em; }
+.cr-sides h3 { font-size: 16px; }
+#cr-main blockquote {
+  margin: 12px 0 10px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--cr-band);
+  font: 16px/1.85 var(--cr-font);
+  color: var(--cr-text);
+  white-space: pre-wrap;
+}
+.cr-citation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 15px;
+  color: var(--cr-muted);
+  font-size: 13px;
+}
+#cross-review .cr-citation a { text-decoration: none; }
+#cross-review .cr-citation a:hover { text-decoration: underline; }
+
+#cr-stats, #cr-pitfalls, .cr-models {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--cr-line);
+}
+#cr-stats { container-type: inline-size; font-variant-numeric: tabular-nums; }
+.cr-stats-head, .cr-summary, .cr-import-actions, #cr-stats-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+.cr-stats-head { justify-content: space-between; }
+#cr-stats-title { font-size: 18px; font-weight: 630; }
+.cr-stats-switch button span { margin-inline-start: 4px; }
+#cr-stats-chart { padding: 14px 0 10px; }
+.cr-sample { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#cr-stats-groups { color: var(--cr-muted); font-size: 14px; }
+#cross-review .cr-distribution-row {
+  display: grid;
+  grid-template-columns: minmax(9em, 1.5fr) 4fr 4em 4.3em 16px;
+  align-items: center;
+  text-align: start;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  border-radius: 5px;
+}
+.cr-bar { background: #ededf0; height: 7px; border-radius: 6px; overflow: hidden; }
+.cr-bar i { display: block; min-width: 1px; background: #595960; height: 100%; border-radius: inherit; }
+.cr-distribution-row svg { width: 16px; height: 16px; }
+.cr-distribution-row strong { text-align: end; font-weight: 600; }
+.cr-stats-count { text-align: end; }
+html[lang="en"] .cr-stats-count { font-size: .9em; }
+.cr-stats-count, .cr-distribution-row svg { color: var(--cr-muted); }
+#cross-review .cr-distribution-row[aria-expanded=true] { background: var(--cr-band); }
+.cr-distribution-row[aria-expanded=true] svg { transform: rotate(180deg); }
+#cr-stats-reasons { margin-bottom: 12px; }
+#cr-stats-reasons article { background: var(--cr-band); border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+#cr-stats-reasons article + article { margin-top: 8px; }
+#cr-stats-reasons p { margin-top: 4px; white-space: pre-wrap; }
+.cr-summary, #cr-stats-import { color: var(--cr-muted); font-size: 13px; }
+.cr-summary strong { display: flex; gap: 7px; align-items: center; font-weight: 500; color: var(--cr-text); }
+.cr-summary svg { width: 16px; height: 16px; }
+.cr-import-actions { flex: 1 1 auto; }
+.cr-import-actions span { margin-right: auto; }
+#cr-stats-import button { padding: 2px 3px; border: 0; color: var(--cr-text); }
+#cr-stats-feedback { order: 1; width: 100%; }
+#cr-stats-feedback:empty { display: none; }
+#cr-stats-import details[open] { width: 100%; }
+#cr-stats-import details[open] p { padding: 6px 0; }
+@container (max-width: 550px) {
+  #cross-review .cr-distribution-row {
+    grid-template-columns: minmax(0, 1fr) max-content 4.2em 16px;
+    gap: 6px;
+    padding: 9px 0;
+  }
+  .cr-bar { grid-area: 2 / 1 / 3 / -1; height: 5px; }
+  .cr-import-actions { display: contents; }
+  .cr-import-actions span { width: 100%; }
+  #cross-review .cr-stats-switch button { padding-inline: 7px; }
+}
+.cr-model-top { flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.cr-model-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; }
+#cross-review .cr-model-top #cr-toggle-models { flex-direction: row-reverse; color: var(--cr-muted); padding: 4px; white-space: nowrap; }
+#cross-review #cr-toggle-comparison { padding: 4px 10px; border-color: var(--cr-line); }
+#cross-review #cr-toggle-comparison[aria-expanded="true"] { background: var(--cr-hover); }
+.cr-model + .cr-model { border-top: 1px solid var(--cr-line); }
+.cr-model > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 52px;
+  padding: 10px 0;
+  list-style: none;
+  font-size: 14px;
+}
+.cr-model > summary:hover { background: var(--cr-band); }
+.cr-model > summary::-webkit-details-marker { display: none; }
+.cr-model strong { font-weight: 600; }
+.cr-model-role { color: var(--cr-muted); }
+.cr-model-judgement { display: inline-flex; gap: 7px; align-items: center; margin-left: auto; }
+.cr-chevron { line-height: 1; color: var(--cr-muted); }
+.cr-model[open] > summary .cr-chevron svg, #cr-toggle-models[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cr-model-fields { display: grid; gap: 10px; margin: 0; padding: 11px 16px 13px; }
+.cr-model-fields > div { display: grid; grid-template-columns: minmax(5.75rem, 7rem) minmax(0, 1fr); align-items: start; gap: 12px; }
+html[lang="zh-CN"] .cr-model-fields > div { grid-template-columns: 4.8rem minmax(0, 1fr); }
+.cr-model-fields dt { padding: 1px 0; color: var(--cr-muted); font-size: .92em; font-weight: 550; }
+.cr-model-fields dd { margin: 0; color: var(--cr-text); white-space: pre-wrap; }
+.cr-model-fields ul { margin: 0; padding-inline-start: 1.2em; }
+.cr-model-fields li + li { margin-top: .2em; }
+.cr-model-actions { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 0 16px 12px; }
+.cr-model-meta { min-width: 0; flex: 1 1 auto; font-size: .88em; color: var(--cr-muted); }
+#cross-review .cr-comment-opinion { padding: 3px 7px; color: var(--cr-text); font-size: .85em; }
+.cr-model-actions .cr-comment-opinion { flex: 0 1 auto; }
+.cr-model-meta .cr-model-fields { padding: 8px 0 0; }
+#cr-comparison { border: 1px solid var(--cr-control); border-radius: 9px; font-size: .94em; }
+.cr-compare-row {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 15%) repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--cr-line);
+}
+#cr-compare-fields .cr-compare-row:last-child { border-bottom: 0; }
+.cr-compare-field { padding: 8px 10px; background: var(--cr-band); font-weight: 650; }
+.cr-compare-cell { min-width: 0; padding: 8px 10px; border-left: 1px solid var(--cr-line); white-space: pre-wrap; }
+.cr-compare-head { border-radius: 9px 9px 0 0; background: var(--cr-band); }
+.cr-compare-head .cr-compare-field { border-radius: 9px 0 0 0; }
+.cr-compare-head label { color: var(--cr-muted); font-weight: 650; }
+#cross-review .cr-compare-head select { margin: 5px 0; min-height: 36px; }
+.cr-compare-opinion { display: grid; justify-items: start; gap: 3px; margin-top: 8px; }
+.cr-compare-empty { color: var(--cr-muted); }
+.cr-compare-judgement { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.cr-compare-mobile-name { display: none; }
+.cr-compare-cell ul { margin: 0; padding-inline-start: 1.15em; }
+.cr-compare-cell li + li { margin-top: .2em; }
+.cr-case { margin-top: 23px; padding-top: 15px; border-top: 1px solid var(--cr-line); }
+#cr-pitfalls { padding-top: 13px; margin-top: 20px; font-size: 14px; }
+#cr-pitfalls > summary { font-size: 15px; }
+#cr-pitfalls + .cr-models { margin-top: 13px; padding-top: 18px; }
+#cr-pitfalls h4 { margin: 14px 0 5px; font-size: 14px; }
+#cr-pitfalls ul { margin: 6px 0 12px; padding-left: 1.5em; }
+#cr-pitfalls :is(li,p) { color: var(--cr-text); margin: 5px 0; white-space: pre-wrap; }
+#cr-pitfall-content { line-height: 1.75; padding-bottom: 8px; }
+.cr-version { display: flex; flex-wrap: wrap; gap: 8px 15px; align-items: baseline; }
+.cr-version { margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--cr-line); color: var(--cr-muted); font-size: .86em; }
+.cr-version details { width: auto; max-width: 100%; }
+.cr-version summary { cursor: pointer; }
+.cr-version code { overflow-wrap: anywhere; }
+#cr-share, #cr-share-fallback { padding: 3px 9px; }
+#cr-share-fallback { flex-basis: 100%; }
+
+#comments { padding-top: 4px; }
+#cross-review .review-comment-header { display: flex; align-items: center; gap: 8px; margin: 0 36px 15px 0; }
+.review-comment-icon, .review-comment-icon svg, .review-comment-actions svg { flex: 0 0 auto; width: 21px; height: 21px; color: var(--cr-text); }
+.review-comment-intro { color: var(--cr-muted); font-size: .88em; margin: 0 0 16px !important; }
+.review-comment-form { display: grid; gap: 16px; }
+.review-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.review-choices label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 40px;
+  border: 1px solid var(--cr-line);
+  border-radius: 7px;
+  cursor: pointer;
+  padding: 8px;
+}
+.review-choices input { margin: 0; accent-color: var(--cr-text); flex: none; }
+.review-choices label:hover { background: var(--cr-band); }
+.review-choices label:has(:checked) { border-color: var(--cr-text); background: var(--cr-hover); font-weight: 600; }
+.review-choices:has(label:nth-child(5)) { grid-template-columns: 1fr; }
+
+.review-comment-field { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+label.review-comment-field, .review-comment-field > legend { font-weight: 600; font-size: 14px; }
+#review-comment-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 9px 10px; background: var(--cr-band); border-radius: 7px; }
+#review-comment-context { flex: 1 1 135px; min-width: 0; font-size: 14px; }
+#review-comment-model { display: block; font-size: 13px; color: var(--cr-muted); }
+#cross-review #review-comment-return { font-size: 14px; color: var(--cr-accent); border-color: var(--cr-line); }
+#comments .review-comment-field textarea { font-size: 15px; font-weight: 400; }
+.review-comment-field > legend { padding: 0; margin-bottom: 6px; }
+#comments textarea { display: block; width: 100%; min-height: 86px; padding: 9px 11px; resize: vertical; }
+#comments textarea::placeholder { font-size: 14px; font-weight: 400; }
+.review-comment-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.review-comment-tag { position: relative; cursor: pointer; }
+.review-comment-tag input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.review-comment-tag span { display: block; font-size: 13px; padding: 5px 6px; border: 1px solid var(--cr-line); border-radius: 7px; }
+.review-comment-tag input:checked + span { background: var(--cr-hover); color: var(--cr-ink); border-color: var(--cr-text); }
+.review-comment-tag input:focus-visible + span { outline: 2px solid #52525a; outline-offset: 2px; }
+.review-comment-actions { display: grid; gap: 10px; margin-top: 4px; }
+#cross-review .review-comment-actions button { min-height: 43px; padding: 8px 10px; font-weight: 690 !important; }
+#review-comment-copy { display: flex; gap: 9px; align-items: center; justify-content: center; }
+.review-comment-status { margin-top: 8px !important; min-height: 1.4em; color: var(--cr-muted); }
+.review-comment-source { display: inline-block; margin-top: 8px; }
+
+@media (min-width: 1000px) {
+  #cross-review #cr-queue {
+    position: fixed;
+    top: 57px;
+    height: calc(100dvh - 57px);
+    width: var(--cr-tree);
+    background: var(--cr-band);
+    padding: 18px 14px;
+    box-shadow: none;
+    scrollbar-width: thin;
+  }
+  #cr-queue[open] + .cr-reading { margin-left: var(--cr-tree); }
+  #cr-queue .cr-drawer-head h2 { font-size: 16px; margin-left: 7px; }
+  #cross-review .cr-filters button { padding-inline: 5px; }
+  #cr-list { margin-top: 18px; }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  body:has(#cr-editor[open]) #cr-queue { visibility: hidden; }
+  body:has(#cr-editor[open]) #cr-queue + .cr-reading { margin-left: 0; }
+  body:has(#cr-editor[open]) #cr-main { margin-left: max(32px, (100% - 1180px) / 2); width: min(760px, 100% - 484px); }
+  #cross-review #cr-editor::backdrop { background: #14141a09; }
+}
+@media (min-width: 1200px) {
+  #cross-review #cr-editor {
+    position: fixed;
+    top: 57px;
+    height: calc(100dvh - 57px);
+    width: var(--cr-editor);
+    padding: 20px;
+    box-shadow: none;
+    scrollbar-width: thin;
+  }
+  .cr-reading:has(+ #cr-editor[open]) { margin-right: var(--cr-editor); }
+  #cr-main, #cross-review .cr-notice { width: min(760px, 100% - 64px); }
+  #cr-main { padding-top: 30px; }
+}
+@media (max-width: 760px) {
+  .cr-header { padding: 9px 12px; }
+  .cr-brand > span, .cr-brand h1::before { display: none; }
+  .cr-brand { gap: 3px; }
+  .cr-brand h1 { font-size: 15px; font-weight: 600; color: var(--cr-ink); }
+  .cr-tools { gap: 1px; }
+  #cross-review #cr-open-editor { padding-inline: 9px; }
+  #cross-review #cr-open-editor svg { display: none; }
+  #cross-review dialog { padding-inline: 18px; }
+  #comments .review-comment-field textarea { font-size: 16px; }
+  .cr-question-top { flex-wrap: wrap; }
+  #cross-review .cr-claim { font-size: 16px; margin-bottom: 14px; }
+  #cr-main blockquote { font-size: 15px; padding-left: 12px; }
+  #cr-stats, .cr-models { margin-top: 22px; padding-top: 18px; }
+  .cr-model > summary { gap: 7px; }
+  .cr-model-top h3, #cr-stats-title { font-size: 16px; }
+  .cr-model-tools { gap: 0; }
+  .cr-model-fields { padding-inline: 0; }
+  .cr-model-fields > div, html[lang="zh-CN"] .cr-model-fields > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .cr-model-fields dt { justify-self: start; }
+  .cr-model-actions { padding-inline: 10px; }
+  .cr-compare-row { grid-template-columns: minmax(0, 1fr); }
+  .cr-compare-head { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-compare-head .cr-compare-field { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .cr-compare-head .cr-compare-cell:nth-child(2) { border-left: 0; }
+  #cr-compare-fields .cr-compare-cell { border-left: 0; }
+  #cr-compare-fields .cr-compare-cell + .cr-compare-cell { border-top: 1px solid var(--cr-line); }
+  .cr-compare-mobile-name { display: block; color: var(--cr-accent); margin-bottom: 2px; }
+}
+@media (max-width: 360px) {
+  .cr-header { padding-inline: 6px; gap: 3px; }
+  #cross-review .cr-header .cr-tool, #cross-review #cr-language { width: 29px; }
+  #cross-review #cr-open-editor { margin-left: 1px; padding-inline: 6px; font-size: 13px; }
+  .cr-brand h1 { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<div id="cross-review"></div>
+<noscript>请启用 JavaScript 查看交叉复核批次。</noscript>
+<script type="application/json" id="cross-data">{"portable":true,"batches":[{"id":"demo-labor","demo":true,"questions":[{"aliases":[],"choices":{"depends":"取决于具体条件","no":"原文不支持","unknown":"材料不足","yes":"原文支持"},"dep":"社会法","edition":"8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f","evidence":{"files":["CnLaw/Semantics/Social/LaborContract/Basic.lean"],"sources":[["core_deep_audit","54190c21107c"]],"theorems":["CnLaw.Semantics.LaborContract.art14_interpretation_divergence"]},"example":"","group":"premises","headline":"保留两种旧解读的条件证明，作为历史对照","high":true,"id":"54190c21107c","issue":446,"key":"e38712583a2b5e365c04ccf9","other":[],"proof":"CnLaw/Semantics/Social/LaborContract/Basic.lean","question_url":"https://lean-cn-law.com/review.html#54190c21107c","quote":"连续订立二次固定期限劳动合同，且劳动者没有本法第三十九条和第四十条第一项、第二项规定的情形，续订劳动合同的。","summary":"保留两种旧解读的条件证明，作为历史对照。最高法2024年典型案例及法释〔2025〕12号第10、11条已回应主要续订场景；现行模型依施行日期和个案适用条件验证劳动者的请求。具体时际边界和救济仍须核实。见 #239。","support":["CnLaw.Semantics.LaborContract.art14_interpretation_divergence"],"title":"《劳动合同法》第十四条第二款第（三）项","url":""},{"aliases":[],"choices":{"depends":"取决于具体条件","no":"原文不支持","unknown":"材料不足","yes":"原文支持"},"date":"2013-07-01","dep":"社会法","edition":"8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f","evidence":{"files":["CnLaw/Findings/NationalAudit/Social.lean"],"sources":[["national_semantic_300","896a74238945"]],"theorems":["CnLaw.Findings.NationalAudit.Social.laborContract_art97_legacy_employee_sanction_vacuum","CnLaw.Findings.NationalAudit.Social.laborContract_art97_month_boundary","CnLaw.Findings.NationalAudit.Social.laborContract_art97_patched_restores_post_effective_window"]},"example":"甲2005年1月1日入职，一直未签书面合同，到2008年6月仍未签。按第97条第2款，甲应在2008年2月1日前补签。若未补签，第82条第1款要求支付二倍工资的区间是“自用工之日起超过一个月不满一年”，对应甲为2005年2月2日至2006年1月1日，全部在本法施行前，而新法不溯及既往，故甲可得二倍工资差额为0元；第14条第3款“自用工之日起满一年”视为订立无固定期限合同，对甲而言该“满一年”在2006年1月1日即已届满，同样落在施行前。对比乙2008年3月1日入职且未签合同：乙自2008年4月2日起至2009年2月28日可获约11个月二倍工资差额；而甲违反的正是同一条第97条第2款所定的一个月义务，却无任何法律后果。","group":"premises","headline":"第97条第2款补签义务与第82条窗口、第14条满一年节点如何衔接？","high":true,"id":"896a74238945","issue":446,"key":"0d1f30d6d0e6b1dbf5e8057a","line":254,"number":12,"objection":"第98条明定2008年1月1日施行。甲的二倍工资区间及满一年节点均在施行前，依不溯及原则不能适用第82条第1款、第14条第3款；第97条第2款仅设补签义务，未设逾期制裁，算例成立。","other":[],"proof":"CnLaw/Findings/NationalAudit/Social.lean","question_url":"https://lean-cn-law.com/review.html#896a74238945","quote":"本法施行前已建立劳动关系，尚未订立书面劳动合同的，应当自本法施行之日起一个月内订立。","summary":"按月模型中，用工始于2007年1月或更早，且仅在此范围内，第82条窗口内各月都早于2008年1月。2007年1月入职时，窗口末月为2007年12月，第14条满一年节点恰在2008年1月。更早入职时，满一年节点才严格早于施行月。具体日期、过渡规则和法律后果仍待复核。","theorems":["CnLaw.Findings.NationalAudit.Social.laborContract_art97_month_boundary","CnLaw.Findings.NationalAudit.Social.laborContract_art97_legacy_employee_sanction_vacuum","CnLaw.Findings.NationalAudit.Social.laborContract_art97_patched_restores_post_effective_window"],"title":"《劳动合同法》第97条","url":"https://github.com/lean-cn-law/lean-cn-law/blob/main/reports/national_300_semantic_audit/06_social.md#L158"},{"aliases":[],"choices":{"depends":"取决于具体条件","no":"原文不支持","unknown":"材料不足","yes":"原文支持"},"dep":"社会法","edition":"8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f","evidence":{"files":["CnLaw/Semantics/Social/LaborContract/Basic.lean"],"sources":[["core_deep_audit","bd47a752954c"]],"theorems":["CnLaw.Semantics.LaborContract.notice_pay_base_divergence"]},"example":"","group":"premises","headline":"定理比较第40条解除时的代通知金（实施条例第20条）与第47条第3款的经济补偿月工资","high":true,"id":"bd47a752954c","issue":446,"key":"cc0423deddbc8ac8716304c1","other":[],"proof":"CnLaw/Semantics/Social/LaborContract/Basic.lean","question_url":"https://lean-cn-law.com/review.html#bd47a752954c","quote":"用人单位依照劳动合同法第四十条的规定，选择额外支付劳动者一个月工资解除劳动合同的，其额外支付的工资应当按照该劳动者上一个月的工资标准确定。","summary":"定理比较第40条解除时的代通知金（实施条例第20条）与第47条第3款的经济补偿月工资。上月8,000元、此前11个月每月16,000元时，两种基数不同。两条分别规范不同给付；是否有实务错配及其成因仍待案例复核。","support":["CnLaw.Semantics.LaborContract.notice_pay_base_divergence"],"title":"《劳动合同法实施条例》第二十条","url":""}],"prompts":{"e38712583a2b5e365c04ccf9":"续订劳动合同时，过去的两种解释各以什么为前提？","0d1f30d6d0e6b1dbf5e8057a":"法律施行前已入职，补签期限和工作满一年怎么衔接？","cc0423deddbc8ac8716304c1":"代通知金和经济补偿，要按同一个工资标准算吗？"},"replay":{"annotations":[{"arguments":["可逐项比对引文中的订立次数、排除情形与续订。"],"assessment":"yes","counterexamples":[],"id":"54190c21107c","key":"e38712583a2b5e365c04ccf9","model":"模型 A","model_snapshot":null,"objections":[],"open_questions":[],"participant":"model-a","premises":["题面场景为连续订立两次固定期限劳动合同后考虑续订，且须核对引文列举的排除情形。"],"prompt_version":"demo-v1","reason":"题面引文确实把连续两次订立、列举的排除情形和续订写进同一项。作为历史条件对照，题面摘要有对应的文字依据。","role":"原文核对","round":1,"sources":["题面摘录《劳动合同法》第十四条第二款第（三）项。"]},{"arguments":[],"assessment":"depends","counterexamples":[],"id":"54190c21107c","key":"e38712583a2b5e365c04ccf9","model":"模型 B","model_snapshot":null,"objections":["两种旧解读的历史对照与现行个案判断需要分别提问。"],"open_questions":["该个案的续订事实与适用时点分别是什么？"],"participant":"model-b","premises":["沿用题面对历史解释与现行规则的区分。"],"prompt_version":"demo-v1","reason":"题面区分历史对照与现行口径。若用于判断具体续订请求，还要核对施行日期与个案适用条件。","role":"条件解释","round":1,"sources":["题面摘录《劳动合同法》第十四条第二款第（三）项及题面摘要。"]},{"arguments":[],"assessment":"yes","counterexamples":[],"id":"54190c21107c","key":"e38712583a2b5e365c04ccf9","model":"模型 C","model_snapshot":null,"objections":[],"open_questions":[],"participant":"model-c","premises":["此次判断限于历史对照场景。"],"prompt_version":"demo-v1","reason":"引文列出了两次固定期限合同、排除情形及续订。题面所附定理在劳动者请求续订、用人单位不同意的同一组事实下，分别按两种历史解释得出不同结果。","role":"反例检索","round":1,"sources":["题面摘录《劳动合同法》第十四条第二款第（三）项及题面摘要。","题面定理 CnLaw.Semantics.LaborContract.art14_interpretation_divergence。"]},{"arguments":[],"assessment":"yes","counterexamples":[],"id":"896a74238945","key":"0d1f30d6d0e6b1dbf5e8057a","model":"模型 A","model_snapshot":null,"objections":[],"open_questions":[],"participant":"model-a","premises":[],"prompt_version":"demo-v1","reason":"题面引文直接写明本法施行前已建立劳动关系、尚未书面订约与施行日起一个月内补签的关系。","role":"原文核对","round":1,"sources":["题面摘录《劳动合同法》第九十七条第二款。"]},{"arguments":[],"assessment":"yes","counterexamples":[],"id":"896a74238945","key":"0d1f30d6d0e6b1dbf5e8057a","model":"模型 B","model_snapshot":null,"objections":[],"open_questions":[],"participant":"model-b","premises":["本次仅核对引文明确列出的补签对象和期限。"],"prompt_version":"demo-v1","reason":"题面引文以施行日为补签期限起点，支持按题面区分既存劳动关系与施行后新增用工。","role":"条件解释","round":1,"sources":["题面摘录《劳动合同法》第九十七条第二款。"]},{"arguments":[],"assessment":"yes","counterexamples":[],"id":"896a74238945","key":"0d1f30d6d0e6b1dbf5e8057a","model":"模型 C","model_snapshot":null,"objections":[],"open_questions":[],"participant":"model-c","premises":[],"prompt_version":"demo-v1","reason":"题面引文列出施行前已建立劳动关系且未书面订约两个条件，足以支持题面所述的补签义务。","role":"反例检索","round":1,"sources":["题面摘录《劳动合同法》第九十七条第二款。"]},{"arguments":[],"assessment":"unknown","counterexamples":[],"id":"bd47a752954c","key":"cc0423deddbc8ac8716304c1","model":"模型 A","model_snapshot":null,"objections":[],"open_questions":["能否补齐题面引用的第四十七条第三款原文和版本？"],"participant":"model-a","premises":[],"prompt_version":"demo-v1","reason":"题面给出了代通知金的标准。还需核对题面提及的另一条引文，才能复核两类给付的完整计算口径。","role":"原文核对","round":1,"sources":["题面摘录《劳动合同法实施条例》第二十条。"]},{"arguments":[],"assessment":"unknown","counterexamples":[],"id":"bd47a752954c","key":"cc0423deddbc8ac8716304c1","model":"模型 B","model_snapshot":null,"objections":[],"open_questions":["是否有能核对到给付类型及工资证据的公开案例？"],"participant":"model-b","premises":[],"prompt_version":"demo-v1","reason":"题面所附定理验证了示例工资下两种基数的大小关系。要判断是否存在实务错配，还需核对实际案件中认定的给付类型和收入记录。","role":"条件解释","round":1,"sources":["题面摘要中的上月金额与此前十一月金额。","题面定理 CnLaw.Semantics.LaborContract.notice_pay_base_divergence。"]},{"arguments":[],"assessment":"unknown","counterexamples":[],"id":"bd47a752954c","key":"cc0423deddbc8ac8716304c1","model":"模型 C","model_snapshot":null,"objections":[],"open_questions":[],"participant":"model-c","premises":[],"prompt_version":"demo-v1","reason":"题面只给出一组用于比较的金额。还缺少可供核对的实务事实，无法判断示例中的差异是否引发争议。","role":"反例检索","round":1,"sources":[]}],"import_tool":"交叉审查（自报）","participants":["model-a","model-b","model-c"],"python":"3.12.10","round":1,"schema":"cross-review/1","sha256":{"annotations":"0882acd308d2e8aed8f6b3e8d6a9c53b5c2b8fdbcff0c09fb399e335548b48f9","questions":"feacd99fb8c31a7b644bec01affb6c0fcad265106d0e85009ebd4dbeaeac6abe","results":"e9a75fb7f64ee950921d4d75e302556ec751c461b52b43feba4b7138b839950e"}},"sha256":"2db3e9b3ae240461d4c75ea5c309dc6740d9a700bc9c0b273bb788cf3a36da4a"}],"stale":[],"source":"zaenzhang/lean-cn-law@db6c81725ce8aac7bc4b98248e04a279a890db74"}</script>
+<script>/* Human comments for the cross-review workbench. State lives in this page. */
+(() => {
+  "use strict";
+
+  const repo = "https://github.com/lean-cn-law/lean-cn-law/";
+  const reviewerId = Array.from(window.crypto.getRandomValues(new Uint8Array(16)),
+    byte => byte.toString(16).padStart(2, "0")).join("");
+  const textLimit = 10000;
+  const tagLabels = {
+    missing_premise: ["前提缺失", "Missing premise"],
+    wrong_source: ["法源有误", "Source error"],
+    reasoning_error: ["推理偏差", "Reasoning error"],
+    needs_evidence: ["需补材料", "More evidence"],
+  };
+  const englishChoices = {
+    yes: "Supported by the text",
+    no: "Unsupported by the text",
+    depends: "Depends on specific conditions",
+    duty: "Duty and corresponding liability",
+    exception: "General rule and exception",
+    separate: "Different circumstances",
+    compatible: "Can be complied with together",
+    priority: "An explicit priority rule applies",
+    conflict: "Potential conflict in the same circumstances",
+    model: "Reading or extraction error",
+    unknown: "Insufficient material",
+  };
+  const bubble = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H10l-6 4v-4h0a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M6 8h12 M6 12h8"/></svg>';
+  const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+
+  const questionKey = (batch, question) => JSON.stringify([batch.id, batch.sha256, question.id, question.key]);
+  const emptyDraft = () => ({ assessment: "", tags: [], reason: "", evidence: "" });
+  const contents = ({ assessment, tags, reason, evidence }) => ({ assessment, tags, reason, evidence });
+  const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+  function validContents({ assessment, tags, reason, evidence }, question) {
+    return typeof assessment === "string" && assessment !== "" && Object.hasOwn(question.choices, assessment) &&
+      Array.isArray(tags) && tags.length <= Object.keys(tagLabels).length &&
+      tags.every(tag => typeof tag === "string" && Object.hasOwn(tagLabels, tag)) &&
+      new Set(tags).size === tags.length &&
+      typeof reason === "string" && reason.length > 0 && reason.length <= textLimit && reason === reason.trim() &&
+      typeof evidence === "string" && evidence.length <= textLimit && evidence === evidence.trim();
+  }
+
+  function sourceURL(batch, question) {
+    if (batch.demo) return null;
+    if (question.sides) return repo + "discussions/1023#discussioncomment-20350745";
+    return /^[1-9][0-9]*$/.test(String(question.issue)) ? repo + "issues/" + question.issue : null;
+  }
+
+  function opinionMetadata(row) {
+    return {
+      participant: row.participant,
+      role: row.role,
+      model: row.model,
+      model_snapshot: row.model_snapshot ?? null,
+      prompt_version: row.prompt_version,
+    };
+  }
+
+  // Keep free text from creating Markdown structure, mentions, or issue references.
+  function plainMarkdown(value) {
+    return String(value ?? "").replaceAll("@", "＠").replace(/[\u202a-\u202e\u2066-\u2069]/g, "");
+  }
+
+  function inlineMarkdown(value) {
+    return plainMarkdown(value).replaceAll("#", "＃").replace(/[\r\n\u2028\u2029]+/g, " ")
+      .replace(/[\\`*_{}\[\]<>|~&!().:+=$-]/g, "\\$&");
+  }
+
+  function blockMarkdown(value) {
+    const body = plainMarkdown(value);
+    let ticks = 3;
+    let tildes = 3;
+    for (const [run] of body.matchAll(/`+|~+/g)) {
+      if (run[0] === "`") ticks = Math.max(ticks, run.length + 1);
+      else tildes = Math.max(tildes, run.length + 1);
+    }
+    const fence = ticks <= tildes ? "`".repeat(ticks) : "~".repeat(tildes);
+    return `${fence}\n${body}\n${fence}`;
+  }
+
+  function shortened(value) {
+    return value?.length > 160 ? `${value.slice(0, 159)}…` : value;
+  }
+
+  window.CrossComments = ({ en, onChange, modelRows, modelLabel }) => {
+    const t = (zh, english) => en ? english : zh;
+    const labelChoice = (key, label) => en ? englishChoices[key] ?? label : label;
+    const labelTag = key => t(...tagLabels[key]);
+    const savedMessage = t("已保存到当前页面。离开前请导出。", "Saved on this page. Export before leaving.");
+    const saved = new Map();
+    const drafts = new Map();
+    const selected = new Map();
+    let selectParticipant;
+    let revision = 0;
+    let exportedRevision = 0;
+    let lastExportRevision = 0;
+
+    function markdown(record, choices) {
+      const { batch, question, target } = record;
+      const line = (label, value) => `- **${label}**: ${inlineMarkdown(value)}`;
+      const modelLine = opinion => [opinion.participant, opinion.role, opinion.model,
+        opinion.model_snapshot, opinion.prompt_version].filter(Boolean).map(shortened).join(" / ");
+      const linkParams = new URLSearchParams({ batch: batch.id, q: question.id, v: batch.replay_sha256 });
+      const workbench = `https://lean-cn-law.com/${en ? "en/" : ""}cross-review.html#${linkParams}`;
+      const lines = [
+        `### ${t("交叉复核 · 人工评论", "Cross-review · Human comment")}`,
+        ...(batch.demo ? ["", `**${t("模拟示例。请勿发布到真实复核帖。", "Simulation. Do not post to a real review thread.")}**`] : []),
+        "",
+        line(t("题目", "Question"), `${shortened(question.title)} (${question.id})`),
+        ...(!batch.demo ? [`- [${t("交叉复核工作台原题", "Question in the cross-review workbench")}](${workbench})`] : []),
+        line(t("题目版本键", "Question version key"), question.key),
+        line(t("语料版本", "Corpus revision"), question.edition || t("未列明", "Unspecified")),
+        line(t("批次与轮次", "Batch and round"), `${batch.id} / ${batch.round}`),
+        line(t("回放 SHA-256", "Replay SHA-256"), batch.replay_sha256),
+        line(t("评论对象", "Comment target"), target.kind === "question"
+          ? t("整道题", "Whole question") : modelLine(target)),
+        ...(target.kind === "question" && target.participants.length > 8
+          ? [line(t("初审参与者人数", "Number of initial reviewers"), target.participants.length)] : []),
+        ...(target.kind === "question" ? target.participants.slice(0, 8).map(opinion =>
+          line(t("初审参与者", "Initial reviewer"), modelLine(opinion))) : []),
+        line(t("人工判断", "Human assessment"), `${labelChoice(record.assessment, choices[record.assessment])} (${record.assessment})`),
+        ...(record.tags.length ? [line(t("问题类型", "Issue types"), record.tags.map(labelTag).join(" / "))] : []),
+        "",
+        `**${t("复核理由", "Reasoning")}**`,
+        "",
+        blockMarkdown(record.reason),
+      ];
+      if (record.evidence) lines.push("", `**${t("依据或建议", "Evidence or suggestions")}**`, "", blockMarkdown(record.evidence));
+      return lines.join("\n");
+    }
+
+    function mount(container, batch, question) {
+      const key = questionKey(batch, question);
+      const choices = question.choices;
+      const replay = batch.replay;
+      const opinions = modelRows(batch, question).map(opinionMetadata);
+      const targets = new Map(opinions.map(opinion => [`participant:${opinion.participant}`, { kind: "participant", ...opinion }]));
+      targets.set("question", { kind: "question", participants: opinions });
+      const source = sourceURL(batch, question);
+
+      container.innerHTML = `
+        <h2 class="review-comment-header"><span class="review-comment-icon">${bubble}</span>${t("我的复核", "My review")}</h2>
+        ${batch.demo ? `<p class="review-comment-intro">${t("演示题，请勿发布到真实复核帖。", "Demo only. Do not post to a live review thread.")}</p>` : ""}
+        <form class="review-comment-form" id="review-comment-form">
+          <div id="review-comment-scope" hidden>
+            <div id="review-comment-context" aria-live="polite">
+              <strong id="review-comment-heading"></strong>
+              <span id="review-comment-model"></span>
+            </div>
+            <button type="button" id="review-comment-return">${t("返回整题", "Back to whole question")}</button>
+          </div>
+          <fieldset class="review-comment-field" id="review-comment-verdict">
+            <legend>${t("你的判断", "Your assessment")}</legend>
+            <div class="review-choices"></div>
+          </fieldset>
+          <label class="review-comment-field" for="review-comment-reason">${t("复核理由", "Reasoning")}
+            <textarea id="review-comment-reason" rows="3" maxlength="${textLimit}" required
+              placeholder="${t("哪句话支持你的判断？哪些条件会改变它？", "What supports your view? Which facts could change it?")}"></textarea>
+          </label>
+          <fieldset class="review-comment-field">
+            <legend>${t("问题类型（可多选）", "Issues (select any)")}</legend>
+            <div class="review-comment-tags">${Object.keys(tagLabels).map(tag =>
+              `<label class="review-comment-tag"><input type="checkbox" value="${tag}"><span>${labelTag(tag)}</span></label>`).join("")}</div>
+          </fieldset>
+          <label class="review-comment-field" for="review-comment-evidence">${t("依据或建议", "Evidence or suggestions")}
+            <textarea id="review-comment-evidence" rows="3" maxlength="${textLimit}"
+              placeholder="${t("请区分司法解释、具体裁判和实务观察。可附公开文号或案号。", "Distinguish judicial interpretations, individual rulings and practice observations. Add public references if available.")}"></textarea>
+          </label>
+          <div class="review-comment-actions">
+            <button type="submit" id="review-comment-save">${t("保存评论", "Save comment")}</button>
+            <button type="button" id="review-comment-copy">${copyIcon}${t("复制 GitHub 评论", "Copy GitHub comment")}</button>
+            ${source ? `<a class="review-comment-source" id="review-comment-source" target="_blank" rel="noopener noreferrer">${t("打开 GitHub 原帖", "Open original GitHub thread")}</a>` : ""}
+          </div>
+          <p class="review-comment-status" role="status" id="review-comment-status"></p>
+          <textarea class="review-comment-copyFallback" id="review-comment-copy-fallback" rows="7" readonly hidden
+            aria-label="${t("手动复制 Markdown", "Markdown to copy manually")}"></textarea>
+        </form>`;
+
+      const get = name => container.querySelector(`#review-comment-${name}`);
+      const form = get("form");
+      const scope = get("scope");
+      let target = selected.get(key) ?? "question";
+      if (!targets.has(target)) target = "question";
+      const verdict = get("verdict");
+      const reason = get("reason");
+      const evidence = get("evidence");
+      const status = get("status");
+      const fallback = get("copy-fallback");
+      const tags = [...form.querySelectorAll('input[type="checkbox"]')];
+      if (source) get("source").href = source;
+      const options = verdict.querySelector(".review-choices");
+      for (const choice of new Set([...Object.keys(englishChoices), ...Object.keys(choices)])) {
+        if (!Object.hasOwn(choices, choice)) continue;
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "assessment";
+        radio.value = choice;
+        radio.required = true;
+        label.append(radio, labelChoice(choice, choices[choice]));
+        options.append(label);
+      }
+
+      const selectedChoice = () => verdict.querySelector("input:checked")?.value ?? "";
+      let copyAttempt = 0;
+      const draftKey = () => JSON.stringify([key, target]);
+      const currentSaved = () => saved.get(key)?.get(target);
+      const savedFields = () => currentSaved() ? contents(currentSaved()) : emptyDraft();
+
+      function showStatus() {
+        status.textContent = drafts.has(draftKey()) ? t("有未保存的编辑。", "There are unsaved edits.")
+          : currentSaved() ? savedMessage : "";
+      }
+
+      function clearCopy() {
+        copyAttempt += 1;
+        fallback.value = "";
+        fallback.hidden = true;
+      }
+
+      function restore() {
+        const opinion = targets.get(target);
+        scope.dataset.target = target;
+        scope.hidden = opinion.kind === "question";
+        if (scope.hidden) {
+          verdict.removeAttribute("aria-describedby");
+        } else {
+          const label = modelLabel(opinions.findIndex(row => row.participant === opinion.participant));
+          get("heading").textContent = t(`正在评论${label} 的意见`, `Commenting on ${label}`);
+          get("model").textContent = `${shortened(opinion.participant)} · ${shortened(opinion.model)}`;
+          verdict.setAttribute("aria-describedby", "review-comment-context");
+        }
+        const values = drafts.get(draftKey()) ?? savedFields();
+        for (const radio of verdict.querySelectorAll("input")) radio.checked = radio.value === values.assessment;
+        reason.value = values.reason;
+        reason.setCustomValidity("");
+        evidence.value = values.evidence;
+        for (const tag of tags) tag.checked = values.tags.includes(tag.value);
+        clearCopy();
+        showStatus();
+      }
+
+      function values() {
+        return {
+          assessment: selectedChoice(),
+          tags: tags.filter(tag => tag.checked).map(tag => tag.value),
+          reason: reason.value,
+          evidence: evidence.value,
+        };
+      }
+
+      function makeRecord() {
+        reason.setCustomValidity(reason.value.trim() ? "" : t("请填写复核理由。", "Enter your reasoning."));
+        if (!form.reportValidity() || !Object.hasOwn(choices, selectedChoice())) return null;
+        return {
+          batch: { id: batch.id, demo: batch.demo, schema: replay.schema, round: replay.round, replay_sha256: batch.sha256 },
+          question: { id: question.id, key: question.key, edition: question.edition ?? null, title: question.title, source_url: source },
+          target: targets.get(target),
+          ...values(),
+          reason: reason.value.trim(),
+          evidence: evidence.value.trim(),
+        };
+      }
+
+      form.addEventListener("input", () => {
+        reason.setCustomValidity("");
+        const next = values();
+        if (same(next, savedFields())) drafts.delete(draftKey());
+        else drafts.set(draftKey(), next);
+        clearCopy();
+        showStatus();
+      });
+
+      function switchTarget(next) {
+        if (!targets.has(next)) return false;
+        if (next !== target) {
+          target = next;
+          selected.set(key, target);
+          restore();
+        }
+        return true;
+      }
+
+      selectParticipant = participant => switchTarget(`participant:${participant}`);
+      get("return").addEventListener("click", () => {
+        switchTarget("question");
+        (verdict.querySelector("input:checked") || verdict.querySelector("input"))?.focus();
+      });
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const record = makeRecord();
+        if (!record) return;
+        const changed = !same(contents(record), savedFields());
+        if (changed) {
+          if (!saved.has(key)) saved.set(key, new Map());
+          saved.get(key).set(target, record);
+          revision += 1;
+        }
+        drafts.delete(draftKey());
+        restore();
+        if (changed) onChange?.();
+      });
+
+      get("copy").addEventListener("click", async () => {
+        const record = makeRecord();
+        if (!record) return;
+        const comment = markdown(record, choices);
+        clearCopy();
+        const attempt = copyAttempt;
+        const stillCurrent = () => form.isConnected && copyAttempt === attempt;
+        try {
+          await navigator.clipboard.writeText(comment);
+          if (stillCurrent()) status.textContent = t("已复制 Markdown。请核对后自行粘贴。", "Markdown copied. Review it before pasting.");
+        } catch {
+          if (!stillCurrent()) return;
+          status.textContent = t("请手动复制下方全文。", "Copy the full text below manually.");
+          fallback.value = comment;
+          fallback.hidden = false;
+          fallback.focus();
+          fallback.select();
+        }
+      });
+      restore();
+    }
+
+    return {
+      mount,
+      selectParticipant: participant => selectParticipant?.(participant),
+      reviewerId,
+      tagLabel: labelTag,
+      validContents,
+      has: (batch, question) => saved.has(questionKey(batch, question)),
+      whole: (batch, question) => saved.get(questionKey(batch, question))?.get("question") ?? null,
+      exportAll() {
+        lastExportRevision = revision;
+        return {
+          schema: "cross-review-comments/1",
+          reviewer_id: reviewerId,
+          comments: [...saved.values()].flatMap(records => [...records.values()]),
+        };
+      },
+      markExported() { exportedRevision = lastExportRevision; },
+      dirty: () => drafts.size > 0 || exportedRevision !== revision,
+    };
+  };
+})();
+</script>
+<script>/* Imports saved whole-question human comments into the current page. */
+(() => {
+  "use strict";
+
+  const maxFiles = 24;
+  const maxFileBytes = 2 * 1024 * 1024;
+  const maxSelectionBytes = 8 * 1024 * 1024;
+  const maxComments = 1000;
+  const maxSources = 256;
+
+  const scope = (batch, question) => [batch.id, batch.demo, batch.replay.schema, batch.replay.round,
+    batch.sha256, question.id, question.key, question.edition ?? null];
+
+  function matchesScope(record, expected) {
+    const batch = record?.batch;
+    const question = record?.question;
+    const actual = [batch?.id, batch?.demo, batch?.schema, batch?.round, batch?.replay_sha256,
+      question?.id, question?.key, question?.edition];
+    return actual.every((value, index) => value === expected[index]);
+  }
+
+  function project(record, batch, question) {
+    return {
+      batch: {
+        id: batch.id,
+        demo: batch.demo,
+        schema: batch.replay.schema,
+        round: batch.replay.round,
+        replay_sha256: batch.sha256,
+      },
+      question: { id: question.id, key: question.key, edition: question.edition ?? null, title: question.title },
+      target: { kind: "question" },
+      assessment: record.assessment,
+      tags: [...record.tags].sort(),
+      reason: record.reason,
+      evidence: record.evidence,
+      local: false,
+    };
+  }
+
+  window.CrossRecords = ({ en, comments }) => {
+    const t = (zh, english) => en ? english : zh;
+    const imported = new Map();
+    const importStates = new Map();
+
+    return {
+      // The question panel may be remounted while File.text() is still pending.
+      importState(batch, question) {
+        const key = JSON.stringify(scope(batch, question));
+        if (!importStates.has(key)) importStates.set(key, { busy: false, message: "" });
+        return importStates.get(key);
+      },
+
+      rows(batch, question) {
+        const local = comments.whole(batch, question);
+        const external = imported.get(JSON.stringify(scope(batch, question)));
+        return [
+          ...(local ? [{ ...local, local: true }] : []),
+          ...(external ? [...external.values()].map(({ record }) => record) : []),
+        ];
+      },
+
+      async add(files, batch, question) {
+        if (!files.length) return t("未选择评论文件。", "No comment files selected.");
+        if (files.length > maxFiles) {
+          return t(`一次最多可选择 ${maxFiles} 个文件。`, `Select at most ${maxFiles} files at a time.`);
+        }
+        const selected = Array.from(files);
+        if (selected.reduce((total, file) => total + file.size, 0) > maxSelectionBytes) {
+          return t("一次所选文件的大小合计不得超过 8 MiB。", "Selected files must total at most 8 MiB.");
+        }
+
+        const expected = scope(batch, question);
+        const key = JSON.stringify(expected);
+        if (!imported.has(key)) imported.set(key, new Map());
+        const existing = imported.get(key);
+        const candidates = new Map();
+        const damagedSources = new Set();
+        const counts = { imported: 0, duplicates: 0, incompatible: 0, conflict: 0, damaged: 0, old: 0, limit: 0 };
+
+        for (const file of selected) {
+          if (file.size > maxFileBytes) {
+            counts.limit += 1;
+            continue;
+          }
+          let payload;
+          try {
+            payload = JSON.parse(await file.text());
+          } catch {
+            counts.damaged += 1;
+            continue;
+          }
+          if (payload?.schema !== "cross-review-comments/1") {
+            counts.incompatible += 1;
+            continue;
+          }
+          if (!Array.isArray(payload.comments)) {
+            counts.damaged += 1;
+            continue;
+          }
+          if (payload.comments.length > maxComments) {
+            counts.limit += 1;
+            continue;
+          }
+          if (!Object.hasOwn(payload, "reviewer_id")) {
+            counts.old += 1;
+            continue;
+          }
+          const id = payload.reviewer_id;
+          if (typeof id !== "string" || id.length !== 32 || !/^[0-9a-f]{32}$/.test(id)) {
+            counts.damaged += 1;
+            continue;
+          }
+
+          const records = payload.comments.filter(record =>
+            matchesScope(record, expected) && record?.target?.kind !== "participant");
+          if (!records.length) {
+            counts.incompatible += 1;
+            continue;
+          }
+          const [record] = records;
+          if (records.length !== 1 || record.target?.kind !== "question" || !comments.validContents(record, question)) {
+            counts.damaged += 1;
+            damagedSources.add(id);
+            continue;
+          }
+          if (id === comments.reviewerId) {
+            counts.duplicates += 1;
+            continue;
+          }
+
+          const normalized = project(record, batch, question);
+          const signature = JSON.stringify([normalized.assessment, normalized.tags, normalized.reason, normalized.evidence]);
+          if (!candidates.has(id)) candidates.set(id, []);
+          candidates.get(id).push({ record: normalized, signature });
+        }
+
+        if (imported.get(key) !== existing) {
+          return t("已清空本题导入，本次读取已取消。", "The imports for this question were cleared and this import was cancelled.");
+        }
+        for (const [id, entries] of candidates) {
+          if (damagedSources.has(id)) continue;
+          const first = entries[0];
+          const prior = existing.get(id);
+          if (entries.some(entry => entry.signature !== first.signature) || (prior && prior.signature !== first.signature)) {
+            counts.conflict += 1;
+          } else if (prior) {
+            counts.duplicates += entries.length;
+          } else if (existing.size >= maxSources) {
+            counts.limit += entries.length;
+          } else {
+            existing.set(id, first);
+            counts.imported += 1;
+            counts.duplicates += entries.length - 1;
+          }
+        }
+
+        return [
+          t(`已导入 ${counts.imported} 条整题意见。`, `Imported ${counts.imported} whole-question comments.`),
+          counts.duplicates && t(`跳过 ${counts.duplicates} 份重复文件或本页导出。`,
+            `Skipped ${counts.duplicates} duplicate files or exports from this page.`),
+          counts.incompatible && t(`${counts.incompatible} 份文件版本不匹配或没有本题的整题意见。`,
+            `${counts.incompatible} files had an incompatible version or no whole-question comment for this question.`),
+          counts.conflict && t(`${counts.conflict} 个来源存在修订冲突。若要替换，请清空本题导入后只导入所需版本。`,
+            `${counts.conflict} sources had conflicting revisions. To replace a record, clear this question's imports and import only the intended revision.`),
+          counts.damaged && t(`${counts.damaged} 份文件损坏，或包含无效及多条同源的整题记录。`,
+            `${counts.damaged} files were damaged or contained invalid or multiple whole-question records from one source.`),
+          counts.old && t(`${counts.old} 份文件缺少来源码，请从工作台重新导出。`,
+            `${counts.old} files lacked a source code. Export them again from the workbench.`),
+          counts.limit && t(`${counts.limit} 份文件超出导入上限。单个文件最多 2 MiB、${maxComments} 条记录，每题最多 ${maxSources} 个外部来源。`,
+            `${counts.limit} files exceeded import limits. Each file may contain up to 2 MiB and ${maxComments} records, and each question can hold ${maxSources} imported sources.`),
+        ].filter(Boolean).join(" ");
+      },
+
+      clear(batch, question) {
+        imported.delete(JSON.stringify(scope(batch, question)));
+      },
+    };
+  };
+})();
+</script>
+<script>/* Two separate samples for this exact question. Neither is a judicial outcome. */
+(() => {
+  "use strict";
+
+  function share(count, total) {
+    const value = 100 * count / total;
+    // Keep minority shares visible even with very large model rosters.
+    if (value < 0.1) return "<0.1%";
+    if (value > 99.9 && count < total) return ">99.9%";
+    return Number(value.toFixed(1)) + "%";
+  }
+
+  window.CrossStats = (root, { batch, question, rows, records, t, esc, judgement, summary, icons, onRecordsChange }) => {
+    const state = records.importState(batch, question);
+    let human = false;
+    let selected = null;
+    const find = id => root.querySelector("#cr-stats-" + id);
+    root.innerHTML = `
+      <div class="cr-stats-head">
+        <h3 id="cr-stats-title">${t("判断分布", "Assessment breakdown")}</h3>
+        <div class="cr-stats-switch" role="group" aria-labelledby="cr-stats-title">
+          <button type="button" id="cr-stats-model">${t("模型初审", "Models")} <span>${rows.length}</span></button>
+          <button type="button" id="cr-stats-human">${t("人工复核", "Human reviews")} <span></span></button>
+        </div>
+      </div>
+      <div id="cr-stats-chart">
+        <span class="cr-sample"><strong id="cr-stats-total"></strong> <span id="cr-stats-unit"></span></span>
+        <div id="cr-stats-groups"></div>
+      </div>
+      <div id="cr-stats-reasons" hidden></div>
+      <div id="cr-stats-model-note">${summary}</div>
+      <div id="cr-stats-import" hidden>
+        <div class="cr-import-actions">
+          <span>${t("按整题评论统计，不代表裁判比例。", "Whole-question reviews only. Not a court outcome rate.")}</span>
+          <input type="file" id="cr-stats-files" accept=".json,application/json" multiple hidden>
+          <button type="button" id="cr-stats-add">${t("导入评论 JSON", "Import comment files")}</button>
+          <button type="button" id="cr-stats-clear" title="${t("仅清除本题导入", "Only clear imports for this question")}">${t("清除导入", "Clear imports")}</button>
+        </div>
+        <p id="cr-stats-feedback" role="status"></p>
+        <details><summary>${t("统计口径", "How reviews are counted")}</summary>
+          <p>${t("同版整题评论按页面来源码去重。重新打开页面会换码，记录数不等于人数。清除仅移除本题导入。", "One whole-question review per page ID for this version. IDs reset on reload and do not establish identity. Clearing removes only this question’s imports.")}</p>
+        </details>
+      </div>`;
+
+    const groups = find("groups");
+    const reasons = find("reasons");
+    const files = find("files");
+    const modelTab = find("model");
+    const humanTab = find("human");
+
+    function showReasons(sample) {
+      for (const button of groups.querySelectorAll("button")) {
+        button.setAttribute("aria-expanded", String(button.dataset.choice === selected));
+      }
+      reasons.hidden = selected === null;
+      reasons.replaceChildren();
+      if (reasons.hidden) return;
+      const field = (name, value) => value ? '<p><b>' + name + '</b> ' + esc(value) + '</p>' : "";
+      reasons.innerHTML = sample.map((row, i) => {
+        if (row.assessment !== selected) return "";
+        const who = human
+          ? (row.local ? t("本页已保存", "Saved here") : t("导入记录 ", "Imported record ") + (i + 1))
+          : row.participant + " · " + row.model;
+        const evidence = human ? row.evidence : row.sources?.join("\n");
+        return '<article><strong>' + esc(who) + '</strong><p>' + esc(row.reason) + '</p>' +
+          (human ? "" : field(t("异议", "Objection"), row.objections?.join("\n")) +
+            field(t("反例", "Counterexample"), row.counterexamples?.join("\n"))) +
+          field(t("依据", "Evidence"), evidence) + '</article>';
+      }).join("");
+    }
+
+    function draw() {
+      const reviews = records.rows(batch, question);
+      const sample = human ? reviews : rows;
+      const total = sample.length;
+      const counts = new Map();
+      for (const row of sample) counts.set(row.assessment, (counts.get(row.assessment) || 0) + 1);
+      if (!counts.has(selected)) selected = null;
+      humanTab.querySelector("span").textContent = reviews.length;
+      modelTab.setAttribute("aria-pressed", String(!human));
+      humanTab.setAttribute("aria-pressed", String(human));
+      find("total").textContent = total;
+      find("unit").textContent = human ? t("份记录", "reviews") : t("份意见", "opinions");
+      find("model-note").hidden = human;
+      find("import").hidden = !human;
+      find("clear").hidden = !reviews.some(row => !row.local);
+      find("add").disabled = find("clear").disabled = state.busy;
+      find("feedback").textContent = state.message;
+
+      groups.innerHTML = Array.from(counts, ([choice, count]) => {
+        const label = judgement(question, { assessment: choice });
+        return '<button class="cr-distribution-row" type="button" data-choice="' + esc(choice) +
+          '" aria-controls="cr-stats-reasons" title="' + t("展开理由与依据", "Show reasons and evidence") + '">' +
+          '<span>' + esc(label) + '</span><span class="cr-bar" aria-hidden="true"><i style="width:' +
+          (100 * count / total) + '%"></i></span>' +
+          '<span class="cr-stats-count">' + count + t(" 份", " / " + total) + '</span><strong>' +
+          esc(share(count, total)) + '</strong>' + icons.down + '</button>';
+      }).join("");
+      if (!total) groups.textContent = human
+        ? t("暂无整题复核。保存对整道题的判断，或导入其他复核者的评论。", "No whole-question reviews yet. Save one here or import comment files.")
+        : t("暂无模型意见", "No model annotations");
+      groups.onclick = event => {
+        const btn = event.target.closest("button[data-choice]");
+        if (!btn) return;
+        selected = selected === btn.dataset.choice ? null : btn.dataset.choice;
+        showReasons(sample);
+      };
+      showReasons(sample);
+    }
+
+    function switchTo(next) {
+      if (next === human) return;
+      human = next;
+      selected = null;
+      draw();
+    }
+    modelTab.onclick = () => switchTo(false);
+    humanTab.onclick = () => switchTo(true);
+    find("add").onclick = () => files.click();
+    files.onchange = async () => {
+      if (state.busy || !files.files.length) return;
+      const picked = [...files.files];
+      files.value = "";
+      state.busy = true;
+      state.message = t("正在核对本题版本…", "Checking this version…");
+      draw();
+      try {
+        state.message = await records.add(picked, batch, question);
+      } catch {
+        state.message = t("导入未完成，请检查文件后重试。", "Import incomplete. Check the files and try again.");
+      } finally {
+        state.busy = false;
+        onRecordsChange();
+      }
+    };
+    find("clear").onclick = () => {
+      records.clear(batch, question);
+      state.message = t("已清除本题的外部记录。", "Cleared imported records for this question.");
+      onRecordsChange();
+      find("add").focus();
+    };
+    draw();
+    return draw;
+  };
+})();
+</script>
+<script>/* One navigation order for the field tree and the previous/next buttons. */
+(() => {
+  "use strict";
+
+  window.CrossTree = ({ panel, trigger, list, t, esc, icons }) => {
+    const wide = matchMedia("(min-width: 1000px)");
+    const folded = new Set();
+    let lastSelected;
+    let pinned = true;
+
+    function sync() {
+      trigger.setAttribute("aria-expanded", String(panel.open));
+      trigger.setAttribute("aria-label", panel.open ? t("收起问题树", "Hide questions") : t("打开问题树", "Show questions"));
+      trigger.title = trigger.getAttribute("aria-label");
+    }
+    function layout() {
+      panel.close();
+      if (wide.matches && pinned) panel.open = true;
+      sync();
+    }
+    function close() {
+      if (wide.matches) pinned = false;
+      panel.close();
+      trigger.focus({ preventScroll: true });
+      sync();
+    }
+    trigger.onclick = () => {
+      if (panel.open) return close();
+      if (wide.matches) {
+        pinned = true;
+        panel.show();
+      } else {
+        panel.showModal();
+      }
+      sync();
+    };
+    panel.querySelector("#cr-close-queue").onclick = close;
+    panel.addEventListener("close", sync);
+    wide.addEventListener("change", layout);
+    layout();
+
+    function group(rows) {
+      const fields = new Map();
+      for (const row of rows) {
+        const { dep, title } = row.question;
+        const field = dep?.trim() || t("未分类", "Unclassified");
+        const name = /^《([^》]+)》/.exec(title || "")?.[1];
+        const law = name || t("其他题目", "Other questions");
+        if (!fields.has(field)) fields.set(field, new Map());
+        const laws = fields.get(field);
+        if (!laws.has(law)) laws.set(law, []);
+        laws.get(law).push(row);
+      }
+      return fields;
+    }
+
+    function render(rows, current, version, leaf) {
+      // A file import can finish while the reviewer is navigating the open tree.
+      const focused = list.contains(document.activeElement) ? document.activeElement : null;
+      const path = focused?.closest("details")?.dataset.path;
+      const id = focused?.dataset.question;
+      // Read the current DOM before replacing it, including toggles in this same event loop.
+      for (const node of list.querySelectorAll("details")) {
+        if (node.open) folded.delete(node.dataset.path);
+        else folded.add(node.dataset.path);
+      }
+      const selected = current && version + "/" + current.id;
+      const changed = selected !== lastSelected;
+      lastSelected = selected;
+      const branch = (kind, path, count, children) => {
+        const key = JSON.stringify([version, ...path]);
+        return '<details class="cr-' + kind + '" data-path="' + esc(key) + '"' +
+          (folded.has(key) ? "" : " open") + '><summary>' + icons.down + '<span>' +
+          esc(path.at(-1)) + '</span><small>' + count + '</small></summary>' + children + '</details>';
+      };
+      const ordered = [];
+      list.innerHTML = Array.from(group(rows), ([field, laws]) => {
+        const start = ordered.length;
+        const children = Array.from(laws, ([law, items]) => {
+          ordered.push(...items);
+          return branch("law", [field, law], items.length, items.map(leaf).join(""));
+        }).join("");
+        return branch("field", [field], ordered.length - start, children);
+      }).join("") || (current ? '<p class="cr-empty">' + t("没有符合筛选的题目。", "No questions match this filter.") + '</p>' : "");
+
+      const active = list.querySelector('[aria-current="true"]');
+      if (changed && active) {
+        active.closest(".cr-field").open = active.closest(".cr-law").open = true;
+        if (panel.open) active.scrollIntoView({ block: "nearest" });
+      }
+      if (focused && panel.open) {
+        const replacement = id ? list.querySelector('[data-question="' + CSS.escape(id) + '"]') :
+          list.querySelector('[data-path="' + CSS.escape(path) + '"] > summary');
+        const target = replacement?.getClientRects().length ? replacement : panel.querySelector("#cr-close-queue");
+        target.focus({ preventScroll: true });
+      }
+      return ordered;
+    }
+
+    return { render, afterSelection() { if (!wide.matches) panel.close(); } };
+  };
+})();
+</script>
+<script>/* Existing question evidence and review leads for one question and result version. */
+(() => {
+  "use strict";
+
+  const repo = "https://github.com/lean-cn-law/lean-cn-law/";
+  // Match the source form used by review_ledger and build_review, with ASCII GitHub anchors.
+  const sourcePattern = /^(?:issues|pull|discussions)\/[1-9]\d*(?:#[\w-]+)?(?![\s\S])/;
+  const note = value => typeof value === "string" ? value.trim() : "";
+
+  function validSource(link) {
+    return link && typeof link.source === "string" && sourcePattern.test(link.source);
+  }
+
+  window.CrossPitfalls = ({ question, rows, reviews, comments, t, esc, safeLink }) => {
+    const section = (title, items) => items.length
+      ? '<h4>' + title + '</h4><ul>' + items.map(item => '<li>' + item + '</li>').join("") + '</ul>'
+      : "";
+    const item = (label, value) => '<strong>' + label + '</strong> ' + esc(value);
+    const publicEvidence = {
+      claim: t("认领时的提示", "Claim note"),
+      work: t("相关专题", "Related work"),
+      opinion: t("公开意见", "Public opinion"),
+      objection: t("公开异议", "Public objection"),
+      self: t("作者自查", "Author's check"),
+      independent: t("独立法学复核", "Independent legal review"),
+      adopted: t("维护者采纳", "Maintainer adoption"),
+      reopened: t("重新复核", "Reopened"),
+      revision: t("模型修订", "Model revision"),
+      decision: t("复核处置", "Review disposition"),
+    };
+    const existing = [
+      [t("现有异议", "Existing objection"), question.objection],
+      [t("题包说明", "Question notes"), question.summary],
+      [t("题包算例", "Example in the question"), question.example],
+    ].filter(([, value]) => note(value)).map(([label, value]) => item(label, value));
+
+    if (/^CnLaw(?:National)?\/(?:[A-Za-z0-9_]+\/)*[A-Za-z0-9_]+\.lean$/.test(note(question.proof))) {
+      const symbol = note(question.theorems?.[0]);
+      const line = Number.isSafeInteger(question.line) && question.line > 0 ? "#L" + question.line : "";
+      existing.push(safeLink(repo + "blob/main/" + note(question.proof) + line,
+        t("主干证明文件", "Proof file on main")) + (symbol ? ' <code>' + esc(symbol) + '</code>' : ""));
+    }
+
+    for (const link of Array.isArray(question.links) ? question.links : []) {
+      if (!validSource(link) || !Object.hasOwn(publicEvidence, link.kind)) continue;
+      const body = [...new Set([note(link.note), note(link.reason)].filter(Boolean))].map(esc).join(" · ");
+      const reviewer = note(link.reviewer);
+      const edition = note(link.edition);
+      const versionLabel = edition && edition !== question.edition
+        ? t("其他语料版本", "Different corpus edition")
+        : t("语料版本", "Corpus edition");
+      const metadata = [reviewer && esc(reviewer), edition && (versionLabel + ' <code>' + esc(edition) + '</code>')]
+        .filter(Boolean).join(" · ");
+      const pr = Number.isSafeInteger(link.pr) && link.pr > 0 && link.source !== "pull/" + link.pr
+        ? " · " + safeLink(repo + "pull/" + link.pr, "PR #" + link.pr) : "";
+      existing.push('<strong>' + publicEvidence[link.kind] + '</strong> ' + safeLink(repo + link.source, t("来源", "Source")) +
+        pr + (body ? '<p>' + body + '</p>' : "") + (metadata ? '<p>' + metadata + '</p>' : ""));
+    }
+
+    const modelLeads = [];
+    for (const [field, label] of [
+      ["objections", t("异议", "Objection")],
+      ["counterexamples", t("反例", "Counterexample")],
+      ["open_questions", t("待核问题", "Open question")],
+    ]) {
+      const groups = new Map();
+      for (const row of rows) {
+        if (!Array.isArray(row[field])) continue;
+        const participant = [note(row.participant), note(row.model)].filter(Boolean).join(" · ");
+        for (const value of row[field]) {
+          const text = note(value);
+          if (!text) continue;
+          if (!groups.has(text)) groups.set(text, new Set());
+          if (participant) groups.get(text).add(participant);
+        }
+      }
+      for (const [text, participants] of groups) {
+        modelLeads.push(item(label, text) + (participants.size ? '<p>' + [...participants].map(esc).join(" / ") + '</p>' : ""));
+      }
+    }
+
+    const humanLeads = reviews.filter(row => Array.isArray(row.tags) && row.tags.length).map(row => {
+      const tags = row.tags.map(key => comments.tagLabel(key)).filter(Boolean);
+      if (!tags.length) return "";
+      return item(esc(tags.join(" · ")), row.reason) +
+        (note(row.evidence) ? '<p>' + item(t("依据", "Evidence"), row.evidence) + '</p>' : "");
+    }).filter(Boolean);
+
+    return section(t("题包与公开复核记录", "Question and public review record"), existing) +
+      section(t("模型提出的待核线索", "Model leads to check"), modelLeads) +
+      section(t("本版人工标注", "Human tags for this version"), humanLeads) +
+      section(t("复查方法", "How to check"), [
+        t("固定法条版本和其他事实，只改一个关键条件核对边界。", "Hold the legal edition and other facts fixed, and vary one key condition.") +
+          " " + safeLink(repo + "issues/1854#issuecomment-7672127671", t("上游复审案例", "Upstream review examples")),
+        t("核对适用的司法解释，分别注明具体裁判、行政处罚或实务观察。", "Check applicable judicial interpretations and label decisions, penalties, and practice observations separately.") +
+          " " + safeLink(repo + "discussions/1838#discussioncomment-20367700", t("上游实务反馈", "Upstream practice feedback")),
+      ]);
+  };
+
+  // A lead makes the question worth revisiting. It is not a finding of error.
+  window.CrossPitfalls.hasLeads = (question, models, reviews) => Boolean(
+    note(question.objection) ||
+    (Array.isArray(question.links) && question.links.some(link => validSource(link) &&
+      ["objection", "revision", "reopened"].includes(link.kind))) ||
+    models.some(model => model.objections?.length || model.counterexamples?.length || model.open_questions?.length) ||
+    reviews.some(review => review.tags.length)
+  );
+})();
+</script>
+<script>(() => {
+  "use strict";
+
+  const root = document.getElementById("cross-review");
+  const embedded = JSON.parse(document.getElementById("cross-data").textContent);
+  const portable = embedded.portable || location.protocol === "file:";
+  const [language, duplicateLanguage] = new URLSearchParams(location.search).getAll("lang");
+  const overrideLanguage = portable && duplicateLanguage === undefined && (language === "en" || language === "zh");
+  const en = overrideLanguage ? language === "en" : document.documentElement.lang.startsWith("en");
+  const t = (zh, english) => en ? english : zh;
+  if (portable) {
+    document.documentElement.lang = t("zh-CN", "en");
+    document.title = t("交叉复核工作台", "Cross-review workspace") + " · LEAN-CHINA-LAW";
+  }
+  const indexURL = (en ? "../" : "") + "cross-review-index.json";
+  const repo = "https://github.com/lean-cn-law/lean-cn-law/";
+  const defaultSource = "lean-cn-law/lean-cn-law@main";
+  const sourcePattern = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9_.-]{1,100})@([a-f0-9]{40})$/i;
+  const sourceMatch = portable && typeof embedded.source === "string" ? sourcePattern.exec(embedded.source) : null;
+  const override = sourceMatch && sourceMatch[0] === embedded.source && sourceMatch[1].length <= 39 &&
+    sourceMatch[2] !== "." && sourceMatch[2] !== "..";
+  const invalidSource = portable && embedded.source !== undefined && !override;
+  const source = override ? sourceMatch[1] + "/" + sourceMatch[2] + "@" + sourceMatch[3].toLowerCase() : defaultSource;
+  const raw = "https://raw.githubusercontent.com/" + source.replace("@", "/") + "/docs/review/cross-review/";
+  const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  const hash = /^[a-f0-9]{64}$/;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const icon = (path, size = 20) => '<svg aria-hidden="true" width="' + size + '" height="' + size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    path + "</svg>";
+  const icons = {
+    panel: icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>'),
+    close: icon('<path d="m6 6 12 12M6 18 18 6"/>'),
+    write: icon('<path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m17 3 4 4-10 10H7v-4z"/>', 16),
+    refresh: icon('<path d="M21 5v5h-5M3 19v-5h5m12-4a8 8 0 0 0-14-4l-2 2m0 6a8 8 0 0 0 14 4l2-2"/>'),
+    download: icon('<path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/>'),
+    previous: icon('<path d="m14 6-6 6 6 6"/>', 17),
+    next: icon('<path d="m10 6 6 6-6 6"/>', 17),
+    down: icon('<path d="m5 9 7 7 7-7"/>', 17),
+    branch: icon('<path d="m12 6 7 12M12 6 5 18"/><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="19" r="2" fill="currentColor"/>', 27)
+  };
+  const labels = {
+    yes: t("原文支持", "Text supports"),
+    no: t("原文不支持", "Text does not support"),
+    depends: t("取决于具体条件", "Depends on the facts"),
+    unknown: t("材料不足", "Insufficient evidence"),
+    duty: t("义务与相应责任", "Duty and corresponding liability"),
+    exception: t("一般规定与例外", "General rule and exception"),
+    separate: t("适用情形不同", "Different situations"),
+    compatible: t("可以同时遵守", "Compatible duties"),
+    priority: t("有明确的优先规定", "Explicit priority rule"),
+    conflict: t("同一情形下疑似冲突", "Possible conflict in the same situation"),
+    model: t("摘录或理解有误", "Incorrect excerpt or interpretation")
+  };
+  const modelFields = [
+    ["reason", t("理由", "Reason")],
+    ["premises", t("适用前提", "Premises")],
+    ["arguments", t("论据", "Arguments")],
+    ["objections", t("异议", "Objections")],
+    ["counterexamples", t("反例", "Counterexamples")],
+    ["open_questions", t("待核问题", "Open questions")],
+    ["sources", t("来源", "Sources")]
+  ];
+  const filters = [
+    ["all", t("全部", "All")],
+    ["split", t("分歧", "Disputed")],
+    ["leads", t("易错点", "Flags")],
+    ["unreviewed", t("未评论", "Unreviewed")]
+  ];
+  const button = (id, label, glyph = "") => '<button type="button" id="' + id + '">' + glyph + '<span>' +
+    label + '</span></button>';
+  const byID = id => document.getElementById(id);
+  const languageLink = portable ? t("?lang=en", "?lang=zh") : (en ? "../" : "en/") + "cross-review.html";
+  const reviewLink = (portable ? "https://lean-cn-law.com/" + (en ? "en/" : "") : "") + "review.html";
+
+  const tool = (id, name, glyph) => '<button type="button" class="cr-tool" id="cr-' + id +
+    '" aria-label="' + name + '" title="' + name + '">' + glyph + '</button>';
+  const queueTitle = t("问题树", "Questions by field");
+  const editorTitle = t("写评论", "Comment");
+  const closeTitle = t("关闭", "Close");
+
+  root.innerHTML =
+    '<header class="cr-header"><div class="cr-brand">' + tool("open-queue", queueTitle, icons.panel) +
+    '<span lang="en">Lean CN Law</span><h1>' + t("交叉复核", "Cross-review") + '</h1></div><div class="cr-tools">' +
+    tool("refresh", t("刷新结果", "Refresh results") + " · " + esc(source), icons.refresh) +
+    tool("export", t("导出评论", "Export comments"), icons.download) +
+    '<a id="cr-language" href="' + languageLink + '" lang="' + (en ? "zh-CN" : "en") + '">' +
+    (en ? "中文" : "EN") + '</a>' + button("cr-open-editor", editorTitle, icons.write) + '</div></header>' +
+    '<dialog class="cr-list" id="cr-queue" aria-labelledby="cr-list-title">' +
+    '<div class="cr-drawer-head"><h2 id="cr-list-title">' + queueTitle + '</h2>' +
+    tool("close-queue", closeTitle, icons.close) + '</div>' +
+    '<select id="cr-batch" aria-label="' + t("批次", "Batch") + '"></select>' +
+    '<div id="cr-progress"></div><div class="cr-filters" aria-label="' + t("清单筛选", "Queue filters") + '">' +
+    filters.map(([id, label]) => button("cr-filter-" + id, label)).join("") +
+    '</div><nav id="cr-list" aria-labelledby="cr-list-title"></nav></dialog>' +
+    '<div class="cr-reading"><p class="cr-notice" id="cr-notice" role="status" hidden></p>' +
+    '<main id="cr-main"><div id="cr-content"></div></main></div>' +
+    '<dialog id="cr-editor" aria-label="' + editorTitle + '">' + tool("close-editor", closeTitle, icons.close) +
+    '<div id="comments" hidden></div></dialog>';
+
+  const editor = byID("cr-editor");
+  const openEditor = byID("cr-open-editor");
+  const desktop = matchMedia("(min-width: 1200px)");
+  let editorPinned = true;
+
+  for (const panel of [byID("cr-queue"), editor]) {
+    byID("cr-open-" + panel.id.slice(3)).setAttribute("aria-controls", panel.id);
+    panel.onclick = event => {
+      if (event.target !== panel || !panel.matches(":modal")) return;
+      const rect = panel.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right) panel.close();
+    };
+  }
+  function layoutEditor() {
+    const pinned = desktop.matches && editorPinned && Boolean(current);
+    if (pinned && !editor.open) editor.open = true;
+    openEditor.hidden = pinned;
+    openEditor.disabled = !current;
+    openEditor.setAttribute("aria-haspopup", desktop.matches ? "false" : "dialog");
+  }
+  function showEditor() {
+    if (!current) return;
+    if (desktop.matches) {
+      editorPinned = true;
+      layoutEditor();
+    } else if (!editor.open) {
+      editor.showModal();
+    }
+  }
+  openEditor.onclick = () => {
+    showEditor();
+    focusAssessment();
+  };
+  byID("cr-close-editor").onclick = () => {
+    if (desktop.matches) editorPinned = false;
+    editor.close();
+    layoutEditor();
+    openEditor.focus({ preventScroll: true });
+  };
+  desktop.addEventListener("change", () => {
+    editor.close();
+    layoutEditor();
+  });
+  const tree = window.CrossTree({ panel: byID("cr-queue"), trigger: byID("cr-open-queue"), list: byID("cr-list"), t, esc, icons });
+  const modelIndex = new WeakMap();
+
+  let catalogue = normalize(embedded);
+  let current = null;
+  let filter = "all";
+  let indexNotice = "";
+  let pinnedNotice = "";
+  let refreshCount = 0;
+  let verified = new Map();
+  let requests = new Map();
+  let shown = [];
+  let updateStats;
+  function onRecordsChange() {
+    renderList();
+    updateStats?.();
+  }
+  const comments = window.CrossComments({ en, onChange: onRecordsChange, modelRows, modelLabel });
+  const records = window.CrossRecords({ en, comments });
+
+  function normalize(data) {
+    if (!Array.isArray(data?.batches) || !Array.isArray(data?.stale)) throw new Error("Invalid index");
+    return {
+      batches: data.batches.filter(b => typeof b.id === "string" && b.id.length <= 48 && slug.test(b.id) &&
+        typeof b.sha256 === "string" && hash.test(b.sha256) && Array.isArray(b.questions) &&
+        b.questions.length && Array.isArray(b.replay?.participants) && Array.isArray(b.replay?.annotations)),
+      stale: data.stale
+    };
+  }
+
+  function notices(...messages) {
+    const notice = byID("cr-notice");
+    notice.textContent = messages.filter(Boolean).join(" ");
+    notice.hidden = !notice.textContent;
+  }
+
+  function versionKey(batch) {
+    return batch.id + "/" + batch.sha256;
+  }
+
+  function batchName(batch) {
+    const name = batch.id === "demo-labor" ? t("劳动合同法", "Labor Contract Law") : batch.id;
+    return name + (batch.demo || batch.id.startsWith("demo-") ? t(" · 模拟示例", " · Simulated example") : "");
+  }
+
+  function shortTitle(question) {
+    return question.title || question.headline || question.id;
+  }
+
+  // Editorial questions help the reader navigate. The claim and evidence remain verbatim.
+  function readingPrompt(batch, question) {
+    const prompt = batch.prompts?.[question.key];
+    return typeof prompt === "string" ? prompt : "";
+  }
+
+  function judgement(question, row) {
+    return labels[row.assessment] || question.choices?.[row.assessment] || row.assessment;
+  }
+
+  function dataBadge(assessment) {
+    if (["yes", "duty", "exception", "separate", "compatible", "priority"].includes(assessment)) return "green";
+    if (["no", "conflict", "model"].includes(assessment)) return "red";
+    return "amber";
+  }
+
+  function modelRows(batch, question) {
+    let byQuestion = modelIndex.get(batch.replay);
+    if (!byQuestion) {
+      byQuestion = new Map();
+      for (const row of batch.replay.annotations) {
+        if (!byQuestion.has(row.id)) byQuestion.set(row.id, new Map());
+        byQuestion.get(row.id).set(row.participant, row);
+      }
+      modelIndex.set(batch.replay, byQuestion);
+    }
+    const byParticipant = byQuestion.get(question.id);
+    return batch.replay.participants.map(participant => byParticipant?.get(participant))
+      .filter(row => row?.key === question.key);
+  }
+
+  function status(rows) {
+    if (new Set(rows.map(row => row.assessment)).size > 1) return "split";
+    if (rows.some(row => row.objections?.length || row.counterexamples?.length)) return "pending";
+    if (!rows.length || rows.some(row => row.assessment === "unknown" || row.open_questions?.length ||
+        !row.sources?.length)) return "missing";
+    return "agree";
+  }
+
+  const statusText = {
+    split: t("有分歧", "Disputed"),
+    pending: t("有待核事项", "Issues to check"),
+    missing: t("待补证", "Evidence needed"),
+    agree: t("意见一致", "Agreement")
+  };
+
+  function dot(color) {
+    return '<span class="cr-dot cr-' + color + '" aria-hidden="true"></span>';
+  }
+
+  function queue(batch) {
+    return batch.questions.map(question => {
+      const human = records.rows(batch, question);
+      const models = modelRows(batch, question);
+      return { question, state: status(models), reviewed: comments.has(batch, question),
+        leads: window.CrossPitfalls.hasLeads(question, models, human),
+        humanCount: human.length, humanSplit: new Set(human.map(row => row.assessment)).size > 1 };
+    });
+  }
+
+  function visible(rows) {
+    if (filter === "leads") return rows.filter(row => row.leads);
+    if (filter === "split") return rows.filter(row => row.state === "split" || row.humanSplit);
+    if (filter === "unreviewed") return rows.filter(row => !row.reviewed);
+    return rows;
+  }
+
+  function renderList() {
+    const batch = current?.batch;
+    const rows = batch ? queue(batch) : [];
+    const count = rows.filter(row => row.reviewed).length;
+    byID("cr-batch").innerHTML = (batch ? "" : '<option disabled selected>' +
+      t("选择批次", "Choose a batch") + '</option>') + catalogue.batches.map(item =>
+      '<option value="' + esc(item.id) + '"' + (item.id === batch?.id ? " selected" : "") + '>' +
+      esc(batchName(item)) + '</option>').join("");
+    byID("cr-batch").disabled = !catalogue.batches.length;
+    byID("cr-progress").innerHTML = batch
+      ? '<label for="cr-progress-bar">' + t("我已评论", "My comments") + ' ' + count + ' / ' + rows.length +
+        '</label><progress id="cr-progress-bar" max="' + rows.length + '" value="' + count + '"></progress>'
+      : "";
+    filters.forEach(([id]) => byID("cr-filter-" + id).setAttribute("aria-pressed", String(filter === id)));
+    shown = tree.render(visible(rows), current?.question, batch && versionKey(batch), row => {
+      const active = row.question.id === current.question.id;
+      const title = shortTitle(row.question);
+      const citation = title.replace(/^《[^》]+》/, "").trim() || title;
+      const subject = readingPrompt(batch, row.question) || row.question.headline || row.question.actor;
+      return '<button type="button" class="cr-question" data-question="' + esc(row.question.id) + '"' +
+        (active ? ' aria-current="true"' : "") + '><strong>' + esc(citation) + '</strong>' +
+        (subject && subject !== title ? '<span class="cr-subject" title="' + esc(subject) + '">' + esc(subject) + '</span>' : "") +
+        '<span class="cr-question-status">' + dot(row.state === "agree" ? "green" : "amber") +
+        t("模型", "Models · ") + statusText[row.state] + (row.reviewed ? ' · ' + t("已评论", "Reviewed") : "") +
+        '</span>' + (row.humanCount ? '<span class="cr-question-status">' + dot(row.humanSplit ? "amber" : "neutral") +
+          (row.humanSplit ? t("人工有分歧", "Human reviews differ") : t("人工复核", "Human reviews")) +
+          " · " + row.humanCount + t(" 份", "") + '</span>' : "") + '</button>';
+    });
+
+    if (current) {
+      const active = shown.findIndex(row => row.question.id === current.question.id);
+      byID("cr-prev").disabled = active <= 0;
+      byID("cr-next").disabled = !shown.length || active === shown.length - 1;
+    }
+  }
+
+  function getRoute() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    return { batch: params.get("batch"), question: params.get("q"), sha: params.get("v") };
+  }
+
+  function shareHash(batch, question) {
+    return "#" + new URLSearchParams({ batch: batch.id, q: question.id, v: batch.sha256 });
+  }
+
+  function select(batch, question = batch.questions[0]) {
+    const share = shareHash(batch, question);
+    if (location.hash !== share) history.pushState(null, "", share);
+    route();
+  }
+
+  function route() {
+    const requested = getRoute();
+    const batch = requested.batch ? catalogue.batches.find(item => item.id === requested.batch) : catalogue.batches[0];
+    const question = requested.question && batch ? batch.questions.find(item => item.id === requested.question) :
+      batch?.questions[0];
+    const old = current;
+    pinnedNotice = "";
+
+    if (!batch || requested.sha !== null && requested.sha !== batch.sha256 || !question) {
+      editor.close();
+      current = null;
+      updateStats = null;
+      if (requested.batch && catalogue.stale.includes(requested.batch)) {
+        pinnedNotice = t("所选批次已失效。请回原题核对当前依据。", "The requested batch is stale. Check the original question for current evidence.");
+      } else if (batch && requested.sha !== null && requested.sha !== batch.sha256) {
+        pinnedNotice = t("所选结果版本当前不可用。请选择批次，或明确打开其当前版本。",
+          "The requested result version is unavailable. Select a batch or explicitly open its current version.");
+      } else if (requested.batch || requested.question || requested.sha !== null) {
+        pinnedNotice = t("找不到链接指定的批次或题目。", "The linked batch or question could not be found.");
+      } else {
+        pinnedNotice = t("暂无可用批次。", "No batches are available.");
+      }
+      byID("cr-content").innerHTML = '<div class="cr-empty"><h2>' + esc(pinnedNotice) + '</h2>' +
+        (batch ? button("cr-open-current", t("打开当前版本", "Open current version")) : "") +
+        '<p><a href="' + reviewLink + '">' + t("返回按问题复核", "Back to Review Provisions by Question") + '</a></p></div>';
+      if (batch) byID("cr-open-current").onclick = () => select(batch, question || batch.questions[0]);
+      byID("comments").hidden = true;
+    } else {
+      current = { batch, question };
+      if (location.hash !== shareHash(batch, question)) history.replaceState(null, "", shareHash(batch, question));
+      const changed = !old || versionKey(old.batch) !== versionKey(batch) || old.question.id !== question.id;
+      if (changed) {
+        if (!desktop.matches) editor.close();
+        editor.scrollTop = 0;
+        if (old && old.batch.id !== batch.id) filter = "all";
+        renderQuestion(batch, question);
+        byID("comments").hidden = false;
+        comments.mount(byID("comments"), batch, question);
+      } else {
+        // The publication index can update just the reading prompt. Keep drafts and focus.
+        renderHeading(batch, question);
+      }
+      if (!portable) verify(batch);
+    }
+    layoutEditor();
+    byID("cr-language").href = languageLink + location.hash;
+    renderList();
+    updateNotice();
+  }
+
+  function safeLink(href, label) {
+    // All destinations are constructed from fixed site paths or the official repository.
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>';
+  }
+
+  function fieldValue(value, empty = "") {
+    if (Array.isArray(value)) {
+      return value.length ? '<ul>' + value.map(part => '<li>' + esc(part) + '</li>').join("") + '</ul>' : empty;
+    }
+    return value ? esc(value) : empty;
+  }
+
+  function fieldsMarkup(data) {
+    return data.filter(([, value]) => Array.isArray(value) ? value.length : value).map(([label, value]) =>
+      '<div><dt>' + esc(label) + '</dt><dd>' + fieldValue(value) + '</dd></div>').join("");
+  }
+
+  function modelDetails(row) {
+    return [
+      [t("模型", "Model"), row.model], [t("模型快照", "Model snapshot"), row.model_snapshot],
+      [t("提示版本", "Prompt version"), row.prompt_version]
+    ];
+  }
+
+  function commentButton(row) {
+    return '<button type="button" class="cr-comment-opinion" data-comment-participant="' + esc(row.participant) +
+      '">' + t("评论此意见", "Comment on this opinion") + '</button>';
+  }
+
+  function focusAssessment() {
+    const verdict = byID("review-comment-verdict");
+    editor.scrollTop = 0;
+    (verdict?.querySelector("input:checked") || verdict?.querySelector("input"))?.focus();
+  }
+
+  function commentOnOpinion(participant) {
+    if (!comments.selectParticipant(participant)) return;
+    showEditor();
+    focusAssessment();
+  }
+
+  function modelLabel(index) {
+    return t("模型 ", "Model ") + (index < 26 ? String.fromCharCode(65 + index) : String(index + 1));
+  }
+
+  function modelCard(row, index, question) {
+    const model = modelLabel(index);
+    return '<details class="cr-model"><summary><strong>' + model + '</strong><span class="cr-model-role">' + esc(row.role) + '</span><span class="cr-model-judgement">' +
+      dot(dataBadge(row.assessment)) + esc(judgement(question, row)) + '</span><span class="cr-chevron">' + icons.down +
+      '</span></summary><dl class="cr-model-fields">' +
+      fieldsMarkup(modelFields.map(([key, label]) => [label, row[key]])) +
+      '</dl><div class="cr-model-actions"><details class="cr-model-meta"><summary>' +
+      t("模型与提示版本", "Model and prompt version") + '</summary>' +
+      '<dl class="cr-model-fields">' + fieldsMarkup([
+        [t("参与者", "Participant"), row.participant], ...modelDetails(row).map(([label, value]) =>
+          [label, value || t("未注明", "Unspecified")])
+      ]) + '</dl></details>' + commentButton(row) + '</div></details>';
+  }
+
+  function setupComparison(rows, question) {
+    const toggle = byID("cr-toggle-comparison");
+    if (!toggle) return;
+    const comparison = byID("cr-comparison");
+    const list = byID("cr-model-list");
+    const expand = byID("cr-toggle-models");
+    const second = rows.find(row => row.assessment !== rows[0].assessment) || rows[1];
+    const selected = [rows[0], second];
+    const byParticipant = new Map(rows.map(row => [row.participant, row]));
+
+    function renderComparison() {
+      const rowFields = selected.map(row => [
+        ...modelFields.map(([key, label]) => [label, row[key]]), ...modelDetails(row)
+      ]);
+      for (let column = 0; column < selected.length; column++) {
+        const row = selected[column];
+        byID("cr-compare-select-" + column).value = row.participant;
+        byID("cr-compare-opinion-" + column).innerHTML = '<strong>' + esc(row.model) +
+          '</strong><span class="cr-compare-judgement">' + dot(dataBadge(row.assessment)) +
+          esc(judgement(question, row)) + '</span>' + commentButton(row);
+      }
+      byID("cr-compare-fields").innerHTML = rowFields[0].map(([label], index) =>
+        '<div class="cr-compare-row" role="row"><strong class="cr-compare-field" role="rowheader">' + esc(label) +
+        '</strong>' + selected.map((row, column) => '<div class="cr-compare-cell" role="cell">' +
+          '<strong class="cr-compare-mobile-name" aria-hidden="true">' + esc(row.participant) + '</strong>' +
+          fieldValue(rowFields[column][index][1], '<span class="cr-compare-empty">—</span>') + '</div>').join("") +
+        '</div>').join("");
+    }
+
+    toggle.onclick = () => {
+      const opening = comparison.hidden;
+      if (opening && !comparison.firstElementChild) {
+        const options = rows.map(row => '<option value="' + esc(row.participant) + '">' +
+          esc(row.participant) + ' · ' + esc(row.role) + '</option>').join("");
+        comparison.innerHTML = '<div class="cr-compare-row cr-compare-head" role="row">' +
+          '<strong class="cr-compare-field" role="columnheader">' + t("字段", "Field") + '</strong>' +
+          [t("第一份意见", "First opinion"), t("第二份意见", "Second opinion")].map((label, column) =>
+            '<div class="cr-compare-cell" role="columnheader"><label for="cr-compare-select-' + column + '">' + label +
+            '</label><select id="cr-compare-select-' + column + '">' + options + '</select>' +
+            '<div class="cr-compare-opinion" id="cr-compare-opinion-' + column + '"></div></div>').join("") +
+          '</div><div id="cr-compare-fields" role="rowgroup"></div>';
+        selected.forEach((_, column) => {
+          byID("cr-compare-select-" + column).onchange = event => {
+            const next = byParticipant.get(event.target.value);
+            if (!next) return;
+            if (next === selected[1 - column]) selected[1 - column] = selected[column];
+            selected[column] = next;
+            renderComparison();
+          };
+        });
+        renderComparison();
+      }
+      comparison.hidden = !opening;
+      list.hidden = opening;
+      expand.hidden = opening;
+      toggle.setAttribute("aria-expanded", String(opening));
+      toggle.querySelector("span").textContent = opening ? t("返回列表", "Back to list") : t("并排对照", "Compare opinions");
+    };
+  }
+
+  function assessmentSummary(rows) {
+    const state = status(rows);
+    const concerns = [];
+    if (rows.some(row => row.objections?.length)) concerns.push(t("异议", "Objections"));
+    if (rows.some(row => row.counterexamples?.length)) concerns.push(t("待核反例", "Counterexamples to check"));
+    if (rows.some(row => row.open_questions?.length)) concerns.push(t("未决问题", "Open questions"));
+    if (rows.some(row => !row.sources?.length)) concerns.push(t("有意见缺少来源", "Missing sources"));
+    return '<div class="cr-summary cr-summary-' + state + '"><strong>' + icons.branch +
+      t("模型初审", "Model review") + ' · ' +
+      (state === "split" ? t("判断不一致", "Judgments differ") : statusText[state]) +
+      '</strong>' + (concerns.length ? '<span>' + esc(concerns.join(" · ")) + '</span>' : "") + '</div>';
+  }
+
+  function provisions(question) {
+    const quote = value => value ? '<blockquote lang="zh-CN">' + esc(value) + '</blockquote>' : "";
+    if (!question.sides) return quote(question.quote);
+    return '<div class="cr-sides">' + question.sides.map(side => '<article><h3>' + esc(side.label) + '</h3>' +
+      quote(side.quote) + '</article>').join("") + '</div>';
+  }
+
+  function renderHeading(batch, question) {
+    const prompt = readingPrompt(batch, question);
+    byID("cr-title").textContent = prompt || shortTitle(question);
+    byID("cr-law-title").hidden = !prompt;
+  }
+
+  function renderQuestion(batch, question) {
+    const rows = modelRows(batch, question);
+    const title = shortTitle(question);
+    const demo = batch.demo || batch.id.startsWith("demo-");
+    const claim = question.sides ? question.actor : question.headline;
+    let claimLabel = t("待核主张", "Claim for review");
+    if (question.sides) claimLabel = t("规范涉及主体", "Regulated actor");
+    else if (question.group === "references") claimLabel = t("待核引用", "Reference for review");
+    const citation = '<div class="cr-citation">' +
+      safeLink(reviewLink + "#" + encodeURIComponent(question.id), t("原题与证据", "Question and evidence")) +
+      (question.date ? '<span>' + t("所列版本施行日 ", "Listed edition effective ") + esc(question.date) + '</span>' : "") +
+      '</div>';
+    const original = question.sides ? repo + "discussions/1023#discussioncomment-20350745" :
+      (/^[1-9]\d*$/.test(question.issue) ? repo + "issues/" + question.issue :
+        "https://lean-cn-law.com/review.html#" + encodeURIComponent(question.id));
+    byID("cr-content").innerHTML =
+      '<div class="cr-question-top"><div>' +
+      '<span id="cr-law-title" class="cr-law-title" lang="zh-CN">' + esc(title) + '</span>' +
+      (demo ? '<span class="cr-demo">' + t("模拟示例", "Demo") + '</span>' : "") +
+      '</div><nav class="cr-arrows"' + (batch.questions.length === 1 ? ' hidden' : '') +
+      ' aria-label="' + t("题目导航", "Question navigation") + '">' +
+      button("cr-prev", t("上一题", "Previous"), icons.previous) +
+      button("cr-next", t("下一题", "Next"), icons.next) + '</nav></div>' +
+      '<h2 id="cr-title" tabindex="-1" lang="zh-CN"></h2>' +
+      (claim ? '<p class="cr-claim"><strong>' + claimLabel + '</strong> <span lang="zh-CN">' +
+        esc(claim) + '</span></p>' : '') + provisions(question) + citation +
+      '<section id="cr-stats" aria-labelledby="cr-stats-title"></section>' +
+      '<details id="cr-pitfalls"><summary>' + icons.down + t("易错点与复核记录", "Pitfalls and review history") +
+        '</summary><div id="cr-pitfall-content"></div></details>' +
+      '<section id="cr-models" class="cr-models" aria-labelledby="cr-model-title"><div class="cr-model-top">' +
+      '<h3 id="cr-model-title">' + t("模型论证", "Model arguments") + '</h3><div class="cr-model-tools">' +
+      (rows.length > 1 ? button("cr-toggle-comparison", t("并排对照", "Compare opinions")) : "") +
+      (rows.length ? button("cr-toggle-models", t("全部展开", "Expand all"), icons.down) : "") + '</div></div>' +
+      '<div id="cr-model-list">' + rows.map((row, i) => modelCard(row, i, question)).join("") + '</div>' +
+      '<div id="cr-comparison" role="table" aria-label="' + t("模型意见对照", "Model opinion comparison") +
+      '" hidden></div></section>' +
+      (!demo ? '<section class="cr-case">' + safeLink(original, t("原 GitHub 帖", "Original GitHub thread")) + '</section>' : '') +
+      '<div class="cr-version"><span id="cr-source"></span><span>' + t("轮次 ", "Round ") + esc(batch.replay.round) +
+      '</span><details><summary>' + t("结果版本", "Result version") + '</summary><code>' + esc(batch.sha256) +
+      '</code><div><span>' + t("查询来源 ", "Lookup source ") + '</span><code>' +
+      esc(invalidSource ? t("无效配置", "Invalid configuration") : source) + '</code></div></details>' +
+      button("cr-share", t("复制本题链接", "Copy question link")) +
+      '<span id="cr-share-status" role="status"></span>' +
+      '<input id="cr-share-fallback" readonly aria-label="' + t("本题链接", "Question link") + '" hidden></div>';
+    renderHeading(batch, question);
+    const redraw = window.CrossStats(byID("cr-stats"), {
+      batch, question, rows, records, t, esc, judgement, summary: assessmentSummary(rows), icons, onRecordsChange
+    });
+    function pitfalls() {
+      byID("cr-pitfall-content").innerHTML = window.CrossPitfalls({
+        question, rows, reviews: records.rows(batch, question), comments, t, esc, safeLink
+      });
+    }
+    pitfalls();
+    updateStats = () => {
+      redraw();
+      pitfalls();
+    };
+    byID("cr-prev").onclick = () => step(-1);
+    byID("cr-next").onclick = () => step(1);
+    const toggle = byID("cr-toggle-models");
+    if (toggle) {
+      const cards = Array.from(byID("cr-content").querySelectorAll(".cr-model"));
+      const updateToggle = () => {
+        const allOpen = cards.every(card => card.open);
+        toggle.querySelector("span").textContent = allOpen ? t("全部收起", "Collapse all") :
+          t("全部展开", "Expand all");
+        toggle.setAttribute("aria-expanded", String(allOpen));
+      };
+      cards.forEach(card => card.addEventListener("toggle", updateToggle));
+      toggle.onclick = () => {
+        const next = cards.some(card => !card.open);
+        cards.forEach(card => { card.open = next; });
+        updateToggle();
+      };
+      updateToggle();
+    }
+    const comparisonToggle = byID("cr-toggle-comparison");
+    if (comparisonToggle) {
+      comparisonToggle.setAttribute("aria-controls", "cr-comparison");
+      comparisonToggle.setAttribute("aria-expanded", "false");
+      setupComparison(rows, question);
+    }
+    byID("cr-models").onclick = event => {
+      const trigger = event.target.closest("[data-comment-participant]");
+      if (trigger) commentOnOpinion(trigger.dataset.commentParticipant);
+    };
+    byID("cr-share").onclick = () => copyLink(batch, question);
+  }
+
+  async function copyLink(batch, question) {
+    const url = new URL(portable ? "https://lean-cn-law.com/" + (en ? "en/" : "") + "cross-review.html" : location.href);
+    url.hash = shareHash(batch, question);
+    const feedback = byID("cr-share-status");
+    const fallback = byID("cr-share-fallback");
+    try {
+      await navigator.clipboard.writeText(url.href);
+      feedback.textContent = portable ? t("已复制线上链接。该批次和版本发布后可访问。",
+        "Online link copied. It opens after this batch and version are published.") : t("已复制", "Copied");
+    } catch {
+      fallback.hidden = false;
+      fallback.value = url.href;
+      fallback.select();
+      feedback.textContent = portable ? t("请复制选中的线上链接。该批次和版本发布后可访问。",
+        "Copy the selected online link. It opens after this batch and version are published.") :
+        t("请手动复制选中的链接。", "Copy the selected link.");
+    }
+  }
+
+  function step(direction) {
+    const { batch, question } = current;
+    const active = shown.findIndex(row => row.question.id === question.id);
+    const next = shown[active + direction];
+    if (next) openQuestion(batch, next.question);
+  }
+
+  function openQuestion(batch, question) {
+    tree.afterSelection();
+    select(batch, question);
+    if (filter === "leads") byID("cr-pitfalls").open = true;
+    byID("cr-title")?.focus({ preventScroll: true });
+    byID("cr-main").scrollIntoView();
+  }
+
+  async function response(url) {
+    const result = await fetch(url, { cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(8000) });
+    if (!result.ok) throw new Error("HTTP " + result.status);
+    return result;
+  }
+
+  async function digest(bytes) {
+    const hashBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(hashBytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function remoteBytes(batch, name) {
+    return (await response(raw + batch.id + "/" + name)).arrayBuffer();
+  }
+
+  // JSON object order is immaterial. A key reorder must not reset focus or a selected tab.
+  function sameJSON(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameJSON(a[key], b[key]));
+  }
+
+  async function verify(batch) {
+    const key = versionKey(batch);
+    if (requests.has(key) || verified.has(key)) return;
+    const activeRequests = requests;
+    const statuses = verified;
+    activeRequests.set(key, true);
+    let status;
+    let liveReplay;
+    try {
+      const [replayBytes, questionsBytes] = await Promise.all([
+        remoteBytes(batch, "replay.json"), remoteBytes(batch, "questions.jsonl")
+      ]);
+      const [replaySHA, questionsSHA] = await Promise.all([digest(replayBytes), digest(questionsBytes)]);
+      if (replaySHA !== batch.sha256) {
+        status = "mismatch";
+      } else {
+        const replay = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(replayBytes));
+        if (questionsSHA !== replay.sha256.questions) {
+          status = "questionsMismatch";
+        } else {
+          liveReplay = replay;
+          status = "live";
+        }
+      }
+    } catch (error) {
+      status = error.name === "TimeoutError" ? "timeout" :
+        error?.message?.startsWith("HTTP ") ? error.message : "offline";
+    }
+    activeRequests.delete(key);
+    statuses.set(key, status);
+    if (statuses !== verified) return;
+    if (liveReplay && !sameJSON(liveReplay, batch.replay)) {
+      batch.replay = liveReplay;
+      if (current?.batch === batch) {
+        renderQuestion(batch, current.question);
+        renderList();
+        comments.mount(byID("comments"), batch, current.question);
+      }
+    }
+    if (current && key === versionKey(current.batch)) updateNotice();
+  }
+
+  function updateNotice(exportNotice = "") {
+    const batch = current?.batch;
+    const verification = batch && verified.get(versionKey(batch));
+    const origin = byID("cr-source");
+    if (origin) origin.textContent = verification === "live" ? t("题包与回放摘要一致", "Question and replay digests verified") :
+      portable ? t("便携快照", "Portable snapshot") : t("打包快照", "Bundled snapshot");
+    let sourceNotice = "";
+    if (verification === "mismatch") sourceNotice = t("仓库回放文件的摘要与当前版本不符。页面显示固定版本快照。",
+      "The repository replay digest differs from this version. This page shows the pinned snapshot.");
+    if (verification === "questionsMismatch") sourceNotice = t("仓库题包的摘要与回放记录不符。页面显示固定版本快照。",
+      "The repository question digest differs from the replay record. This page shows the pinned snapshot.");
+    if (verification === "live" && portable) sourceNotice = t("GitHub 题包和回放均与便携快照版本一致。",
+      "Both GitHub files match this portable snapshot.");
+    if (verification === "timeout") sourceNotice = t("GitHub 核验超时，当前显示固定版本快照。",
+      "GitHub verification timed out. The pinned snapshot is displayed.");
+    if (verification?.startsWith("HTTP ")) sourceNotice = t("GitHub 返回 ", "GitHub returned ") + verification +
+      t("。当前显示固定版本快照。", ". The pinned snapshot is displayed.");
+    if (verification === "offline") sourceNotice = t("无法核验仓库文件，当前显示固定版本快照。",
+      "Repository files could not be verified. The pinned snapshot is displayed.");
+    notices(pinnedNotice, indexNotice, sourceNotice, exportNotice);
+  }
+
+  async function refresh() {
+    if (portable) {
+      if (invalidSource) {
+        indexNotice = t("GitHub 查询来源配置无效。", "Invalid GitHub lookup source.");
+        updateNotice();
+        return;
+      }
+      if (!current) return;
+      byID("cr-refresh").disabled = true;
+      const batch = current.batch;
+      const key = versionKey(batch);
+      verified.delete(key);
+      indexNotice = t("正在通过 GitHub 核验 ", "Verifying via GitHub ") + source + "…";
+      updateNotice();
+      await verify(batch);
+      indexNotice = "";
+      byID("cr-refresh").disabled = false;
+      updateNotice();
+      return;
+    }
+    const count = ++refreshCount;
+    byID("cr-refresh").disabled = true;
+    indexNotice = t("正在刷新批次索引…", "Refreshing the batch index…");
+    updateNotice();
+    try {
+      const fresh = normalize(await (await response(indexURL)).json());
+      if (count !== refreshCount) return;
+      catalogue = fresh;
+      indexNotice = "";
+    } catch {
+      if (count !== refreshCount) return;
+      indexNotice = t("无法刷新批次索引，正在使用本页可用的索引快照。",
+        "The batch index could not be refreshed. Using the index snapshot available on this page.");
+    }
+    verified = new Map();
+    requests = new Map();
+    byID("cr-refresh").disabled = false;
+    route();
+  }
+
+  function exportComments() {
+    const payload = comments.exportAll();
+    if (!payload.comments.length) {
+      updateNotice(t("暂无可导出的已保存评论。", "There are no saved comments to export."));
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" }));
+    a.download = "cross-review-comments.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    comments.markExported();
+    updateNotice(t("已触发评论下载。", "The comments download has started."));
+  }
+
+  byID("cr-batch").onchange = event => {
+    const batch = catalogue.batches.find(item => item.id === event.target.value);
+    if (batch) {
+      filter = "all";
+      select(batch);
+    }
+  };
+  byID("cr-list").onclick = event => {
+    const id = event.target.closest("[data-question]")?.dataset.question;
+    const batch = current?.batch;
+    const question = batch?.questions.find(item => item.id === id);
+    if (question) openQuestion(batch, question);
+  };
+  filters.forEach(([id]) => {
+    byID("cr-filter-" + id).onclick = () => {
+      filter = id;
+      renderList();
+    };
+  });
+  byID("cr-refresh").onclick = refresh;
+  byID("cr-export").onclick = exportComments;
+  byID("cr-language").onclick = event => {
+    if (comments.dirty() && !confirm(t("切换语言将关闭当前页面。未导出的评论和未保存的编辑将丢失。确定继续？",
+      "Switching language closes this page. Unexported comments and unsaved edits will be lost. Continue?"))) {
+      event.preventDefault();
+      return;
+    }
+    if (comments.dirty() && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      window.removeEventListener("beforeunload", leave);
+    }
+  };
+  function leave(event) {
+    if (!comments.dirty()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  }
+  window.addEventListener("beforeunload", leave);
+  window.addEventListener("hashchange", route);
+  if (portable) route();
+  else refresh();
+})();
+</script>
+</body>
+</html>
