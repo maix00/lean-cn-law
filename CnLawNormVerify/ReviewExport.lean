@@ -141,7 +141,10 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
       return #[]
     let fields := constructorFields reduced
     let nested := fields.flatMap constructorFields
-    for field in fields ++ nested do
+    -- A single constructed payload can be unwrapped for display. In all
+    -- cases retain only types checked by Lean, not declaration-name strings.
+    let displayFields := if fields.size == 1 && !nested.isEmpty then nested else fields ++ nested
+    for field in displayFields do
       if !(← Meta.isProof field) then
         let ty ← Meta.inferType field
         let fieldType ← Meta.ppExpr ty
