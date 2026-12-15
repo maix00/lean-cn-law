@@ -535,6 +535,15 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           incomplete := incomplete.insert m ((incomplete.getD m #[]).push
             s!"{decl}: review projection must use norm_projection, not legal_model")
         continue
+      if mappingType.isAppOf ``LegalModel.OrderedSourceMapping then
+        if let some n := mappingType.getAppArgs[1]?.bind Expr.constName? then
+          if roots.contains n && moduleOf env n == m then
+            roots := roots.push decl
+            if modules.contains m then
+              let rows ← Meta.mkAppM ``LegalModel.OrderedSourceMapping.components #[mkConst decl]
+              for (ctor, _) in ← listConstructorValues rows do
+                mappedConstructors := mappedConstructors.insert ctor
+        continue
       unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
       let target := mappingType.getAppArgs.back?.bind Expr.constName?
       if let some n := target then

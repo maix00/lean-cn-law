@@ -367,6 +367,20 @@ def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
     (edition : CnLaw.Edition.Selection v.supported) : α :=
   expectedAtSupportedEdition v.family v.rules edition
 
+/-- 一个连续原文片段及其类型化解释。说明不属于引文。 -/
+structure SourceComponent (α : Type) where
+  text : String
+  category : String
+  explanation : String
+  value : α
+
+/-- 同一法源绑定下按原文次序解释相邻片段。位置由前缀长度决定，
+    所以重复的助词也能分别解释，不按词面猜测或重绑法源。 -/
+structure OrderedSourceMapping {α : Type} (model : LegalModel α) (β : Type) where
+  components : List (SourceComponent β)
+  nonempty : components.all (fun c => !c.text.isEmpty) = true := by decide
+  exactQuotation : String.join (components.map SourceComponent.text) = model.quotation := by decide
+
 /-- 明列模型的原文术语与类型化值精确对应。映射关联实际模型声明（包括版别），
 正面表内的每个词组非空、互不重复，且它们的值恰好覆盖模型明列集合。
 这不声称原文解释已经获得审定；同义词、未列项和开放列举须另有解释。 -/

@@ -132,6 +132,38 @@ def anchors_for(reading, paragraphs):
     return spans
 
 
+def display_readings(reading, paragraphs):
+    ordered = [m for m in reading.get("mappings", []) if m["kind"] == "orderedSourceMapping"]
+    if not ordered:
+        return [dict(reading, anchors=anchors_for(reading, paragraphs))]
+    if len(ordered) != 1 or ordered[0]["target"] != reading["declaration"]:
+        raise ValueError("Ordered mapping must identify a single common legal binding")
+    mapping = ordered[0]
+    source = reading["source"]
+    quote = source["quotation"]
+    entries = mapping["entries"]
+    if any(not e["term"] or not e["values"] for e in entries) or "".join(e["term"] for e in entries) != quote:
+        raise ValueError("Ordered components do not reproduce the compiled quotation")
+    p = next((p for p in paragraphs if p["number"] == source["paragraph"]), None)
+    outer = unique_span(p["text"], quote) if p and source["registration"] == "registered" else None
+    if outer is None:
+        return [dict(reading, mappings=[], anchors=[])]
+    cards = []
+    pos = outer[0]
+    for index, entry in enumerate(entries):
+        term = entry["term"]
+        anchor = dict(paragraph=source["paragraph"], start=pos, end=pos + len(term), term=term,
+                      mapping=mapping["declaration"], category=entry["category"], values=entry["values"])
+        component = dict(binding=reading["declaration"], mapping=mapping["declaration"], index=index,
+                         category=entry["category"], term=term, valueType=entry["valueType"],
+                         objectTypes=entry.get("objectTypes", []))
+        cards.append(dict(reading, declaration=f'{mapping["declaration"]}:component:{index + 1}',
+                          conclusion=entry["explanation"], component=component, mappings=[],
+                          expectedExpression="\n".join(entry["values"]), anchors=[anchor]))
+        pos = anchor["end"]
+    return cards
+
+
 def corpus_articles(root, wanted, mirror=None):
     # Only use exact law and edition bindings with checked digests.
 
@@ -318,7 +350,7 @@ def make_preview(root, packet, source_ref, mirror=None):
         group = groups.setdefault(key, dict(
             location=dict(zip(LEGAL_ID, key)), lawTitle=titles.get(key[0],key[0]), source=articles.get(key), readings=[]))
         paragraphs = (group["source"] or {}).get("paragraphs", [])
-        group["readings"].append(dict(reading, anchors=anchors_for(reading, paragraphs)))
+        group["readings"].extend(display_readings(reading, paragraphs))
     for record in packet.get("normRecords", []):
         loc = {**record["location"], "edition":record["edition"]}
         key = tuple(loc[k] for k in LEGAL_ID)
@@ -328,7 +360,7 @@ def make_preview(root, packet, source_ref, mirror=None):
         paragraphs = (group["source"] or {}).get("paragraphs", [])
         group["reviewQuestions"] = [q for p in paragraphs if (q := review_question(group, p, source_ref))]
         group["reviewQuestions"].extend(q for r in group["readings"] + group.get("norms", [])
-                                         if (q := excerpt_question(group, r, source_ref)))
+                                         if not r.get("component") and (q := excerpt_question(group, r, source_ref)))
     from export_review_comparison_examples import REVIEW_ISSUE_TYPES
     return dict(schema=SCHEMA, sourceRef=source_ref, modules=packet["modules"],
                 reviewIssueTypes=REVIEW_ISSUE_TYPES,

@@ -111,6 +111,26 @@
   }
   function leanField(dl, reading, spans) {
     const section=pair(dl,"Lean");
+    if (reading.component) {
+      const c=reading.component;
+      leanCaption(section,t("共同法源绑定","Shared source binding"));
+      codeBlock(section,c.binding);
+      leanCaption(section,t("映射声明","Mapping declaration"));
+      codeBlock(section,c.mapping);
+      leanCaption(section,t("映射值","Mapped value"));
+      codeBlock(section,reading.expectedExpression);
+      if (c.objectTypes?.length) {
+        leanCaption(section,t("对象的 Lean 类型","Lean types of the objects"));
+        for (const type of c.objectTypes) codeBlock(section,type);
+      }
+      leanCaption(section,t("映射值类型","Mapped value type"));
+      codeBlock(section,c.valueType);
+      const path=reading.module.replaceAll(".","/")+".lean";
+      if (reading.modelRevision) el("a",t("完整 Lean 源码","Full Lean source"),section).href=
+        "https://github.com/lean-cn-law/lean-cn-law/blob/"+reading.modelRevision+"/"+path;
+      else link(t("完整 Lean 源码","Full Lean source"),path,section);
+      return;
+    }
     const mappings=(reading.mappings||[]).filter(m=>m.target===reading.declaration);
     const selected=new Map(spans.map(s=>[s.mapping,s.registeredTerm || s.term]));
     for (const mapping of mappings) {
@@ -160,6 +180,16 @@
     }
     compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
+    if (r.component) {
+      const labels={
+        organization:t("组织","Organization"), organizationType:t("组织类别","Organization type"),
+        collective:t("人的集合","Group of people"), action:t("动作","Action"),
+        relation:t("关系","Relation"), qualifier:t("限定词","Qualifier"),
+        modification:t("修饰关系","Modification"), coordination:t("并列关系","Coordination"), ideology:t("主义","Ideology"),
+        system:t("制度","System"), punctuation:t("标点","Punctuation")
+      };
+      pair(dl,t("模型类别","Component category"),labels[r.component.category]||r.component.category,true);
+    }
     pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "",true);
     pair(dl, t("适用范围", "Scope"), r.scopeNote || "",true);
     const source = r.source;
@@ -247,7 +277,7 @@
       packets},null,2),"application/json");
   }
   function reviewPoint(group, span, reading) {
-    const target=reading?.modelReview || span;
+    const target=reading?.component ? span : reading?.modelReview || span;
     if (!target) return null;
     const q = (group.reviewQuestions || []).find(x => x.paragraph === target.paragraph);
     const point = q?.manifest.points.find(p => p.id === target.pointId);
@@ -531,7 +561,7 @@
       const header=el("summary",null,card);
       el("strong",isNorm ? "Norm" : t("法律模型","Legal model"),header);
       const title=isNorm ? (reading.norm.fields.quote || reading.source?.quotation || "") :
-        (spans[0]?.term || reading.source?.quotation || "");
+        (spans[0]?.term || reading.component?.term || reading.source?.quotation || "");
       const sourceTitle=el("span",title,header);
       sourceTitle.className="cr-model-role";
       sourceTitle.title=title;
@@ -612,7 +642,7 @@
         line.dataset.number=t("第","¶ ")+p.number+t("款","");
         const terms = [];
         for (const reading of (isNorm ? (g.norms || []) : g.readings)) {
-          for (const span of [...reading.anchors, ...(reading.modelReview ? [reading.modelReview] : [])]) {
+          for (const span of [...reading.anchors, ...(reading.modelReview && !reading.component ? [reading.modelReview] : [])]) {
             if (span.paragraph !== p.number || chars.slice(span.start, span.end).join("") !== span.term) continue;
             terms.push({span,reading});
           }

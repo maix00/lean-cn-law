@@ -105,6 +105,39 @@ private unsafe def subjectEvidence (module decl : Name) (ty : Expr) : MetaM Unit
         ("module",toJson module.toString),("declaration",toJson decl.toString),
         ("target",toJson name.toString),("subject",toJson subject),("statement",toJson statement)]
       IO.println ("REVIEW EVIDENCE " ++ row.compress)
+private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) := do
+  let mut xs ← Meta.mkAppM ``LegalModel.OrderedSourceMapping.components #[mkConst decl]
+  let mut rows := []
+  repeat
+    let list ← Meta.whnf xs
+    if list.isAppOf ``List.nil then break
+    unless list.isAppOf ``List.cons do
+      throwError "ordered source components did not reduce: {decl}"
+    let c := list.getAppArgs[1]!
+    let str (projection : Name) : MetaM String := do
+      let v ← Meta.mkAppM projection #[c]
+      Meta.evalExpr String (mkConst ``String) v
+    let term ← str ``LegalModel.SourceComponent.text
+    let category ← str ``LegalModel.SourceComponent.category
+    let explanation ← str ``LegalModel.SourceComponent.explanation
+    let v ← Meta.mkAppM ``LegalModel.SourceComponent.value #[c]
+    let typeDoc ← Meta.ppExpr (← Meta.inferType v)
+    let reduced ← Meta.whnf v
+    let valueDoc ← withOptions (fun o => o.setBool `pp.fullNames true) (Meta.ppExpr reduced)
+    let mut objectTypes : List String := []
+    if let some ctor := reduced.getAppFn.constName? then
+      if let some (.ctorInfo info) := (← getEnv).find? ctor then
+        let fields := reduced.getAppArgs.extract info.numParams (info.numParams + info.numFields)
+        for field in fields do
+          if !(← Meta.isProof field) then
+            let fieldType ← Meta.ppExpr (← Meta.inferType field)
+            objectTypes := objectTypes ++ [fieldType.pretty]
+    rows := Json.mkObj [("term", toJson term), ("category", toJson category),
+      ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty),
+      ("objectTypes", toJson objectTypes), ("values", toJson [valueDoc.pretty])] :: rows
+    xs := list.getAppArgs[2]!
+  return rows.reverse
+
 /-- Discover all marked direct readings and text mappings in the imported
     environment. The caller obtains its import inventory from the registry. -/
 unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := do
@@ -142,6 +175,13 @@ unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := d
           let row := Json.mkObj [("kind", toJson ("organizationNames" : String)),
             ("module", toJson module.toString), ("declaration", toJson decl.toString),
             ("target", toJson name.toString), ("terms", toJson names), ("entries", toJson entries)]
+          IO.println ("REVIEW EVIDENCE " ++ row.compress)
+      else if ty.isAppOf ``LegalModel.OrderedSourceMapping then
+        if let some name := ty.getAppArgs[1]?.bind Expr.constName? then
+          let entries ← orderedSourceMappingJson decl
+          let row := Json.mkObj [("kind", toJson ("orderedSourceMapping" : String)),
+            ("module", toJson module.toString), ("declaration", toJson decl.toString),
+            ("target", toJson name.toString), ("entries", toJson entries)]
           IO.println ("REVIEW EVIDENCE " ++ row.compress)
       else if ty.isAppOf ``LegalModel.EnumerationMapping then
         let target := ty.getAppArgs.back?.bind Expr.constName?
