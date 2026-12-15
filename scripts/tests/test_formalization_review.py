@@ -15,6 +15,26 @@ from overlay_compiled_ordered_review import covers_quote
 
 
 class InterpretationConversionTest(unittest.TestCase):
+    def test_review_type_uses_explicit_typed_anchor_not_punctuation(self):
+        source = dict(paragraph="p", quotation="甲，乙。", registration="registered")
+        entries = [dict(term=word, category="anything", explanation="role",
+                        values=["encoded-value"], valueType="Wrapper")
+                   for word in ("甲", "，", "乙", "。")]
+        entries[2]["reviewType"] = {"kind": "clause", "type": "VerifiedDay → Prop"}
+        entries[0]["reviewType"] = {"kind": "term", "type": "VerifiedEntity"}
+        mapping = dict(kind="orderedSourceMapping", target="decl", declaration="binding", entries=entries)
+        reading = dict(source=source, declaration="decl", mappings=[mapping])
+        cards = display_readings(reading, [dict(number="p", text="甲，乙。")])
+        self.assertEqual(cards[0]["component"]["reviewType"]["type"], "VerifiedEntity")
+        self.assertEqual(cards[2]["component"]["reviewType"]["kind"], "clause")
+        self.assertEqual(cards[2]["anchors"][0]["term"], "乙")
+        for i in (1, 3):
+            self.assertNotIn("reviewType", cards[i]["component"])
+        entries[3]["reviewType"] = {"kind": "clause", "type": ""}
+        with self.assertRaises(ValueError):
+            display_readings(reading, [dict(number="p", text="甲，乙。")])
+
+
     def test_overlay_uses_evidence_spans_not_a_sentence_separator(self):
         pinned = [dict(number="x", text="abc!def?")]
         src = dict(paragraph="x", quotation="abc!def?")

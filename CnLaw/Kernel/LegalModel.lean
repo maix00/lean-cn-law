@@ -368,15 +368,22 @@ def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
   expectedAtSupportedEdition v.family v.rules edition
 
 /-- 一个连续原文片段及其类型化解释。说明不属于引文。 -/
-structure SourceComponent (α : Type) where
+structure SourceComponent (α : Type u) where
   text : String
   category : String
   explanation : String
   value : α
 
+/-- Optional type evidence on a source component. The author supplies a real
+    term, referent resolver, or dated predicate; clients do not guess from punctuation. -/
+inductive ReviewTypeBinding where
+  | term {α : Type} (value : α)
+  | referent {Context α : Type} (resolve : Context → Option α)
+  | clauseEnd {Context : Type} (holdsAt : Context → TemporalValidity.Day → Prop)
+
 /-- 同一法源绑定下按原文次序解释相邻片段。位置由前缀长度决定，
     所以重复的助词也能分别解释，不按词面猜测或重绑法源。 -/
-structure OrderedSourceMapping {α : Type} (model : LegalModel α) (β : Type) where
+structure OrderedSourceMapping {α : Type} (model : LegalModel α) (β : Type u) where
   components : List (SourceComponent β)
   nonempty : components.all (fun c => !c.text.isEmpty) = true := by decide
   exactQuotation : String.join (components.map SourceComponent.text) = model.quotation := by decide

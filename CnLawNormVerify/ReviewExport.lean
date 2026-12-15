@@ -111,6 +111,34 @@ private unsafe def subjectEvidence (module decl : Name) (ty : Expr) : MetaM Unit
         ("module",toJson module.toString),("declaration",toJson decl.toString),
         ("target",toJson name.toString),("subject",toJson subject),("statement",toJson statement)]
       IO.println ("REVIEW EVIDENCE " ++ row.compress)
+/-- Explicit review hints carry typed Lean values. A clause's display type
+    excludes its supplied context but keeps the date coordinate. -/
+private def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
+  let mut types : Array Json := #[]
+  for field in fields do
+    if (← Meta.inferType field).isConstOf ``LegalModel.ReviewTypeBinding then
+      let evidence ← Meta.whnf field
+      let args := evidence.getAppArgs
+      let (kind, ty) ←
+        if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then
+          pure ("term", ← Meta.inferType args.back!)
+        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.referent then
+          pure ("term", args[1]!)
+        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.clauseEnd then do
+          let .forallE _ _ body _ ← Meta.inferType args.back!
+            | throwError "Clause type must have a context argument"
+          if body.hasLooseBVars then
+            throwError "Clause type must not depend on the context argument"
+          pure ("clause", body)
+        else
+          throwError "Unknown review type binding"
+      let doc ← Meta.ppExpr ty
+      types := types.push (Json.mkObj [("kind", toJson kind), ("type", toJson doc.pretty)])
+  match types.toList with
+  | [] => return none
+  | [ty] => return some ty
+  | _ => throwError "Multiple explicit review types at the same source component"
+
 private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) := do
   let mut xs ← Meta.mkAppM ``LegalModel.OrderedSourceMapping.components #[mkConst decl]
   let mut rows := []
@@ -141,6 +169,7 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
       return #[]
     let fields := constructorFields reduced
     let nested := fields.flatMap constructorFields
+    let reviewType ← explicitReviewType fields
     -- A single constructed payload can be unwrapped for display. In all
     -- cases retain only types checked by Lean, not declaration-name strings.
     let displayFields := if fields.size == 1 && !nested.isEmpty then nested else fields ++ nested
@@ -169,7 +198,7 @@ private unsafe def orderedSourceMappingJson (decl : Name) : MetaM (List Json) :=
             ("declaration", toJson ref.toString), ("module", toJson home),
             ("auxiliary", toJson note)]]
     rows := Json.mkObj [("term", toJson term), ("category", toJson category),
-      ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty),
+      ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty), ("reviewType", toJson reviewType),
       ("objectTypes", toJson objectTypes), ("objectDefinitions", toJson definitionRows),
       ("interpretationOptions", toJson optionRefs), ("values", toJson [valueDoc.pretty])] :: rows
     xs := list.getAppArgs[2]!
