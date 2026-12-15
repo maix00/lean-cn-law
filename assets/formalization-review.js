@@ -280,8 +280,8 @@
       source:group.location,
       status:packets.some(p=>p.sourceKind==="independently-pinned") ? "source-anchored" :
         packets.length ? "compiled-quotation-only" : "missing-verified-anchored-question",
-      formalizations:group.readings.filter(r=>!only ||
-        r.modelReview?.pointId===only.point || r.anchors.some(a=>a.pointId===only.point)),
+      formalizations:only ? group.readings.flatMap(r=>[r,...(r.alternatives||[])]).filter(r=>
+        r.modelReview?.pointId===only.point || r.anchors.some(a=>a.pointId===only.point)) : group.readings,
       normObjects:(group.norms||[]).filter(r=>!only || r.modelReview?.pointId===only.point).map(r=>r.norm),
       readingsWithoutQuestion:group.readings.filter(r=>!r.modelReview && !r.anchors.length)
         .map(r=>({declaration:r.declaration,source:r.source,conclusion:r.conclusion})),
@@ -319,7 +319,7 @@
       const scope=byOriginalId("scope");
       scope.hidden=false;
       byOriginalId("heading").textContent=reading?.norm?t("Norm 记录","Norm record"):t("法律模型","Legal model");
-      byOriginalId("model").textContent=reading?.declaration || "";
+      byOriginalId("model").textContent=reading?.interpretationLabel || reading?.declaration || "";
       for (const name of ["return","copy","source","copy-fallback"]) byOriginalId(name)?.remove();
       const description=panel.querySelector(".review-comment-intro") || el("p",null);
       description.className="review-comment-intro";
@@ -543,8 +543,12 @@
     const grouped = new Map();
     if (pressed) {
       for (const {span,reading} of entries) {
-        if (!grouped.has(reading)) grouped.set(reading,[]);
-        grouped.get(reading).push(span);
+        if (!isNorm && reading.alternatives?.length) {
+          for (const option of reading.alternatives) grouped.set(option, option.anchors || []);
+        } else {
+          if (!grouped.has(reading)) grouped.set(reading,[]);
+          grouped.get(reading).push(span);
+        }
       }
     } else for (const r of available) grouped.set(r,[]);
     const title=el("div",null,models);
@@ -570,9 +574,10 @@
       card.dataset.objectKind=isNorm?"norm":"semantics";
       card.dataset.declaration=reading.declaration;
       const header=el("summary",null,card);
-      el("strong",isNorm ? "Norm" : t("法律模型","Legal model"),header);
+      el("strong",isNorm ? "Norm" : (reading.interpretationLabel ?
+        t("候选解释","Candidate interpretation") : t("法律模型","Legal model")),header);
       const title=isNorm ? (reading.norm.fields.quote || reading.source?.quotation || "") :
-        (spans[0]?.term || reading.component?.term || reading.source?.quotation || "");
+        (reading.interpretationLabel || spans[0]?.term || reading.component?.term || reading.source?.quotation || "");
       const sourceTitle=el("span",title,header);
       sourceTitle.className="cr-model-role";
       sourceTitle.title=title;
@@ -586,11 +591,19 @@
       if (selection) {
         const showDistribution=()=>distribution(summary,group,[[reading,spans]]);
         const selectCard = reviewEditor(group, selection, card, reading,showDistribution);
-        if (selectCard && pressed) selectCard();
+        if (selectCard && pressed && !reading.interpretationLabel) selectCard();
+        if (selectCard && reading.interpretationLabel) {
+          button(t("复核此解释","Review this interpretation"),card,()=>selectCard());
+          header.addEventListener("click", event => {
+            event.preventDefault();
+            card.open=true;
+            selectCard();
+          });
+        }
         card.addEventListener("toggle", event => {
           if (event.target !== card || !card.open) return;
-          if (selectCard) selectCard();
-          else {
+          if (selectCard && !reading.interpretationLabel) selectCard();
+          else if (!reading.interpretationLabel) {
             resetReview();
             showDistribution();
           }
@@ -667,6 +680,11 @@
           marker.dataset.points=span.pointId||"";
           marker.dataset.declaration=reading.declaration;
           marker.dataset.kind=["whole-model","norm-record"].includes(span.category)?"whole-model":span.category;
+          if (reading.alternatives?.length) {
+            marker.dataset.interpretations=String(reading.alternatives.length);
+            marker.title=t("有两种候选解释","Two candidate interpretations");
+            marker.classList.add("fr-competing");
+          }
           marker.setAttribute("aria-pressed","false");
           if (alternate) {
             marker.classList.add("fr-overlap");
