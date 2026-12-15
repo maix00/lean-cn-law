@@ -221,6 +221,15 @@ def workerClass : TemporalPersonCollection Day CollectiveConcept :=
 def workerPeasantAlliance : TemporalPersonCollection Day CollectiveConcept :=
   ⟨.workerPeasantAlliance, [stateNatureReading], []⟩
 
+@[legal_auxiliary "工人作为人的身份属性；本款没有给出完整认定标准"]
+def workerStatus : CnLaw.Semantics.Shared.LegalIdentityRelations.TemporalPersonStatus :=
+  ⟨.worker, [stateNatureReading]⟩
+
+@[legal_auxiliary "工人身份限定此处指称的阶级，不设身份与成员资格等价"]
+def workerClassQualifier :
+    PropertyAttribution CollectiveConcept CnLaw.Semantics.Shared.LegalIdentityRelations.TemporalPersonStatus :=
+  ⟨workerClass.id, workerStatus⟩
+
 @[legal_model] def workerPeasantFoundation :
     FoundationRelation OrgId (TemporalPersonCollection Day CollectiveConcept) :=
   ⟨PRC.id, workerPeasantAlliance⟩
@@ -333,7 +342,8 @@ def leadershipBasisCoordination :
   { components := [
       ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", ⟨.term PRC⟩⟩,
       ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term hasRecordedStateNature⟩⟩,
-      ⟨"工人阶级", "collective", "时变的人的集合，类别是阶级，不是组织。本款不登记具体成员。", ⟨.term workerClass⟩⟩,
+      ⟨"工人", "qualifier", "以工人身份限定此处所指的阶级。第一款不把工人身份直接等同于阶级成员资格。", ⟨.term workerClassQualifier⟩⟩,
+      ⟨"阶级", "collective", "这里指工人阶级，是时变的人的集合，不是组织。本款不登记具体成员。", ⟨.term workerClass⟩⟩,
       ⟨"领导", "action", "工人阶级的领导动作；保留同一动作标识并绑定本款解释。", ⟨.term workerLeadershipAction⟩⟩,
       ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩⟩,
       ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩⟩,
@@ -371,6 +381,15 @@ example : workerPeasantFoundation.basis.id ≠ workerClass.id := by decide
 example : workerClass.id.kind ≠ workerPeasantAlliance.id.kind := by decide
 example (day : Day) : workerClass.membersAt (fun _ _ => true) day = none := rfl
 example (day : Day) : workerPeasantAlliance.membersAt (fun _ _ => true) day = none := rfl
+
+-- 身份证据只影响身份查询，不能凭此填充阶级成员记录。
+example (source : CnLaw.LawSource.SourceText) (day : Day) :
+    workerStatus.statusAt [⟨⟨"example"⟩, .worker, true, ⟨fun _ => true⟩, .recorded source⟩]
+      (fun _ _ => false) ⟨"example"⟩ day = .established ∧
+    workerClass.membersAt (fun _ _ => true) day = none := ⟨rfl, rfl⟩
+
+example (day : Day) :
+    workerStatus.statusAt [] (fun _ _ => true) ⟨"example"⟩ day = .undetermined := rfl
 
 -- Test inputs, not attributed to the Constitution: even time points within one day may differ.
 private def membershipFixture

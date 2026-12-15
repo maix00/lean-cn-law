@@ -41,6 +41,25 @@ def IdentityHistory.registrationAt (history : IdentityHistory Instant Source)
   let object : TemporalObject Instant OrgId OrgId Bool Source := ⟨org, [], history.registration⟩
   identityFactStatus (object.uniqueAttributeAt readingApplies jurisdiction instant)
 
+@[legal_auxiliary "人的身份属性名称，不等同于自然人的标识或任何群体成员资格"]
+inductive PersonStatusKind where
+  | worker
+  deriving DecidableEq
+
+@[legal_auxiliary "身份名称稳定，其解释与依据按时点查询"]
+abbrev TemporalPersonStatus := TemporalConcept PersonStatusKind
+
+/-- 身份证据是人的时变属性，和群体的成员谓词是不同类型。 -/
+abbrev PersonStatusRecord (Instant : Type) :=
+  TemporalProperty Instant PersonId PersonStatusKind Bool CnLaw.LawSource.SourceText
+
+@[legal_auxiliary "读取该人该时点的身份记录；缺项或冲突不视为否定"]
+def TemporalPersonStatus.statusAt (status : TemporalPersonStatus)
+    (records : List (PersonStatusRecord Instant))
+    (readingApplies : ConceptReading → Instant → Bool)
+    (person : PersonId) (instant : Instant) : FactStatus :=
+  identityFactStatus (TemporalProperty.uniqueValueAt records readingApplies person status.id instant)
+
 -- 合成回归数据，不断言任何现实身份或国籍。
 private def identityHistoryFixture : IdentityHistory CnLaw.TemporalValidity.Day Nat :=
   let older := PropertyPeriod.ofDays 20000101 (some 20010101)
