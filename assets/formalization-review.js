@@ -176,6 +176,15 @@
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
     }
+    const examples = r.component?.reviewType?.examples;
+    if (examples?.length) {
+      const section = pair(dl,t("条件示例","Conditional examples"));
+      for (const example of examples) {
+        const details = el("details",null,section);
+        el("summary",example.summary,details);
+        codeBlock(details,example.statement);
+      }
+    }
     leanField(dl,r);
   }
   const localRecords = new Map();
