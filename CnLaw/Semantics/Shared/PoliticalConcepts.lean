@@ -53,7 +53,7 @@ structure FoundationRelation (Subject Basis : Type) where
 
 @[legal_auxiliary "在特定组织名下赋予制度地位的共享限定"]
 inductive SystemRole where
-  | fundamental
+  | fundamental | inUse
   deriving DecidableEq, Repr
 
 /-- 具体制度有独立身份；不能用思想类别或国家名代替。 -/

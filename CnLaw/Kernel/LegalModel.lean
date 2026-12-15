@@ -389,22 +389,149 @@ structure TemporalConcept (Key : Type) where
   id : Key
   readings : List ConceptReading
 
+/-- 概念的解释查询不限制时间的表示或精度。 -/
+def TemporalConcept.readingsAt (concept : TemporalConcept Key)
+    (applies : ConceptReading → Instant → Bool) (instant : Instant) : List ConceptReading :=
+  concept.readings.filter (fun reading => applies reading instant)
+
 /-- 保留当日命中的所有解释，不在此决定解释的权威或优先顺位。 -/
 def TemporalConcept.meaningAt (concept : TemporalConcept Key)
     (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
     (day : TemporalValidity.Day) : List ConceptReading :=
-  concept.readings.filter (fun reading => sourceInForce validity day reading.source)
+  concept.readingsAt (fun reading date => sourceInForce validity date reading.source) day
 
 example (concept : TemporalConcept Key) (day : TemporalValidity.Day) :
     concept.meaningAt (fun _ => none) day = [] := by
-  simp [TemporalConcept.meaningAt, sourceInForce]
+  simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce]
 
 example (id : Key) (left right : ConceptReading) (window : TemporalValidity.ProvisionWindow)
     (day : TemporalValidity.Day) (valid : window.validInterval = true)
     (active : window.statusAt day = .inForce) :
     (TemporalConcept.mk id [left, right]).meaningAt (fun _ => some window) day =
       [left, right] := by
-  simp [TemporalConcept.meaningAt, sourceInForce, valid, active]
+  simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce, valid, active]
+
+/-- 对象状态的时间范围可以用任何时间类型表示；不强制日历粒度或排序。 -/
+structure PropertyPeriod (Instant : Type) where
+  contains : Instant → Bool
+
+/-- 使用日历日的法源可选这个半开区间；时刻模型无需使用它。 -/
+def PropertyPeriod.ofDays (begins : TemporalValidity.Day) (endsBefore : Option TemporalValidity.Day) :
+    PropertyPeriod TemporalValidity.Day :=
+  ⟨fun day => decide (begins ≤ day) &&
+    match endsBefore with
+    | none => true
+    | some stop => decide (day < stop)⟩
+
+/-- 直接有据与依解释成立都受支持，不为直接记录生成虚构解释。 -/
+inductive PropertyBasis (Source : Type) where
+  | recorded (source : Source)
+  | interpreted (reading : CnLaw.Interpretation.Reading Source)
+
+def PropertyBasis.isApplicable (basis : PropertyBasis Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (day : Instant) : Bool :=
+  match basis with
+  | .recorded _ => true
+  | .interpreted reading => readingApplies reading day
+
+/-- 不改变对象身份；每项带时效的属性值有独立的依据。 -/
+structure TemporalProperty (Instant Subject Key Value Source : Type) where
+  subject : Subject
+  key : Key
+  value : Value
+  period : PropertyPeriod Instant
+  basis : PropertyBasis Source
+
+/-- 按对象、属性、日期取全部适用记录，保留记录各自的依据。 -/
+def TemporalProperty.entriesAt [DecidableEq Subject] [DecidableEq Key]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (day : Instant) :
+    List (TemporalProperty Instant Subject Key Value Source) :=
+  entries.filter fun entry =>
+    decide (entry.subject = subject ∧ entry.key = key) && entry.period.contains day &&
+      entry.basis.isApplicable readingApplies day
+
+/-- 仅当证据支持唯一属性值时返回；重复记录同值不视为冲突。 -/
+def TemporalProperty.uniqueValueAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (day : Instant) : Option Value :=
+  match ((entriesAt entries readingApplies subject key day).map (·.value)).eraseDups with
+  | [value] => some value
+  | _ => none
+
+/-- 不变是模型可假设或可证明的命题，仅针对给定对象、属性和时间范围；
+    每个有效日期都须有同一确定值，缺记录不能用来证明不变。 -/
+def TemporalProperty.ConstantOn [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (period : PropertyPeriod Instant) (value : Value) : Prop :=
+  ∀ day, period.contains day = true →
+    uniqueValueAt entries readingApplies subject key day = some value
+
+-- 下列均为合成记录，验证边界和依据互不替代。
+private def propertyFixture : TemporalProperty TemporalValidity.Day Nat Nat String Nat :=
+  ⟨1, 2, "first", PropertyPeriod.ofDays 10 (some 20), .recorded 42⟩
+
+example : TemporalProperty.uniqueValueAt [propertyFixture] (fun _ _ => false) 1 2 9 = none := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture] (fun _ _ => false) 1 2 10 =
+    some "first" := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture] (fun _ _ => false) 1 2 20 = none := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture, propertyFixture] (fun _ _ => false)
+    1 2 12 = some "first" := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture, {propertyFixture with value := "other"}]
+    (fun _ _ => false) 1 2 12 = none := by decide
+example (reading : CnLaw.Interpretation.Reading Nat) :
+    TemporalProperty.uniqueValueAt [{propertyFixture with basis := .interpreted reading}]
+      (fun _ _ => false) 1 2 12 = none := rfl
+example (reading : CnLaw.Interpretation.Reading Nat) :
+    TemporalProperty.uniqueValueAt [{propertyFixture with basis := .interpreted reading}]
+      (fun _ _ => true) 1 2 12 = some "first" := rfl
+example : ¬ TemporalProperty.ConstantOn (Source := Nat) [] (fun _ _ => false)
+    (1 : Nat) (2 : Nat) (PropertyPeriod.ofDays 10 none) "first" := by
+  intro constant
+  have impossible := constant 10 rfl
+  contradiction
+
+/-- 时变对象共用一份身份，解释和属性是不同查询；日期精度由调用者选择。 -/
+structure TemporalObject (Instant Subject Key Value Source : Type) where
+  id : Subject
+  readings : List (CnLaw.Interpretation.Reading Source)
+  attributes : List (TemporalProperty Instant Subject Key Value Source)
+
+def TemporalObject.meaningsAt (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (instant : Instant) : List (CnLaw.Interpretation.Reading Source) :=
+  obj.readings.filter (fun reading => readingApplies reading instant)
+
+def TemporalObject.attributesAt [DecidableEq Subject] [DecidableEq Key]
+    (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (instant : Instant) : List (TemporalProperty Instant Subject Key Value Source) :=
+  TemporalProperty.entriesAt obj.attributes readingApplies obj.id key instant
+
+def TemporalObject.uniqueAttributeAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (instant : Instant) : Option Value :=
+  TemporalProperty.uniqueValueAt obj.attributes readingApplies obj.id key instant
+
+def TemporalObject.constantAttributeOn [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (period : PropertyPeriod Instant) (value : Value) : Prop :=
+  TemporalProperty.ConstantOn obj.attributes readingApplies obj.id key period value
+
+-- 测试时间点是「日 × 日内序号」，同日不同时间可得不同值。
+private def subDayFixture : TemporalObject (Nat × Nat) Nat Nat String Nat :=
+  ⟨1, [], [
+    ⟨1, 2, "am", ⟨fun t => t.1 == 10 && t.2 < 12⟩, .recorded 41⟩,
+    ⟨1, 2, "pm", ⟨fun t => t.1 == 10 && 12 ≤ t.2⟩, .recorded 42⟩]⟩
+
+example : subDayFixture.uniqueAttributeAt (fun _ _ => false) 2 (10, 11) = some "am" := by decide
+example : subDayFixture.uniqueAttributeAt (fun _ _ => false) 2 (10, 12) = some "pm" := by decide
 
 /-- Optional type evidence on a source component. The author supplies a real
     term, referent resolver, or dated predicate; clients do not guess from punctuation. -/
