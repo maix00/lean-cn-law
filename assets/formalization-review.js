@@ -119,10 +119,11 @@
       codeBlock(section,c.mapping);
       leanCaption(section,t("映射值","Mapped value"));
       codeBlock(section,reading.expectedExpression);
-      if (c.objectTypes?.length) {
-        leanCaption(section,reading.interpretationLabel ?
-          t("候选适用域的 Lean 类型","Lean type of the candidate domain") :
-          t("对象的 Lean 类型","Lean types of the objects"));
+      if (reading.candidateContextType) {
+        leanCaption(section,t("解释适用域的 Lean 类型","Lean type of the interpretation domain"));
+        codeBlock(section,reading.candidateContextType);
+      } else if (c.objectTypes?.length) {
+        leanCaption(section,t("成分的 Lean 类型","Lean types of the components"));
         for (const type of c.objectTypes) codeBlock(section,type);
       }
       if (c.objectDefinitions?.length) {
@@ -136,7 +137,7 @@
           if (definition.auxiliary) el("p",definition.auxiliary,line);
         }
       }
-      leanCaption(section,t("映射值类型","Mapped value type"));
+      leanCaption(section,t("表示的 Lean 类型","Lean type of the representation"));
       codeBlock(section,c.valueType);
       const path=reading.module.replaceAll(".","/")+".lean";
       if (reading.modelRevision) el("a",t("完整 Lean 源码","Full Lean source"),section).href=
@@ -193,20 +194,12 @@
     }
     compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
-    if (r.component) {
-      const labels={
-        organization:t("组织","Organization"), organizationType:t("组织类别","Organization type"),
-        collective:t("人的集合","Group of people"), action:t("动作","Action"),
-        relation:t("关系","Relation"), qualifier:t("限定词","Qualifier"),
-        modification:t("修饰关系","Modification"), coordination:t("并列关系","Coordination"), ideology:t("主义","Ideology"),
-        system:t("制度集合","System family"), systemAttribute:t("制度属性","System attribute"), referent:t("解释对象","Interpretive referent"), setCriterion:t("子集成员条件","Subset membership criterion"), punctuation:t("标点","Punctuation")
-      };
-      if (!r.interpretationLabel) {
-        pair(dl,t("模型类别","Component category"),labels[r.component.category]||r.component.category,true);
-      }
+    const roleText = r.component?.roleText;
+    if (r.conclusion && r.conclusion !== roleText) {
+      pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,true);
     }
-    pair(dl, t("法律含义", "Legal meaning"), r.conclusion || "",true);
-    pair(dl, t("适用范围", "Scope"), r.scopeNote || "",true);
+    if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,true);
+    if (r.scopeNote) pair(dl,t("适用范围","Scope"),r.scopeNote,true);
     const source = r.source;
     if (r.modelReview?.category==="unverified-quotation") {
       el("blockquote",source?.quotation,pair(dl,t("模型自带引文（未核独立原文）","Compiled quotation (not independently checked)")));
@@ -322,7 +315,7 @@
       const controls=byOriginalId("form");
       const scope=byOriginalId("scope");
       scope.hidden=false;
-      byOriginalId("heading").textContent=reading?.norm?t("Norm 记录","Norm record"):t("法律模型","Legal model");
+      byOriginalId("heading").textContent=reading?.norm?t("Norm 记录","Norm record"):t("解释","Interpretation");
       byOriginalId("model").textContent=reading?.interpretationLabel || reading?.declaration || "";
       for (const name of ["return","copy","source","copy-fallback"]) byOriginalId(name)?.remove();
       const description=panel.querySelector(".review-comment-intro") || el("p",null);
@@ -547,10 +540,14 @@
     const isNorm = objectView === "norm";
     const available = isNorm ? (group.norms || []) : group.readings;
     const grouped = new Map();
+    const competingReadings = new Set();
     if (pressed) {
       for (const {span,reading} of entries) {
         if (!isNorm && reading.alternatives?.length) {
-          for (const option of reading.alternatives) grouped.set(option, option.anchors || []);
+          for (const option of reading.alternatives) {
+            grouped.set(option, option.anchors || []);
+            competingReadings.add(option);
+          }
         } else {
           if (!grouped.has(reading)) grouped.set(reading,[]);
           grouped.get(reading).push(span);
@@ -561,7 +558,7 @@
     title.className="fr-section-head";
     if (pressed) button(isNorm ? t("显示全部 Norm","Show all Norm records") :
       t("显示全部模型","Show all models"),title,()=>show(group,[],null));
-    else el("h2",(isNorm ? t("Norm 记录","Norm records") : t("法律模型","Legal models"))+" ("+grouped.size+")",title);
+    else el("h2",(isNorm ? t("Norm 记录","Norm records") : t("解释","Interpretations"))+" ("+grouped.size+")",title);
     const summary=el("section",null,models);
     summary.className="fr-distribution";
     summary.id="fr-stats";
@@ -571,17 +568,17 @@
     if (pressed) distribution(summary,group,grouped);
     if (!available.length) el("p",isNorm ?
       t("没有载入该版登记的 Norm；不能从模型推补。","No registered Norm for this edition was loaded; none was inferred from models.") :
-      t("本条没有已登记的法律模型。","No registered legal models for this article."),models);
+      t("本条没有已登记的解释。","No registered interpretations for this article."),models);
     for (const [reading, spans] of grouped) {
       // Match the original Zhang modelCard structure; the form uses our own object.
       const card = el("details", null, models);
       card.className="cr-model fr-object-card";
-      card.open=Boolean(pressed && !reading.interpretationLabel);
+      const competing = competingReadings.has(reading);
+      card.open=Boolean(pressed && !competing);
       card.dataset.objectKind=isNorm?"norm":"semantics";
       card.dataset.declaration=reading.declaration;
       const header=el("summary",null,card);
-      el("strong",isNorm ? "Norm" : (reading.interpretationLabel ?
-        t("候选解释","Candidate interpretation") : t("法律模型","Legal model")),header);
+      el("strong",isNorm ? "Norm" : t("解释","Interpretation"),header);
       const title=isNorm ? (reading.norm.fields.quote || reading.source?.quotation || "") :
         (reading.interpretationLabel || spans[0]?.term || reading.component?.term || reading.source?.quotation || "");
       const sourceTitle=el("span",title,header);
@@ -597,14 +594,14 @@
       if (selection) {
         const showDistribution=()=>distribution(summary,group,[[reading,spans]]);
         const selectCard = reviewEditor(group, selection, card, reading,showDistribution);
-        if (selectCard && pressed && !reading.interpretationLabel) selectCard();
-        if (selectCard && reading.interpretationLabel) {
+        if (selectCard && pressed && !competing) selectCard();
+        if (selectCard && competing) {
           button(t("复核此解释","Review this interpretation"),card,()=>selectCard());
         }
         card.addEventListener("toggle", event => {
           if (event.target !== card || !card.open) return;
           if (selectCard) selectCard();
-          else if (!reading.interpretationLabel) {
+          else if (!competing) {
             resetReview();
             showDistribution();
           }
@@ -645,7 +642,7 @@
     choices.className = "fr-object-views";
     choices.setAttribute("role", "group");
     choices.setAttribute("aria-label", t("条文视图", "Article view"));
-    for (const [view, label] of [["semantics", t("法律模型", "Legal models")], ["norm", t("Norm 形式", "Norm")]]) {
+    for (const [view, label] of [["semantics", t("解释", "Interpretations")], ["norm", t("Norm 形式", "Norm")]]) {
       const toggle = button(label, choices, () => {
         if (objectView === view) return;
         objectView = view;
@@ -747,7 +744,7 @@
   const indexLaws=new Map();
   for (const [i,g] of data.groups.entries()) {
     const l = g.location;
-    const name = l.law === "cn_01_001" ? t("宪法", "Constitution") : (g.lawTitle||l.law);
+    const name = g.lawTitle || l.law;
     const label=name + " · " + l.article + (l.suffix ? "-" + l.suffix : "") + " · " + l.edition;
     el("option",label,select).value=String(i);
     if (!indexLaws.has(l.law)) {
