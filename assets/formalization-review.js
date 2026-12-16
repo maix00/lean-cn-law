@@ -25,7 +25,6 @@
   };
   const models = $("model"), statute = $("statute"), select = $("provision");
   let objectView = "semantics";
-  let syntaxVisible = false;
   const syntaxObservers = [];
   let selectedReview = null;
   const headerReview = $("cr-open-editor");
@@ -722,12 +721,16 @@
           if(!part){part={left:r.left,right:r.right,top:r.top};lines.push(part);}
           part.left=Math.min(part.left,r.left); part.right=Math.max(part.right,r.right);
         }
-        for(const part of lines){
+        for(const [i,part] of lines.entries()){
           const x=part.left-box.left+1, z=part.right-box.left-1;
           if(z<=x) continue;
           const y=part.top-box.top-4-(maxDepth-group.depth)*10;
-          const path=make("path",{d:`M ${x} ${y+4} V ${y} H ${z} V ${y+4}`,
-            class:`fr-syntax-line fr-syntax-${group.role}`});
+          const starts=i===0, ends=i===lines.length-1;
+          const d=(starts ? `M ${x} ${y+4} V ${y}` : `M ${x} ${y}`) +
+            ` H ${z}` + (ends ? ` V ${y+4}` : "");
+          const path=make("path",{d,class:`fr-syntax-line fr-syntax-${group.role}`});
+          path.dataset.startCap=String(starts);
+          path.dataset.endCap=String(ends);
           path.dataset.syntaxGroup=String(group.id);
           const title=document.createElementNS(svg.namespaceURI,"title");
           title.textContent=label(group.role); path.append(title);
@@ -755,6 +758,8 @@
       const observer=new ResizeObserver(draw);
       observer.observe(line); syntaxObservers.push(observer);
     }
+    draw();
+    queueMicrotask(draw);
     requestAnimationFrame(draw);
   }
   function showFieldReferences(g,parent) {
@@ -826,14 +831,6 @@
       toggle.dataset.objectView = view;
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
-    if(g.syntaxRows?.length && objectView==="semantics"){
-      const syntaxToggle=button(t("句法标注","Syntax marks"), actions,()=>{
-        syntaxVisible=!syntaxVisible; render();
-        statute.querySelector("[data-syntax-toggle]")?.focus({preventScroll:true});
-      });
-      syntaxToggle.dataset.syntaxToggle="";
-      syntaxToggle.setAttribute("aria-pressed",String(syntaxVisible));
-    }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
     const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,
       {edition:g.location.edition,provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
@@ -854,20 +851,12 @@
       compactValidity(articleStatus,v,{provision:true,path:v.path.join(".")});
     }
     const isNorm = objectView === "norm";
-    el("p", isNorm ? t("浅灰为 Norm 的原文引文，橙色为尚未提交的异议。点击可查看抽取字段。",
-      "Light gray marks Norm quotations; orange marks unsent objections. Select a highlight to view the extracted fields.") :
-      t("彩色为词项映射，浅灰为整句绑定，橙色为尚未提交的异议。点击可查看对应模型。",
-        "Colored terms have specific mappings; light gray marks whole-quotation links; orange marks unsent objections. Select a highlight to see its models."),statute).className="fr-legend";
-    if(syntaxVisible&&!isNorm&&g.syntaxRows?.length)
-      el("p",t("蓝色括线：短语；绿色：并列；虚线：修饰。同号续线属于同一个短语。",
-        "Blue: phrase; green: coordination; dashed: modification. Matching numbers continue the same phrase."),
-        statute).className="fr-syntax-key";
     if (!g.source) {
       el("p", t("该版本暂无经校验原文。", "No verified source text for this edition."), statute);
     } else {
       for (const p of g.source.paragraphs) {
         const chars = [...p.text], line = el("p", null, statute);
-        const syntaxRows=syntaxVisible&&!isNorm ? (g.syntaxRows||[]).filter(r=>r.source.paragraph===p.number) : [];
+        const syntaxRows=!isNorm ? (g.syntaxRows||[]).filter(r=>r.source.paragraph===p.number) : [];
         const syntaxChunks=[];
         line.dataset.paragraph=p.number;
         line.className = "fr-text fr-paragraph";
@@ -938,7 +927,7 @@
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
     }
-    if(syntaxVisible&&!isNorm) showFieldReferences(g,statute);
+    if(!isNorm) showFieldReferences(g,statute);
     markLocalDisagreements(g);
     show(g, [], null);
   }

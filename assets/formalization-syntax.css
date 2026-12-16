@@ -1,4 +1,4 @@
-/* AI: extra line spacing exists only while source syntax marks are visible. */
+/* AI: extra line spacing applies only to source paragraphs with syntax marks. */
 .fr-paragraph.fr-syntax-on{line-height:3.8rem}
 .fr-syntax-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .fr-syntax-line{fill:none;stroke:#245b8b;stroke-width:1.15}
@@ -12,4 +12,3 @@
 .fr-syntax-line{pointer-events:stroke;cursor:pointer}
 .fr-syntax-line:focus,.fr-syntax-line.fr-syntax-current{stroke-width:2.4;outline:none}
 .fr-syntax-selected{background:#e8effa!important;box-decoration-break:clone}
-.fr-syntax-key{margin-block:0 1rem;font-size:.84rem}
