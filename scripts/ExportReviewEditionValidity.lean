@@ -27,13 +27,13 @@ private def exportFamily [DecidableEq α] (family : Family α) (source : String)
     let v ← family.pinnedText edition
     return editionRow named.reference v.validityWindow source
 
-private def constitutionRows : List Json := Id.run do
-  let mut rows := []
-  for (edition, window, source) in CnLaw.Semantics.Constitution.constitutionEditionWindows do
-    let some ref := CnLaw.Semantics.Constitution.constitutionFamily.reference? edition
-      | panic! "Constitution validity window without a registered edition identity"
-    rows := editionRow ref window source :: rows
-  return rows.reverse
+private def constitutionRows : List Json :=
+  let family := CnLaw.Semantics.Constitution.constitutionFamily
+  let witnesses := CnLaw.Semantics.Constitution.constitutionEditionWindows
+  family.registered.filterMap fun (edition, named) => do
+    let window ← family.windowFor? witnesses named.reference
+    let cited := (witnesses.find? fun w => w.edition == edition).map (·.source)
+    return editionRow named.reference window (cited.getD "CnLaw/Semantics/Constitution/Editions.lean")
 
 private def provisionRows (rows : List (CnLaw.LawSource.Provision × CnLaw.TemporalValidity.ProvisionWindow))
     (source : String) : List Json :=
@@ -61,8 +61,11 @@ private def editionRows : List Json :=
     "CnLaw/Semantics/Social/LaborContract/Editions.lean"
 
 
-#eval IO.println <| Json.compress <| Json.mkObj [
-  ("editions", toJson editionRows),
-  ("provisions", toJson <| provisionRows
-    CnLaw.Semantics.Constitution.StateInstitutions.article1ContinuingProvision
-    "https://www.gov.cn/gongbao/shuju/1982/gwyb198220.pdf#page=3")]
+#eval
+  let article := CnLaw.Semantics.Constitution.StateInstitutions.stateStatusArticle
+  let cited := article.editions.head?.bind fun first =>
+    (article.evidence.find? fun w => w.edition == first).map (·.source)
+  IO.println <| Json.compress <| Json.mkObj [
+    ("editions", toJson editionRows),
+    ("provisions", toJson <| provisionRows article.continuity
+      (cited.getD "CnLaw/Semantics/Constitution/Editions.lean"))]
