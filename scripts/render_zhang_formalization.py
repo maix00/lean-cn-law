@@ -90,6 +90,7 @@ def render_zhang(root, data, en):
 
     scripts = (draft_editor_styles(original) +
                f'<link rel="stylesheet" href="{asset("formalization-cross.css")}">'
+               f'<link rel="stylesheet" href="{asset("formalization-syntax.css")}">'
                f'<script src="{asset("formalization-cross.js")}"></script>'
                f'<script src="{asset("formalization-review.js")}"></script>')
     return html.replace("</body>", payload + bridge + scripts + "</body>", 1)

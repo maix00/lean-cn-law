@@ -62,6 +62,9 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
         return location(group["location"])
 
     by_location = {group_location(group): group for group in snapshot["groups"]}
+    syntax_prefix = "REVIEW SYNTAX "
+    syntax = [json.loads(line[len(syntax_prefix):]) for line in rows.splitlines()
+              if line.startswith(syntax_prefix)]
     requested = {location(models[name]["source"]) for name in ordered}
     needs_source = {key for key in requested if not by_location.get(key, {}).get("source")}
     articles = corpus_articles(root, {(k[0],k[1]) for k in needs_source}, replay=True) if needs_source else {}
@@ -78,6 +81,38 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
             by_location[key]["source"] = articles[key]
     snapshot["groups"].sort(key=lambda g: (g["location"]["law"],
         str(g["location"]["article"]).zfill(6), g["location"]["edition"], g["location"]["suffix"]))
+
+    def syntax_quote(tree):
+        if "text" in tree:
+            return tree["text"]
+        if not tree.get("children"):
+            raise ValueError("Empty compiled syntax phrase")
+        return "".join(syntax_quote(child) for child in tree["children"])
+
+    syntax_by_group = {}
+    for entry in syntax:
+        source = entry["source"]
+        key = location(source)
+        group = by_location.get(key)
+        if not group or source["registration"] != "registered":
+            raise ValueError(f"Syntax source is not an independently pinned group: {key}")
+        paragraphs = group["source"]["paragraphs"]
+        text = next((p["text"] for p in paragraphs if p["number"] == source["paragraph"]), None)
+        span = unique_span(text, source["quotation"]) if text else None
+        if not span or syntax_quote(entry["tree"]) != source["quotation"]:
+            raise ValueError(f"Syntax does not reproduce the pinned quotation: {key}")
+        compiled = syntax_by_group.setdefault(key, [])
+        if any(row["key"] == entry["key"] for row in compiled):
+            raise ValueError(f"Duplicate compiled syntax key: {key}, {entry['key']}")
+        for ref in entry["fieldUses"]:
+            if ref["citing"] != source or not ref["field"]:
+                raise ValueError(f"Unbound syntax field reference: {key}")
+            target = ref["target"]
+            if ref["policy"] == "sameEdition" and any(source[k] != target[k] for k in ("law", "edition")):
+                raise ValueError(f"Mismatched same-edition reference: {key}")
+        compiled.append({**entry, "paragraphSpan": list(span)})
+    for key, entries in syntax_by_group.items():
+        by_location[key]["syntaxRows"] = entries
 
     replaced = set()
     for group in snapshot["groups"]:

@@ -1,4 +1,5 @@
 import CnLawNormVerify.Discovery
+import CnLaw.Syntax.Article
 import CnLaw.Kernel.OrganizationIdentity
 import CnLawNormVerify.Comparison
 
@@ -389,11 +390,45 @@ private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List J
 
 /-- Discover all marked direct readings and text mappings in the imported
     environment. The caller obtains its import inventory from the registry. -/
+private def phraseLabel : CnLaw.Syntax.PhraseKind → String
+  | .sentence => "sentence"
+  | .predicate => "predicate"
+  | .modifier => "modifier"
+  | .coordination => "coordination"
+  | .nominal => "nominal"
+
+mutual
+  private def syntaxTreeJson : CnLaw.Syntax.Tree → Json
+    | .word text slot => Json.mkObj
+        [("text", toJson text), ("slot", toJson (slot.map Name.toString))]
+    | .phrase kind first rest => Json.mkObj
+        [("role", toJson (phraseLabel kind)), ("children", Json.arr ((syntaxTreeJson first :: syntaxTreeListJson rest).toArray))]
+  private def syntaxTreeListJson : List CnLaw.Syntax.Tree → List Json
+    | [] => []
+    | first :: rest => syntaxTreeJson first :: syntaxTreeListJson rest
+end
+
+private def fieldUseJson (r : CnLaw.Syntax.FieldUseSource) : Json :=
+  let policy := match r.policy with
+    | .sameEdition => "sameEdition"
+    | .fixed _ => "fixed"
+  Json.mkObj [("citing", sourceJson r.citing), ("target", sourceJson r.target),
+    ("field", toJson r.field.toString), ("policy", toJson policy)]
+
+private def articleSentenceJson (s : CnLaw.Syntax.SentenceProjection) : Json :=
+  Json.mkObj [("key", toJson s.key.toString), ("source", sourceJson s.source),
+    ("tree", syntaxTreeJson s.tree), ("fieldUses", toJson (s.fieldUses.map fieldUseJson))]
+
 unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := do
   let env ← getEnv
   for i in [:env.header.moduleNames.size] do
     let module := env.header.moduleNames[i]!
     if !selected.isEmpty && !selected.contains module then continue
+    for decl in CnLaw.Syntax.articleProjectionTag.ext.getModuleEntries env i do
+      let entry ← Meta.evalExpr CnLaw.Syntax.ArticleProjection (mkConst ``CnLaw.Syntax.ArticleProjection)
+        (mkConst decl)
+      for sentence in entry.sentences do
+        IO.println s!"REVIEW SYNTAX {(articleSentenceJson sentence).compress}"
     for decl in modelTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
       if ty.isAppOf ``LegalModel then

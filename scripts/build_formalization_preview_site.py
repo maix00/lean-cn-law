@@ -11,8 +11,9 @@ def stage(snapshot: Path, output: Path):
     if output.exists() and any(output.iterdir()):
         raise ValueError(f"Choose an empty preview destination: {output}")
     output.mkdir(parents=True, exist_ok=True)
-    assets = {f"assets/formalization-review.{ext}": ROOT / "site" / f"assets/formalization-review.{ext}"
-              for ext in ("js", "css")}
+    asset_names = ("formalization-review.js", "formalization-review.css",
+                   "formalization-cross.js", "formalization-cross.css", "formalization-syntax.css")
+    assets = {f"assets/{name}": ROOT / "site" / "assets" / name for name in asset_names}
     for file, html in render_outputs(ROOT, snapshot_path=snapshot):
         if file.suffix == ".html":
             for rel_asset, source in assets.items():
@@ -25,9 +26,8 @@ def stage(snapshot: Path, output: Path):
         target = output / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(html.encode("utf-8"))
-    for ext in ("js","css"):
-        asset = f"assets/formalization-review.{ext}"
-        shutil.copyfile(ROOT / "site" / asset, output / asset)
+    for asset, source in assets.items():
+        shutil.copyfile(source, output / asset)
     (output / "index.html").write_text(
         '<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=formalization-workbench.html">\n',
         encoding="utf-8",newline="\n")
