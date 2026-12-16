@@ -374,7 +374,7 @@ private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List J
       if let some ix := env.getModuleIdxFor? ref then
         let home := env.header.moduleNames[ix]!.toString
         let note := auxiliaryTag.getParam? env ref
-        if home.startsWith "CnLaw.Kernel." || note.isSome then
+        if home.startsWith "CnLaw.Kernel." || home.startsWith "CnLaw.Syntax." || note.isSome then
           definitionRows := definitionRows ++ [Json.mkObj [
             ("declaration", toJson ref.toString), ("module", toJson home),
             ("auxiliary", toJson note)]]
