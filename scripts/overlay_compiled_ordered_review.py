@@ -155,6 +155,7 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
                               term=term, mapping=key, values=[value])
                 records.append(dict(syntaxNode=True, syntaxModel=model, declaration=key,
                     component={"term": term}, anchors=[anchor], source={**source, "quotation": term},
+                    scopeFacets=[{"label": label, "description": text} for label, text in node.get("scope", [])],
                     interpretationLabel=term, type=type_, expectedExpression=value,
                     reviewQuestion=node["description"]))
                 return end

@@ -27,3 +27,11 @@
 
 /* AI: Set after measuring natural wrapping; token boxes keep their original height. */
 .fr-syntax-on > [style*="--fr-row-shift"]{position:relative;top:var(--fr-row-shift)}
+
+/* AI: Hide only the syntax overlay and its layout, not the review targets. */
+.fr-syntax-hidden .fr-syntax-lines,.fr-syntax-hidden .fr-syntax-choice{display:none}
+#cross-review #formalization-review .fr-syntax-hidden .fr-paragraph.fr-syntax-on{line-height:2}
+#cross-review #formalization-review .fr-disputes-only .fr-term:not(.fr-disputed){background:transparent!important;color:inherit}
+.fr-disputes-only .fr-syntax-line:not(.fr-disputed):not(.fr-syntax-current){opacity:.3}
+.fr-syntax-line.fr-disputed{stroke:#b06013}
+.fr-article-actions button[aria-pressed=true]{outline:1px solid var(--cr-accent,currentColor);outline-offset:-1px}

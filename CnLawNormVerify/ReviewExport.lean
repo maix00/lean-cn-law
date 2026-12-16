@@ -259,7 +259,11 @@ private unsafe def typedReviewDomain (ty : Expr) : MetaM (Option Json) := do
 
 /-- Explicit review hints carry typed Lean values. A clause's display type
     excludes its supplied context but keeps the date coordinate. -/
-private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
+private unsafe def explicitReviewType (fields : Array Expr) (unwrapLegal := false) : MetaM (Option Json) := do
+  let actual (value : Expr) : MetaM Expr := do
+    if unwrapLegal && (← Meta.whnf (← Meta.inferType value)).isAppOf ``LegalModel then
+      Meta.mkAppM ``LegalModel.expected #[value]
+    else pure value
   let emit (kind : String) (value : Expr) (parameters : List String := [])
       (examples : List Json := []) (forAlternatives : Bool := false) : MetaM Json := do
     let ty ← Meta.inferType value
@@ -276,13 +280,13 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
     if let .forallE binder domain _ _ := info.type then
       if domain.isSort then
         let applied ← Meta.withLocalDeclD binder domain fun t => do
-          let value := mkApp constant t
+          let value ← actual (mkApp constant t)
           if (← Meta.whnf (← Meta.inferType value)).isForall then
             return none
           let input := binder.toString ++ " : " ++ (← Meta.ppExpr domain).pretty
           return some (← emit "term" value [input] examples forAlternatives)
         if let some row := applied then return row
-    emit "term" constant [] examples forAlternatives
+    emit "term" (← actual constant) [] examples forAlternatives
   let mut types : Array Json := #[]
   for field in fields do
     if (← Meta.inferType field).isConstOf ``LegalModel.ReviewTypeBinding then
@@ -447,7 +451,7 @@ mutual
         | none => pure none
         | some name => do
           let binding := mkApp (mkConst ``LegalModel.ReviewTypeBinding.polymorphicTerm) (toExpr name)
-          explicitReviewType #[binding]
+          explicitReviewType #[binding] (unwrapLegal := true)
       let examples ← (review.map (·.examples)).getD [] |>.mapM fun (summary, proof) => do
         let info ← getConstInfo proof
         unless (← Meta.isProp info.type) do throwError "syntax example {proof} must prove a proposition"
@@ -456,7 +460,8 @@ mutual
       let tail ← syntaxTreeListJson rest
       pure <| Json.mkObj
         [("role", toJson (phraseLabel kind)), ("description", toJson (review.map (·.description))),
-         ("model", toJson typeBinding), ("examples", toJson examples), ("children", Json.arr ((firstJson :: tail).toArray))]
+         ("model", toJson typeBinding), ("examples", toJson examples),
+         ("scope", toJson ((review.map (·.scope)).getD [])), ("children", Json.arr ((firstJson :: tail).toArray))]
   private unsafe def syntaxTreeListJson : List CnLaw.Syntax.Tree → MetaM (List Json)
     | [] => pure []
     | first :: rest => do return (← syntaxTreeJson first) :: (← syntaxTreeListJson rest)
