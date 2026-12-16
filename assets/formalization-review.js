@@ -582,7 +582,12 @@
     root.hidden=false;
   }
   const chevronSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+  function showReadingReferences(readingId=null) {
+    for(const marker of statute.querySelectorAll(".fr-syntax-ref"))
+      marker.hidden=typeof readingId!=="string" || marker.dataset.readingId!==readingId;
+  }
   function show(group, entries, pressed) {
+    showReadingReferences();
     const oldScroll = pressed ? [window.scrollX, window.scrollY] : null;
     document.documentElement.style.removeProperty("--fr-retained-page-height");
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
@@ -647,10 +652,19 @@
         const selectCard = reviewEditor(group, selection, card, reading,showDistribution);
         if (selectCard && pressed && !competing) selectCard();
         if (selectCard && competing) {
-          button(t("复核此解释","Review this interpretation"),card,()=>selectCard());
+          button(t("复核此解释","Review this interpretation"),card,()=>{
+            showReadingReferences(reading.readingId);
+            selectCard();
+          });
         }
         card.addEventListener("toggle", event => {
-          if (event.target !== card || !card.open) return;
+          if (event.target !== card) return;
+          if (!card.open) {
+            if (reading.readingId && [...statute.querySelectorAll(".fr-syntax-ref:not([hidden])")]
+                .some(marker=>marker.dataset.readingId===reading.readingId)) showReadingReferences();
+            return;
+          }
+          showReadingReferences(reading.readingId);
           if (selectCard) selectCard();
           else if (!competing) {
             resetReview();
@@ -762,46 +776,6 @@
     queueMicrotask(draw);
     requestAnimationFrame(draw);
   }
-  function showFieldReferences(g,parent) {
-    const refs=(g.syntaxRows||[]).flatMap(row=>row.fieldUses||[]);
-    if(!refs.length)return;
-    const holder=el("ul",null,parent);
-    holder.className="fr-syntax-refs";
-    for(const ref of refs){
-      const item=el("li",null,holder), target=ref.target;
-      const name=data.groups.find(h=>h.location.law===target.law)?.lawTitle||target.law;
-      const title=t("引用：","Reference: ")+name+" · "+target.edition+" · "+target.quotation;
-      const index=data.groups.findIndex(h=>h.location.law===target.law&&h.location.edition===target.edition&&
-        String(h.location.article)===String(target.article)&&(h.location.suffix||"")===(target.suffix||""));
-      if(index>=0) button(title,item,()=>{
-        const focusTarget=()=>{
-          const line=[...statute.querySelectorAll(".fr-paragraph")].find(p=>p.dataset.paragraph===target.paragraph);
-          const targetRow=(data.groups[index].syntaxRows||[]).find(r=>r.source.paragraph===target.paragraph&&
-            r.source.quotation===target.quotation);
-          if(targetRow&&line){
-            const [lo,hi]=targetRow.paragraphSpan;
-            for(const node of line.querySelectorAll("[data-source-start]"))
-              node.classList.toggle("fr-syntax-selected",Number(node.dataset.sourceStart)<hi&&
-                Number(node.dataset.sourceEnd)>lo);
-          }
-          line?.scrollIntoView({block:"center"});
-        };
-        if(String(index)===select.value){ focusTarget(); return; }
-        const bridge=JSON.parse($("formalization-cross-index")?.textContent||"{}");
-        const id=Object.keys(bridge).find(key=>String(bridge[key])===String(index));
-        if(id){
-          const params=new URLSearchParams(location.hash.slice(1));
-          params.set("q",id);
-          addEventListener("hashchange",()=>requestAnimationFrame(focusTarget),{once:true});
-          location.hash=params.toString();
-        }else{
-          select.value=String(index); render(); focusTarget();
-        }
-      });
-      else el("span",title,item);
-      el("code",ref.field,item);
-    }
-  }
   function render() {
     const g = data.groups[Number(select.value || 0)];
     for(const observer of syntaxObservers.splice(0)) observer.disconnect();
@@ -868,7 +842,33 @@
             terms.push({span,reading});
           }
         }
-        const cuts=[...new Set([0,chars.length,...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
+        const inlineRefs=new Map();
+        for (const row of syntaxRows) {
+          const [base,limit]=row.paragraphSpan;
+          for (const ref of row.fieldUses||[]) {
+            const citing=ref.citingSpan;
+            if (!Array.isArray(citing) || citing.length!==2 || !citing.every(Number.isInteger)) continue;
+            const [start,end]=citing;
+            if (start<0 || start>=end || base+end>limit || base+end>chars.length || !ref.target || typeof ref.readingId!=="string" || !ref.readingId) continue;
+            const at=base+end;
+            if (!inlineRefs.has(at)) inlineRefs.set(at,[]);
+            inlineRefs.get(at).push(ref);
+          }
+        }
+        const putReferences=(at)=>{
+          for(const {target,readingId,readingLabel} of inlineRefs.get(at)||[]){
+            const name=data.groups.find(h=>h.location.law===target.law)?.lawTitle||target.law;
+            const marker=el("sup","※",line);
+            marker.className="fr-syntax-ref";
+            marker.hidden=true;
+            marker.dataset.readingId=readingId;
+            marker.tabIndex=0;
+            marker.title=t("引用：","Reference: ")+[name,target.edition,target.article,target.paragraph,target.quotation,readingLabel]
+              .filter(x=>x!==null&&x!==undefined&&x!=="").join(" · ");
+            marker.setAttribute("aria-label",marker.title);
+          }
+        };
+        const cuts=[...new Set([0,chars.length,...inlineRefs.keys(),...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
         const shownAlternatives=new Set();
         const putMarker = (text, entry, fragment, alternate) => {
           const {span,reading}=entry;
@@ -908,6 +908,7 @@
               host.dataset.sourceStart=String(start); host.dataset.sourceEnd=String(end);
               syntaxChunks.push({text,start,end});
             }
+            putReferences(end);
             continue;
           }
           const primary=entries[0];
@@ -922,12 +923,12 @@
             const objectIndex=(isNorm?(g.norms||[]):g.readings).indexOf(entry.reading)+1;
             putMarker("",entry,entry.span.term,(isNorm?"N":"M")+objectIndex);
           }
+          putReferences(end);
         }
         if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows);
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
     }
-    if(!isNorm) showFieldReferences(g,statute);
     markLocalDisagreements(g);
     show(g, [], null);
   }

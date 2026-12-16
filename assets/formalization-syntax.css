@@ -1,13 +1,14 @@
 /* AI: extra line spacing applies only to source paragraphs with syntax marks. */
 .fr-paragraph.fr-syntax-on{line-height:3.8rem}
+/* Keep token boxes at the regular source-text rhythm, independent of syntax gaps. */
+.fr-paragraph.fr-syntax-on .fr-term{line-height:1.9}
+#cross-review #formalization-review .fr-paragraph.fr-syntax-on .fr-term{line-height:2}
+.fr-syntax-ref{font-size:.72em;line-height:1;vertical-align:super;color:#245b8b;margin-inline:.1em}
 .fr-syntax-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .fr-syntax-line{fill:none;stroke:#245b8b;stroke-width:1.15}
 .fr-syntax-modifier{stroke:#7a536a;stroke-dasharray:3 2}
 .fr-syntax-coordination{stroke:#238376}
 .fr-syntax-continuation{font-size:8px;fill:currentColor}
-.fr-syntax-refs{padding-inline-start:1.5em;font-size:.84rem}
-.fr-syntax-refs li button{text-align:start;white-space:normal}
-.fr-syntax-refs li code{display:block;overflow-wrap:anywhere}
 
 .fr-syntax-line{pointer-events:stroke;cursor:pointer}
 .fr-syntax-line:focus,.fr-syntax-line.fr-syntax-current{stroke-width:2.4;outline:none}
