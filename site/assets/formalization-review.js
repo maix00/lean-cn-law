@@ -193,15 +193,20 @@
     if (sourceCategory) pair(dl,t("类别","Category"),
       sourceCategoryLabels[sourceCategory] || sourceCategory);
     const authored = (field, row=r) => Array.isArray(row.aiFields) && row.aiFields.includes(field);
+    // These prose fields are the comments emitted from Semantics, not cited law,
+    // computed Lean fields, Norm records, or a user's review.
+    const sourceComment = field => !r.norm && !!r.source && [
+      "conclusion", "roleText", "scopeNote", "scopeFacets", "assumptions", "externalFacts"
+    ].includes(field);
     const roleText = r.component?.roleText;
     if (r.conclusion && r.conclusion !== roleText) {
-      pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,authored("conclusion"));
+      pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,authored("conclusion") || sourceComment("conclusion"));
     }
-    if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,authored("roleText") || (!!r.component && !r.interpretationLabel &&
+    if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,authored("roleText") || sourceComment("roleText") || (!!r.component && !r.interpretationLabel &&
       (authored("explanation") || authored("conclusion"))));
     if (r.scopeNote || r.scopeFacets?.length) {
-      const scopeAuthored = (!!r.scopeNote && authored("scopeNote")) ||
-        (!!r.scopeFacets?.length && authored("scopeFacets"));
+      const scopeAuthored = (!!r.scopeNote && (authored("scopeNote") || sourceComment("scopeNote"))) ||
+        (!!r.scopeFacets?.length && (authored("scopeFacets") || sourceComment("scopeFacets")));
       const scope = pair(dl,t("适用范围","Scope"),r.scopeNote || null,scopeAuthored);
       if (r.scopeFacets?.length) {
         const list = el("ul",null,scope);
@@ -241,7 +246,7 @@
       for (const [name,list,field] of [[t("建模假设","Model assumptions"),r.assumptions,"assumptions"],
           [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts,"externalFacts"]]) {
         if (!list?.length) continue;
-        const ul=el("ul",null,pair(dl,name,null,authored(field)));
+        const ul=el("ul",null,pair(dl,name,null,authored(field) || sourceComment(field)));
         for (const fact of list) el("li",fact,ul);
       }
       for (const basis of r.supportingDetails||[]) {
@@ -251,7 +256,7 @@
         if (basis.scopeNote) {
           const note=el("p",null,dd);
           const label=el("strong",t("依据说明","Source note"),note);
-          if (authored("scopeNote", basis)) aiMark(label);
+          if (authored("scopeNote", basis) || sourceComment("scopeNote")) aiMark(label);
           note.append(document.createTextNode(t("：",": ")+basis.scopeNote));
         }
         if (b.quotation) el("blockquote",b.quotation,dd);
@@ -262,7 +267,10 @@
       const section = pair(dl,t("条件示例","Conditional examples"));
       for (const example of examples) {
         const details = el("details",null,section);
-        el("summary",example.summary,details);
+        const summary=el("summary",null,details);
+        const label=el("strong",t("示例说明","Example note"),summary);
+        if (!r.norm) aiMark(label);
+        summary.append(document.createTextNode(t("：",": ")+example.summary));
         codeBlock(details,example.statement);
       }
     }
