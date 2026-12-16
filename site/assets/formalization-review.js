@@ -849,6 +849,11 @@
         path.setAttribute("tabindex",starts?"0":"-1");
         path.setAttribute("aria-label",label(group.role));
         path.classList.toggle("fr-syntax-current",group.id===selectedGroup?.id);
+        if (lines.length>1) {
+          const number=make("text",{x:x+3,y,class:"fr-syntax-continuation",
+            "dominant-baseline":"central","aria-hidden":"true","data-syntax-group":group.id});
+          number.textContent=String(group.id);
+        }
         const selectGroup=()=>{
           selectedGroup=group;
           for(const chunk of chunks) chunk.text.parentElement?.classList.toggle("fr-syntax-selected",
@@ -857,6 +862,10 @@
             stroke.dataset.syntaxGroup===String(group.id));
           selectSyntax(group,path);
         };
+        // AI: 7 px within an 8 px lane, with no vertical caps in the hit area.
+        // The visible caps can approach other rows, but they never steal a click.
+        const hit=make("path",{d:`M ${x} ${y} H ${z}`,class:"fr-syntax-hit","aria-hidden":"true"});
+        hit.addEventListener("click",selectGroup);
         path.addEventListener("click",selectGroup);
         path.addEventListener("keydown",event=>{
           if(event.key==="Enter"||event.key===" "){ event.preventDefault(); selectGroup(); }

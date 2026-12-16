@@ -8,9 +8,10 @@
 .fr-syntax-line{fill:none;stroke:#245b8b;stroke-width:1.15}
 .fr-syntax-modifier{stroke:#7a536a;stroke-dasharray:3 2}
 .fr-syntax-coordination{stroke:#238376}
-.fr-syntax-continuation{font-size:8px;fill:currentColor}
+.fr-syntax-continuation{font-size:8px;fill:#243045;paint-order:stroke;stroke:var(--cr-band,#f5f5f5);stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}
 
-.fr-syntax-line{pointer-events:stroke;cursor:pointer}
+.fr-syntax-line{pointer-events:none}
+.fr-syntax-hit{fill:none;stroke:transparent;stroke-width:7;stroke-linecap:butt;pointer-events:stroke;cursor:pointer}
 .fr-syntax-line:focus,.fr-syntax-line.fr-syntax-current{stroke-width:2.4;outline:none}
 .fr-syntax-selected{background:#e8effa!important;box-decoration-break:clone}
 
