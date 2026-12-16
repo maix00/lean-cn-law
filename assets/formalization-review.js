@@ -166,7 +166,19 @@
     setCriterion:t("集合判据","Set criterion"), subject:t("主体","Subject"),
     system:t("制度","System"), systemAttribute:t("制度属性","System attribute")
   };
-  function readingCard(r, parent, spans, editionValidity) {
+  function compiledTokenRoles(group, reading) {
+    if (!reading.component) return [];
+    const hits=[];
+    for (const anchor of reading.anchors || []) for (const row of group.syntaxRows || []) {
+      if (row.source.paragraph !== anchor.paragraph || row.source.quotation !== reading.source?.quotation ||
+          row.syntaxChoices?.length) continue;
+      const start=row.paragraphSpan[0];
+      for (const token of row.tokens || []) if (anchor.start===start+token.span[0] &&
+          anchor.end===start+token.span[1]) hits.push(token.roles);
+    }
+    return hits.length===1 ? hits[0] : [];
+  }
+  function readingCard(r, parent, spans, editionValidity, group) {
     if (r.norm) {
       const n=r.norm, f=n.fields;
       el("h3",t("Norm 抽取记录","Stored Norm record"),parent);
@@ -191,8 +203,17 @@
     compactValidity(parent,editionValidity,{edition:r.source?.edition,retained:r.retainedStart});
     const dl = fields(parent);
     const sourceCategory = r.component?.category;
-    if (sourceCategory) pair(dl,t("类别","Category"),
-      sourceCategoryLabels[sourceCategory] || sourceCategory);
+    const domain=r.component?.reviewType?.domain;
+    if (domain?.zh && domain?.en) {
+      pair(dl,t("对象类别","Object category"),t(domain.zh,domain.en));
+      if(domain.form?.zh && domain.form?.en)
+        pair(dl,t("模型形式","Model form"),t(domain.form.zh,domain.form.en));
+    } else if (sourceCategory) {
+      pair(dl,t("类别","Category"),sourceCategoryLabels[sourceCategory] || sourceCategory);
+    }
+    const syntaxRoles=compiledTokenRoles(group,r);
+    if(syntaxRoles.length>1) pair(dl,t("句法位置","Syntactic position"),
+      syntaxRoles.slice(1).map(role=>t(role.zh,role.en)).join(" / "));
     const authored = (field, row=r) => Array.isArray(row.aiFields) && row.aiFields.includes(field);
     // These prose fields are the comments emitted from Semantics, not cited law,
     // computed Lean fields, Norm records, or a user's review.
@@ -586,15 +607,17 @@
     for(const marker of statute.querySelectorAll(".fr-syntax-ref"))
       marker.hidden=typeof readingId!=="string" || marker.dataset.readingId!==readingId;
   }
-  function show(group, entries, pressed) {
+  function show(group, entries, pressed, selection=null) {
     showReadingReferences();
     const oldScroll = pressed ? [window.scrollX, window.scrollY] : null;
     document.documentElement.style.removeProperty("--fr-retained-page-height");
+    const selectedLine=pressed?.closest?.(".fr-paragraph");
+    for (const line of statute.querySelectorAll(".fr-syntax-on"))
+      if (!selection || line!==selectedLine) line.dispatchEvent(new Event("syntax-clear"));
     for (const node of statute.querySelectorAll(".fr-term")) node.setAttribute("aria-pressed", String(node === pressed));
     models.replaceChildren();
     resetReview();
     const isNorm = objectView === "norm";
-    const available = isNorm ? (group.norms || []) : group.readings;
     const grouped = new Map();
     const competingReadings = new Set();
     if (pressed) {
@@ -609,12 +632,14 @@
           grouped.get(reading).push(span);
         }
       }
-    } else for (const r of available) grouped.set(r,[]);
-    const title=el("div",null,models);
-    title.className="fr-section-head";
-    if (pressed) button(isNorm ? t("显示全部 Norm","Show all Norm records") :
-      t("显示全部模型","Show all models"),title,()=>show(group,[],null));
-    else el("h2",(isNorm ? t("Norm 记录","Norm records") : t("解释","Interpretations"))+" ("+grouped.size+")",title);
+    }
+    if (!pressed) return;
+    if (!grouped.size) {
+      el("p",t("所选位置没有已绑定的模型。","No model is bound to this selection."),models);
+      return;
+    }
+    if (selection && !selection.exact)
+      el("p",t("该层级下已绑定的词项模型","Term models bound within this syntactic level"),models);
     const summary=el("section",null,models);
     summary.className="fr-distribution";
     summary.id="fr-stats";
@@ -622,9 +647,6 @@
     summary.setAttribute("aria-labelledby","fr-stats-title");
     summary.setAttribute("aria-live","polite");
     if (pressed) distribution(summary,group,grouped);
-    if (!available.length) el("p",isNorm ?
-      t("没有载入该版登记的 Norm；不能从模型推补。","No registered Norm for this edition was loaded; none was inferred from models.") :
-      t("本条没有已登记的解释。","No registered interpretations for this article."),models);
     for (const [reading, spans] of grouped) {
       // Match the original Zhang modelCard structure; the form uses our own object.
       const card = el("details", null, models);
@@ -645,7 +667,7 @@
       chevron.setAttribute("aria-hidden","true");
       chevron.innerHTML=chevronSvg;
       const exact=group.provisionValidityDetails?.filter(r=>r.path.join(".")===reading.source?.paragraph);
-      readingCard(reading, card, spans, exact?.length===1 ? exact[0] : group.provisionValidity || group.editionValidity);
+      readingCard(reading, card, spans, exact?.length===1 ? exact[0] : group.provisionValidity || group.editionValidity, group);
       const selection = spans[0] || reading.modelReview || reading.anchors[0];
       if (selection) {
         const showDistribution=()=>distribution(summary,group,[[reading,spans]]);
@@ -690,7 +712,7 @@
     }
   }
   // AI: Brackets follow rendered glyphs; the law and grouping come only from compiled syntax.
-  function annotateSyntax(line, chunks, rows, controls) {
+  function annotateSyntax(line, chunks, rows, controls, selectSyntax) {
     const groups=[];
     let groupOffset=0, groupIndex=0, selectedGroup=null;
     const scan=(node,start,depth)=>{
@@ -733,8 +755,15 @@
     svg.classList.add("fr-syntax-lines");
     svg.setAttribute("aria-label",t("原文句法连线","Syntax marks above the text"));
     line.append(svg);
-    const label = role => ({modifier:t("修饰","Modification"),coordination:t("并列","Coordination"),
-      nominal:t("名词短语","Noun phrase"),predicate:t("述谓","Predicate")})[role]||role;
+    const labels=new Map(rows.flatMap(row=>(row.tokens||[]).flatMap(token=>
+      token.roles.map(role=>[role.key,t(role.zh,role.en)]))));
+    const label = role => labels.get(role)||role;
+    const clearSyntax=()=>{
+      selectedGroup=null;
+      for(const chunk of chunks) chunk.text.parentElement?.classList.remove("fr-syntax-selected");
+      for(const path of svg.querySelectorAll("path")) path.classList.remove("fr-syntax-current");
+    };
+    line.addEventListener("syntax-clear",clearSyntax);
     const rects=(lo,hi)=>chunks.flatMap(({text,start,end})=>{
       const a=Math.max(lo,start), b=Math.min(hi,end);
       if(a>=b) return [];
@@ -745,60 +774,94 @@
     });
     const draw=()=>{
       if(!line.isConnected) return;
-      const box=line.getBoundingClientRect();
+      const inline=[...line.children].filter(node=>node!==svg);
+      line.style.removeProperty("height");
+      for(const node of inline) node.style.removeProperty("--fr-row-shift");
+      const box=line.getBoundingClientRect(), style=getComputedStyle(line);
+      const startEdge=Number.parseFloat(style.paddingLeft)||0;
+      const endEdge=box.width-(Number.parseFloat(style.paddingRight)||0);
       svg.replaceChildren();
       const make=(tag,attr)=>{
         const node=document.createElementNS(svg.namespaceURI,tag);
         for(const [key,value] of Object.entries(attr)) node.setAttribute(key,String(value));
         svg.append(node); return node;
       };
-      for(const group of groups){
-        const lines=[];
+      // AI: Use natural browser wraps; compact only unbroken inline boxes.
+      // No node is split or re-tokenized, and wide unmarked text keeps its natural wrap.
+      const visual=[];
+      const rowFor=rect=>{
+        let row=visual.find(item=>Math.abs(item.top-rect.top)<6);
+        if(!row){row={top:rect.top,bottom:rect.bottom,depths:new Set(),delta:0};visual.push(row);}
+        row.bottom=Math.max(row.bottom,rect.bottom);
+        return row;
+      };
+      for(const r of rects(0,Number.MAX_SAFE_INTEGER))rowFor(r);
+      const placed=groups.map(group=>{
+        const parts=new Map();
         for(const r of rects(group.start,group.end)){
-          let part=lines.find(x=>Math.abs(x.top-r.top)<6);
-          if(!part){part={left:r.left,right:r.right,top:r.top};lines.push(part);}
+          const row=rowFor(r);
+          row.depths.add(group.depth);
+          const part=parts.get(row)||{row,left:r.left,right:r.right};
           part.left=Math.min(part.left,r.left); part.right=Math.max(part.right,r.right);
+          parts.set(row,part);
         }
-        for(const [i,part] of lines.entries()){
-          const x=part.left-box.left+1, z=part.right-box.left-1;
-          if(z<=x) continue;
-          const y=part.top-box.top-4-(maxDepth-group.depth)*10;
-          const starts=i===0, ends=i===lines.length-1;
-          const d=(starts ? `M ${x} ${y+4} V ${y}` : `M ${x} ${y}`) +
-            ` H ${z}` + (ends ? ` V ${y+4}` : "");
-          const path=make("path",{d,class:`fr-syntax-line fr-syntax-${group.role}`});
-          path.dataset.startCap=String(starts);
-          path.dataset.endCap=String(ends);
-          path.dataset.syntaxGroup=String(group.id);
-          const title=document.createElementNS(svg.namespaceURI,"title");
-          title.textContent=label(group.role); path.append(title);
-          path.setAttribute("role","button");
-          path.setAttribute("tabindex",part===lines[0]?"0":"-1");
-          path.setAttribute("aria-label",label(group.role));
-          path.classList.toggle("fr-syntax-current",group.id===selectedGroup?.id);
-          const selectGroup=()=>{
-            selectedGroup=group;
-            for(const chunk of chunks) chunk.text.parentElement?.classList.toggle("fr-syntax-selected",
-              chunk.start<group.end && chunk.end>group.start);
-            for(const stroke of svg.querySelectorAll("path")) stroke.classList.toggle("fr-syntax-current",
-              stroke.dataset.syntaxGroup===String(group.id));
-          };
-          path.addEventListener("click",selectGroup);
-          path.addEventListener("keydown",event=>{
-            if(event.key==="Enter"||event.key===" "){ event.preventDefault(); selectGroup(); }
-          });
-          if(lines.length>1){
-            const tag=make("text",{x:x+2,y:y-2,class:"fr-syntax-continuation"});
-            tag.textContent=String(group.id);
-          }
+        return {group,lines:[...parts.values()].sort((a,b)=>a.row.top-b.row.top)};
+      });
+      const placements=inline.map(node=>{
+        const boxes=[...node.getClientRects()].filter(r=>r.width && r.height);
+        const near=boxes[0] && [...visual].sort((a,b)=>Math.abs(a.top-boxes[0].top)-Math.abs(b.top-boxes[0].top))[0];
+        return {node,boxes,row:near};
+      });
+      if(visual.length && placements.every(item=>item.boxes.length<=1)){
+        let y=box.top+2;
+        for(const row of visual.sort((a,b)=>a.top-b.top)){
+          const depth=row.depths.size;
+          const desired=y+(depth ? 7+8*(depth-1) : 0);
+          row.delta=desired-row.top;
+          y=row.bottom+row.delta+6;
         }
+        for(const {node,row} of placements)
+          if(row && row.delta)node.style.setProperty("--fr-row-shift",row.delta+"px");
+        line.style.height=Math.ceil(y-box.top)+"px";
+      }
+      for(const {group,lines} of placed) for(const [i,part] of lines.entries()){
+        const starts=i===0, ends=i===lines.length-1;
+        const x=starts ? part.left-box.left+1 : startEdge;
+        const z=ends ? part.right-box.left-1 : endEdge;
+        if(z<=x) continue;
+        const lane=[...part.row.depths].sort((a,b)=>b-a).indexOf(group.depth);
+        const y=part.row.top+part.row.delta-box.top-4-lane*8;
+        const d=(starts ? `M ${x} ${y+4} V ${y}` : `M ${x} ${y}`) +
+          ` H ${z}` + (ends ? ` V ${y+4}` : "");
+        const path=make("path",{d,class:`fr-syntax-line fr-syntax-${group.role}`});
+        path.dataset.startCap=String(starts);
+        path.dataset.endCap=String(ends);
+        path.dataset.syntaxGroup=String(group.id);
+        const title=document.createElementNS(svg.namespaceURI,"title");
+        title.textContent=label(group.role); path.append(title);
+        path.setAttribute("role","button");
+        path.setAttribute("tabindex",starts?"0":"-1");
+        path.setAttribute("aria-label",label(group.role));
+        path.classList.toggle("fr-syntax-current",group.id===selectedGroup?.id);
+        const selectGroup=()=>{
+          selectedGroup=group;
+          for(const chunk of chunks) chunk.text.parentElement?.classList.toggle("fr-syntax-selected",
+            chunk.start<group.end && chunk.end>group.start);
+          for(const stroke of svg.querySelectorAll("path")) stroke.classList.toggle("fr-syntax-current",
+            stroke.dataset.syntaxGroup===String(group.id));
+          selectSyntax(group,path);
+        };
+        path.addEventListener("click",selectGroup);
+        path.addEventListener("keydown",event=>{
+          if(event.key==="Enter"||event.key===" "){ event.preventDefault(); selectGroup(); }
+        });
       }
     };
     for(const [row,{select:picker}] of controls) picker.addEventListener("change",()=>{
       const [start,end]=row.paragraphSpan;
       if(selectedGroup && selectedGroup.start>=start && selectedGroup.end<=end){
-        selectedGroup=null;
-        for(const chunk of chunks) chunk.text.parentElement?.classList.remove("fr-syntax-selected");
+        clearSyntax();
+        selectSyntax(null,null);
       }
       rebuild();
       draw();
@@ -986,7 +1049,12 @@
           }
           putAnnotations(end);
         }
-        if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows,syntaxControls);
+        if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows,syntaxControls,(node,path)=>{
+          if (!node) { show(g,[],null); return; }
+          const inside=terms.filter(({span})=>span.start>=node.start && span.end<=node.end);
+          const exact=inside.filter(({span})=>span.start===node.start && span.end===node.end);
+          show(g,exact.length ? exact : inside,path,{exact:exact.length>0});
+        });
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
     }
@@ -995,7 +1063,8 @@
   }
   function clearSelection(event) {
     if (event.target !== models && event.target !== statute && !event.target.classList.contains("fr-text")) return;
-    if (!statute.querySelector('.fr-term[aria-pressed="true"]') || window.getSelection()?.toString()) return;
+    if (!statute.querySelector('.fr-term[aria-pressed="true"],.fr-syntax-line.fr-syntax-current') ||
+        window.getSelection()?.toString()) return;
     const group = data.groups[Number(select.value || 0)];
     if (group) show(group, [], null);
   }
