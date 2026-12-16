@@ -250,14 +250,20 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
         if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then do
           let value := args.back!
           emit "term" value
-        else if evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.termAtType then do
+        else if evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.reducedTerm then do
+          emit "term" (← Meta.whnf args.back!)
+        else if evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.termAtType ||
+            evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.reducedTermAtType then do
           let value := args.back!
           let .forallE binder domain _ _ ← Meta.whnf (← Meta.inferType value)
             | throwError "inline temporal review value must accept an instant type"
           unless domain.isSort do throwError "inline temporal review binder is not a type"
           Meta.withLocalDeclD binder domain fun instantType => do
             let input := binder.toString ++ " : " ++ (← Meta.ppExpr domain).pretty
-            emit "term" (reviewBeta (mkApp value instantType)) [input]
+            let result := reviewBeta (mkApp value instantType)
+            let result ← if evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.reducedTermAtType then
+              Meta.whnf result else pure result
+            emit "term" result [input]
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.polymorphicTerm then do
           let name ← Meta.evalExpr Name (mkConst ``Name) args.back!
           emitPolymorphic name
