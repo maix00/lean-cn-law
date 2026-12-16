@@ -129,9 +129,14 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
       let expr ← Meta.mkAppM ``Candidate.status #[expected]
       pure (some (candidateStatusLabel (← Meta.evalExpr CandidateStatus (mkConst ``CandidateStatus) expr)))
     else pure none
+  let readingId : Option String ←
+    if candidateType.isAppOf ``Candidate then do
+      let expr ← Meta.mkAppM ``Candidate.id #[expected]
+      pure (some (← Meta.evalExpr String (mkConst ``String) expr))
+    else pure none
   let expectedDoc ← Meta.ppExpr (← Meta.whnf expected)
   let question := s!"固定版原文是否支持现有读法「{reading.conclusion}」？请核对判断范围及适用条件。"
-  return Json.mkObj [
+  return Json.mkObj ([
     ("kind", toJson ("reading" : String)), ("module", toJson module.toString),
     ("declaration", toJson decl.toString), ("source", sourceJson reading.source),
     ("conclusion", toJson reading.conclusion), ("scopeNote", toJson reading.scopeNote),
@@ -146,7 +151,8 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
       ("scopeNote", toJson basis.scopeNote)])),
     ("type", toJson typeDoc.pretty), ("candidateContextType", toJson candidateContext), ("expectedExpression", toJson expectedDoc.pretty),
     ("reviewProjection", ← reviewValueProjection expected),
-    ("reviewQuestion", toJson question)]
+    ("reviewQuestion", toJson question)] ++
+    (readingId.toList.map fun id => ("readingId", toJson id)))
 
 private unsafe def mappingEntriesJson (decl : Name) : MetaM (List Json) := do
   let mut entries ← Meta.mkAppM ``LegalModel.EnumerationMapping.entries #[mkConst decl]
@@ -413,7 +419,9 @@ private def fieldUseJson (r : CnLaw.Syntax.FieldUseSource) : Json :=
     | .sameEdition => "sameEdition"
     | .fixed _ => "fixed"
   Json.mkObj [("citing", sourceJson r.citing), ("target", sourceJson r.target),
-    ("field", toJson r.field.toString), ("policy", toJson policy)]
+    ("field", toJson r.field.toString), ("policy", toJson policy),
+    ("citingSpan", toJson (r.citingSpan.map fun (start, stop) => [start, stop])),
+    ("readingId", toJson r.readingId), ("readingLabel", toJson r.readingLabel)]
 
 private def articleSentenceJson (s : CnLaw.Syntax.SentenceProjection) : Json :=
   Json.mkObj [("key", toJson s.key.toString), ("source", sourceJson s.source),
