@@ -442,8 +442,9 @@ mutual
   private def syntaxTreeJson : CnLaw.Syntax.Tree → Json
     | .word text slot => Json.mkObj
         [("text", toJson text), ("slot", toJson (slot.map Name.toString))]
-    | .phrase kind first rest => Json.mkObj
-        [("role", toJson (phraseLabel kind)), ("children", Json.arr ((syntaxTreeJson first :: syntaxTreeListJson rest).toArray))]
+    | .phrase kind first rest description => Json.mkObj
+        [("role", toJson (phraseLabel kind)), ("description", toJson description),
+         ("children", Json.arr ((syntaxTreeJson first :: syntaxTreeListJson rest).toArray))]
   private def syntaxTreeListJson : List CnLaw.Syntax.Tree → List Json
     | [] => []
     | first :: rest => syntaxTreeJson first :: syntaxTreeListJson rest

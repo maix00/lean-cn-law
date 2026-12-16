@@ -87,6 +87,8 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
             return tree["text"]
         if not tree.get("children"):
             raise ValueError("Empty compiled syntax phrase")
+        if "description" in tree and (not isinstance(tree["description"], str) or not tree["description"].strip()):
+            raise ValueError("Compiled syntax phrase is missing its source description")
         return "".join(syntax_quote(child) for child in tree["children"])
 
     syntax_by_group = {}
