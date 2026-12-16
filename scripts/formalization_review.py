@@ -277,7 +277,8 @@ def display_readings(reading, paragraphs, models=None):
                 context_type = option.get("candidateContextType")
                 option_component = dict(component, valueType=option["type"],
                                         objectTypes=[context_type] if context_type else [])
-                option_component.pop("reviewType", None)
+                if not option_component.get("reviewType", {}).get("appliesToAlternatives", False):
+                    option_component.pop("reviewType", None)
                 validate_scope(option)
                 validate_review_projection(option.get("reviewProjection"))
                 options.append(dict(option, component=option_component, modelRevision=reading.get("modelRevision"),

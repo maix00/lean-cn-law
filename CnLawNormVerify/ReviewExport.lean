@@ -211,10 +211,25 @@ private unsafe def reviewExamplesJson (input : Expr) : MetaM (List Json) := do
     excludes its supplied context but keeps the date coordinate. -/
 private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
   let emit (kind : String) (value : Expr) (parameters : List String := [])
-      (examples : List Json := []) : MetaM Json := do
+      (examples : List Json := []) (forAlternatives : Bool := false) : MetaM Json := do
     pure <| Json.mkObj [("kind", toJson kind), ("type", toJson (← prettyTerm (← Meta.inferType value))),
       ("value", toJson (← prettyTerm value)), ("parameters", toJson parameters),
-      ("examples", toJson examples), ("projection", ← reviewValueProjection value)]
+      ("examples", toJson examples), ("projection", ← reviewValueProjection value),
+      ("appliesToAlternatives", toJson forAlternatives)]
+  let emitPolymorphic (name : Name) (examples : List Json := [])
+      (forAlternatives : Bool := false) : MetaM Json := do
+    let info ← getConstInfo name
+    let constant := mkConst name (info.levelParams.map Level.param)
+    if let .forallE binder domain _ _ := info.type then
+      if domain.isSort then
+        let applied ← Meta.withLocalDeclD binder domain fun t => do
+          let value := mkApp constant t
+          if (← Meta.whnf (← Meta.inferType value)).isForall then
+            return none
+          let input := binder.toString ++ " : " ++ (← Meta.ppExpr domain).pretty
+          return some (← emit "term" value [input] examples forAlternatives)
+        if let some row := applied then return row
+    emit "term" constant [] examples forAlternatives
   let mut types : Array Json := #[]
   for field in fields do
     if (← Meta.inferType field).isConstOf ``LegalModel.ReviewTypeBinding then
@@ -226,8 +241,13 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
           emit "term" value
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.polymorphicTerm then do
           let name ← Meta.evalExpr Name (mkConst ``Name) args.back!
-          let info ← getConstInfo name
-          emit "term" (mkConst name (info.levelParams.map Level.param))
+          emitPolymorphic name
+        else if evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.polymorphicTermWithExamples then do
+          let name ← Meta.evalExpr Name (mkConst ``Name) args[0]!
+          emitPolymorphic name (← reviewExamplesJson args.back!)
+        else if evidence.isAppOf `CnLaw.LegalModel.ReviewTypeBinding.alternativePolymorphicTerm then do
+          let name ← Meta.evalExpr Name (mkConst ``Name) args.back!
+          emitPolymorphic name [] true
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termWithExamples then do
           let value := args[1]!
           emit "term" value []

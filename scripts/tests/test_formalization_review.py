@@ -41,6 +41,13 @@ class InterpretationConversionTest(unittest.TestCase):
         self.assertEqual(scoped["scopeEffect"], "expanded")
         self.assertEqual(scoped["aiFields"], ["scopeNote"])
         self.assertEqual(candidate["aiFields"], ["methods"])
+        type_info = {"kind": "term", "type": "Instant -> Scope", "appliesToAlternatives": True}
+        entries[1]["reviewType"] = type_info
+        chosen = display_readings(model, paragraphs, {"candidate": option})[1]["alternatives"][0]
+        self.assertEqual(chosen["component"]["reviewType"], type_info)
+        entries[1]["reviewType"] = {**type_info, "appliesToAlternatives": False}
+        chosen = display_readings(model, paragraphs, {"candidate": option})[1]["alternatives"][0]
+        self.assertNotIn("reviewType", chosen["component"])
         self.assertNotIn("aiFields", legacy)
         self.assertNotIn("aiFields", facets_only)
         with self.assertRaisesRegex(ValueError, "Invalid compiled AI field provenance"):
