@@ -200,10 +200,11 @@
     if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,authored("roleText") || (!!r.component && !r.interpretationLabel &&
       (authored("explanation") || authored("conclusion"))));
     if (r.scopeNote || r.scopeFacets?.length) {
-      const scope = pair(dl,t("适用范围","Scope"),r.scopeNote || null,!!r.scopeNote && authored("scopeNote"));
+      const scopeAuthored = (!!r.scopeNote && authored("scopeNote")) ||
+        (!!r.scopeFacets?.length && authored("scopeFacets"));
+      const scope = pair(dl,t("适用范围","Scope"),r.scopeNote || null,scopeAuthored);
       if (r.scopeFacets?.length) {
         const list = el("ul",null,scope);
-        if (authored("scopeFacets")) aiMark(scope);
         for (const {label,description} of r.scopeFacets) {
           const item = el("li",null,list);
           el("strong",label,item);
@@ -248,8 +249,10 @@
         const dd=pair(dl,roles[basis.role]||t("补充法源","Supporting source"));
         el("p",[b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "),dd);
         if (basis.scopeNote) {
-          const note=el("p",basis.scopeNote,dd);
-          if (authored("scopeNote", basis)) aiMark(note);
+          const note=el("p",null,dd);
+          const label=el("strong",t("依据说明","Source note"),note);
+          if (authored("scopeNote", basis)) aiMark(label);
+          note.append(document.createTextNode(t("：",": ")+basis.scopeNote));
         }
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
