@@ -24,7 +24,7 @@
     return out;
   };
   const models = $("model"), statute = $("statute"), select = $("provision");
-  let objectView = "semantics";
+  let objectView = "semantics", syntaxVisible=true, disputedOnly=false;
   const syntaxObservers = [];
   let selectedReview = null;
   const headerReview = $("cr-open-editor");
@@ -307,7 +307,37 @@
     evidenceInsufficient: [t("证据不足","Insufficient evidence"),"unknown"],
   };
   const labels=Object.fromEntries(Object.values(decisions).map(([label, t01])=>[t01,label]));
+  const syntaxIssueTypes=[
+    {kind:"syntax.segmentation",layer:"syntax"},
+    {kind:"syntax.grouping",layer:"syntax"},
+    {kind:"syntax.attachment",layer:"syntax"},
+    {kind:"syntax.coordination-scope",layer:"syntax"},
+    {kind:"syntax.edition",layer:"syntax"}
+  ];
+  const modelIssueTypes=[
+    {kind:"semantics.scope",layer:"semantics"},
+    {kind:"semantics.relation-or-value",layer:"semantics"},
+    {kind:"semantics.interpretation",layer:"semantics"},
+    {kind:"semantics.edition",layer:"semantics"}
+  ];
+  function issuesFor(reading){
+    const registered=data.reviewIssueTypes||[];
+    if (reading?.norm) return registered.filter(issue=>issue.layer==="norm-review");
+    if (reading?.syntaxNode && !reading.syntaxModel) return syntaxIssueTypes;
+    const model=[...registered.filter(issue=>issue.kind==="semantics.definite-omission" ||
+      issue.kind==="alignment.ambiguous-source" || issue.kind==="alignment.unresolved-mapping"),...modelIssueTypes];
+    return reading?.syntaxNode ? [...syntaxIssueTypes,...model] : model;
+  }
   const issueLabels={
+    "syntax.segmentation":t("分词或分句边界不对","Incorrect token or clause boundary"),
+    "syntax.grouping":t("句法分层不对","Incorrect phrase grouping"),
+    "syntax.attachment":t("修饰或归属对象不对","Incorrect attachment"),
+    "syntax.coordination-scope":t("并列项或并列范围不对","Incorrect coordination members or scope"),
+    "syntax.edition":t("句法分析用错版本","Syntax analysis from the wrong edition"),
+    "semantics.scope":t("法律模型范围过宽或过窄","Legal model scope too broad or too narrow"),
+    "semantics.relation-or-value":t("法律关系或模型值不对","Incorrect legal relation or model value"),
+    "semantics.interpretation":t("解释或解释依据不对","Incorrect reading or grounds for the reading"),
+    "semantics.edition":t("法律模型用错版本","Legal model from the wrong edition"),
     "semantics.definite-omission":t("Semantics 遗漏法条成分","Statutory component omitted by Semantics"),
     "source.heading-in-article-body":t("原文解析：外部标题进入正文","Source parsing: heading entered article body"),
     "norm.record-diagnostic":t("Norm 抽取差异","Norm extraction difference"),
@@ -418,7 +448,8 @@
       const tags=controls.querySelector(".review-comment-tags");
       tags.previousElementSibling.textContent=t("问题类型（可不选）","Issue type (optional)");
       tags.replaceChildren();
-      for (const [key,label] of [["",t("不指定","Unspecified")],...(data.reviewIssueTypes||[]).map(x=>[x.kind,issueLabels[x.kind]||x.kind])]) {
+      const availableIssues=issuesFor(reading);
+      for (const [key,label] of [["",t("不指定","Unspecified")],...availableIssues.map(x=>[x.kind,issueLabels[x.kind]||x.kind])]) {
         const tag=el("label",null,tags); tag.className="review-comment-tag";
         const input=el("input",null,tag);
         input.type="radio"; input.name="issueType"; input.value=key; input.checked=key==="";
@@ -471,12 +502,12 @@
         const m=q.manifest, rows=localRecords.get(m.id)||[];
         const pkey=q.pointKeys[point.id];
         const revision=1+rows.filter(r=>r.actor===user.value && r.point_key===pkey).length;
-        const problem=(data.reviewIssueTypes||[]).find(x=>x.kind===issue);
+        const problem=availableIssues.find(x=>x.kind===issue);
         rows.push({schema:"review-point-record/1",demo:true,id:m.id,key:m.key,edition:m.edition,
           point_id:point.id,point_key:pkey,actor:user.value,kind:"human",round:1,revision,
           decision:choice,assessment:decisions[choice][1],issueType:problem?.kind||null,
           layer:problem?.layer||null,reportField:problem?.reportField||null,
-          modelDeclaration:reading?.declaration||span.mapping,objectKind:reading?.syntaxNode ? (reading.syntaxModel?"phrase-model":"syntax") : reading?.norm?"norm":"semantics",selectedPointId:span.pointId,
+          modelDeclaration:reading?.declaration||span.mapping,objectKind:reading?.syntaxNode ? (reading.syntaxModel && problem?.layer!=="syntax"?"phrase-model":"syntax") : reading?.norm?"norm":"semantics",selectedPointId:span.pointId,
           selectedAnchor:{field:"quote",start:span.start,quote:span.term},
           reason:reason.value.trim(),sources:refs});
         localRecords.set(m.id, rows);
@@ -531,7 +562,7 @@
   }
   function markLocalDisagreements(group) {
     const disputed = new Set();
-    for (const q of group.reviewQuestions || []) {
+    for (const q of [...(group.reviewQuestions || []),...(group.syntaxReviewQuestions || [])]) {
       const latest = new Map();
       for (const row of localRecords.get(q.manifest.id) || [])
         latest.set(row.actor + ":" + row.point_id, row);
@@ -654,6 +685,14 @@
         pair(details,t("本层描述","Description of this level"),selection.description,true);
       const candidate=group.syntaxNodeReadings?.find(row=>row.declaration===selection.reviewKey);
       const model=candidate?.syntaxModel;
+      if (candidate?.scopeFacets?.length) {
+        const list=el("ul",null,pair(details,t("适用范围","Scope"),null,true));
+        for(const facet of candidate.scopeFacets){
+          const row=el("li",null,list);
+          el("strong",facet.label,row);
+          row.append(document.createTextNode("："+facet.description));
+        }
+      }
       if (model) {
         const typeField=pair(details,t("Lean 类型","Lean type"));
         codeBlock(typeField,model.type);
@@ -756,7 +795,7 @@
       if ("text" in node) return start+[...node.text].length;
       let end=start;
       for(const child of node.children) end=scan(child,end,depth+1);
-      if(end>start+1)
+      if(node.role!=="sentence" && end>start+1)
         groups.push({start,end,depth,role:node.role,description:node.description || null,
           reviewKey:node.reviewKey,id:groupOffset+(++groupIndex)});
       return end;
@@ -789,7 +828,7 @@
     if(!groups.length && !controls.size) return;
     line.classList.add("fr-syntax-on");
     const laneStep=11;
-    line.style.lineHeight=(38+(maxDepth+1)*laneStep)+"px";
+    const lineHeight=(38+(maxDepth+1)*laneStep)+"px";
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
     svg.classList.add("fr-syntax-lines");
     svg.setAttribute("aria-label",t("原文句法连线","Syntax marks above the text"));
@@ -816,6 +855,12 @@
       const inline=[...line.children].filter(node=>node!==svg);
       line.style.removeProperty("height");
       for(const node of inline) node.style.removeProperty("--fr-row-shift");
+      if (!syntaxVisible) {
+        line.style.removeProperty("line-height");
+        svg.replaceChildren();
+        return;
+      }
+      line.style.lineHeight=lineHeight;
       const box=line.getBoundingClientRect(), style=getComputedStyle(line);
       const startEdge=Number.parseFloat(style.paddingLeft)||0;
       const endEdge=box.width-(Number.parseFloat(style.paddingRight)||0);
@@ -876,7 +921,13 @@
         path.dataset.startCap=String(starts);
         path.dataset.endCap=String(ends);
         path.dataset.syntaxGroup=String(group.id);
-        if (group.reviewKey) path.dataset.reviewKey=group.reviewKey;
+        if (group.reviewKey) {
+          path.dataset.reviewKey=group.reviewKey;
+          const g=data.groups[Number(select.value || 0)];
+          const rec=g?.syntaxNodeReadings?.find(r=>r.declaration===group.reviewKey);
+          if (rec?.anchors?.[0]?.pointId) path.dataset.points=rec.anchors[0].pointId;
+        }
+        path.dataset.baseLabel=label(group.role);
         const title=document.createElementNS(svg.namespaceURI,"title");
         title.textContent=label(group.role); path.append(title);
         path.setAttribute("role","button");
@@ -905,6 +956,8 @@
           if(event.key==="Enter"||event.key===" "){ event.preventDefault(); selectGroup(); }
         });
       }
+      const active=data.groups[Number(select.value || 0)];
+      if (active) markLocalDisagreements(active);
     };
     for(const [row,{select:picker}] of controls) picker.addEventListener("change",()=>{
       const [start,end]=row.paragraphSpan;
@@ -960,7 +1013,27 @@
       toggle.dataset.objectView = view;
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
-    button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
+    if (objectView!=="norm") {
+      const toggleSyntax=button(t("句法","Syntax"),actions,()=>{
+        syntaxVisible=!syntaxVisible;
+        toggleSyntax.setAttribute("aria-pressed",String(syntaxVisible));
+        statute.classList.toggle("fr-syntax-hidden",!syntaxVisible);
+        for (const line of statute.querySelectorAll(".fr-syntax-on"))line.dispatchEvent(new Event("syntax-layout"));
+      });
+      toggleSyntax.setAttribute("aria-pressed",String(syntaxVisible));
+    }
+    const disputes=button(t("争议项","Disputed"),actions,()=>{
+      disputedOnly=!disputedOnly;
+      disputes.setAttribute("aria-pressed",String(disputedOnly));
+      statute.classList.toggle("fr-disputes-only",disputedOnly);
+    });
+    disputes.setAttribute("aria-pressed",String(disputedOnly));
+    statute.classList.toggle("fr-disputes-only",disputedOnly);
+    statute.classList.toggle("fr-syntax-hidden",!syntaxVisible);
+    const exportButton=button("",actions,()=>exportPacket(g));
+    exportButton.title=t("导出本条","Export this article");
+    exportButton.setAttribute("aria-label",exportButton.title);
+    exportButton.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>';
     const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,
       {edition:g.location.edition,provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
     if (g.source?.reconstruction) {
@@ -1050,12 +1123,32 @@
           }
         };
         const cuts=[...new Set([0,chars.length,...inlineRefs.keys(),...switches.keys(),...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
+        const sentenceEnds=new Map();
+        for(const row of syntaxRows){
+          const last=row.tokens?.at(-1), root=row.tree;
+          if(root?.role!=="sentence" || !root.reviewKey || !last) continue;
+          const [lo,hi]=last.span;
+          const [start,end]=row.paragraphSpan;
+          if (start+hi!==end || !/^\p{P}+$/u.test(chars.slice(start+lo,end).join(""))) continue;
+          const candidate=g.syntaxNodeReadings?.find(r=>r.declaration===root.reviewKey);
+          if (candidate) sentenceEnds.set(end,{start:start+lo,row,candidate});
+        }
         const shownAlternatives=new Set();
         const putMarker = (text, entry, fragment, alternate) => {
           const {span,reading}=entry;
-          const marker=button(text,line,()=>show(g,[entry],marker));
+          const found=sentenceEnds.get(span.end);
+          const sentence=found && found.start===span.start && reading.component?.category==="punctuation" ? found : null;
+          const marker=button(text,line,()=>{
+            if (sentence) show(g,[],marker,{label:t("句子","Sentence"),description:sentence.row.tree.description,
+              reviewKey:sentence.row.tree.reviewKey,text:sentence.row.source.quotation});
+            else show(g,[entry],marker);
+          });
           marker.className="fr-term";
-          marker.dataset.points=span.pointId||"";
+          if (sentence) {
+            marker.dataset.sentenceReview=sentence.row.tree.reviewKey;
+            marker.dataset.baseLabel=t("打开整句复核","Review this sentence");
+          }
+          marker.dataset.points=(sentence ? sentence.candidate.anchors[0]?.pointId : span.pointId)||"";
           marker.dataset.declaration=reading.declaration;
           marker.dataset.kind=["whole-model","norm-record"].includes(span.category)?"whole-model":span.category;
           if (reading.alternatives?.length) {
