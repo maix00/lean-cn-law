@@ -328,7 +328,8 @@
     a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function exportPacket(group, only=null) {
-    const questions = (group.reviewQuestions || []).filter(q => !only || q.manifest.id === only.q);
+    const questions = [...(group.reviewQuestions || []),...(group.syntaxReviewQuestions || [])]
+      .filter(q => !only || q.manifest.id === only.q);
     const packets = questions.map(q => {
       const points = q.manifest.points.filter(p => !only || p.id === only.point);
       const ids = new Set(points.map(p => p.id));
@@ -356,7 +357,8 @@
   function reviewPoint(group, span, reading) {
     const target=reading?.component ? span : reading?.modelReview || span;
     if (!target) return null;
-    const q = (group.reviewQuestions || []).find(x => x.paragraph === target.paragraph);
+    const questions=reading?.syntaxNode ? group.syntaxReviewQuestions : group.reviewQuestions;
+    const q = (questions || []).find(x => x.paragraph === target.paragraph);
     const point = q?.manifest.points.find(p => p.id === target.pointId);
     return point ? {q, target, point} : null;
   }
@@ -384,7 +386,9 @@
       const controls=byOriginalId("form");
       const scope=byOriginalId("scope");
       scope.hidden=false;
-      byOriginalId("heading").textContent=reading?.norm?t("Norm 记录","Norm record"):t("解释","Interpretation");
+      byOriginalId("heading").textContent=reading?.syntaxNode ?
+        (reading.syntaxModel ? t("短语模型","Phrase model") : t("句法节点","Syntax node")) :
+        reading?.norm?t("Norm 记录","Norm record"):t("解释","Interpretation");
       byOriginalId("model").textContent=reading?.interpretationLabel || reading?.declaration || "";
       for (const name of ["return","copy","source","copy-fallback"]) byOriginalId(name)?.remove();
       const description=panel.querySelector(".review-comment-intro") || el("p",null);
@@ -401,7 +405,8 @@
       scope.after(prompt);
       if (target !== span) el("p",t("选区：","Selected text: ")+span.term,scope);
       const verdict=byOriginalId("verdict");
-      verdict.querySelector("legend").textContent=t("对照判断","Formalization assessment");
+      verdict.querySelector("legend").textContent=reading?.syntaxNode && !reading.syntaxModel ?
+        t("句法核对","Syntax assessment") : t("对照判断","Formalization assessment");
       const choices=verdict.querySelector(".review-choices");
       choices.replaceChildren();
       for (const [key,[label]] of Object.entries(decisions)) {
@@ -471,7 +476,7 @@
           point_id:point.id,point_key:pkey,actor:user.value,kind:"human",round:1,revision,
           decision:choice,assessment:decisions[choice][1],issueType:problem?.kind||null,
           layer:problem?.layer||null,reportField:problem?.reportField||null,
-          modelDeclaration:reading?.declaration||span.mapping,objectKind:reading?.norm?"norm":"semantics",selectedPointId:span.pointId,
+          modelDeclaration:reading?.declaration||span.mapping,objectKind:reading?.syntaxNode ? (reading.syntaxModel?"phrase-model":"syntax") : reading?.norm?"norm":"semantics",selectedPointId:span.pointId,
           selectedAnchor:{field:"quote",start:span.start,quote:span.term},
           reason:reason.value.trim(),sources:refs});
         localRecords.set(m.id, rows);
@@ -495,7 +500,8 @@
       });
       return panel;
     };
-    const label=reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model");
+    const label=reading?.syntaxNode ? t("复核此层","Review this level") :
+      reading?.norm?t("复核此 Norm","Review this Norm"):t("复核此模型","Review this model");
     let panel = null;
     const showPanel = (focus) => {
       if (!panel || (!right && !panel.isConnected)) panel=buildReview();
@@ -646,8 +652,27 @@
       pair(details,t("原文","Source text"),selection.text);
       if (selection.description)
         pair(details,t("本层描述","Description of this level"),selection.description,true);
-      if (!grouped.size) pair(details,t("本层模型","Model of this level"),
-        t("当前只有句法描述，尚无本层模型可显示。","Only a syntax description is available for this node; no node model to display yet."));
+      const candidate=group.syntaxNodeReadings?.find(row=>row.declaration===selection.reviewKey);
+      const model=candidate?.syntaxModel;
+      if (model) {
+        const typeField=pair(details,t("Lean 类型","Lean type"));
+        codeBlock(typeField,model.type);
+        codeBlock(pair(details,t("Lean 值","Lean value")),
+          [...(model.parameters||[]),model.value].join("\n"));
+        if (model.examples?.length) {
+          const list=el("ol",null,pair(details,t("模型示例","Model examples")));
+          for (const example of model.examples) {
+            const row=el("li",example.summary,list);
+            codeBlock(row,example.statement);
+          }
+        }
+      } else {
+        codeBlock(pair(details,t("Lean 类型","Lean type")),candidate?.type || "CnLaw.Syntax.Tree");
+      }
+      if (candidate?.anchors[0]) {
+        const activate=reviewEditor(group,candidate.anchors[0],models,candidate,()=>{});
+        if (activate) activate();
+      }
     } else if (!grouped.size) {
       el("p",t("所选位置没有已绑定的模型。","No model is bound to this selection."),models);
     }
@@ -731,9 +756,9 @@
       if ("text" in node) return start+[...node.text].length;
       let end=start;
       for(const child of node.children) end=scan(child,end,depth+1);
-      if(node.role!=="sentence" && end>start+1)
+      if(end>start+1)
         groups.push({start,end,depth,role:node.role,description:node.description || null,
-          id:groupOffset+(++groupIndex)});
+          reviewKey:node.reviewKey,id:groupOffset+(++groupIndex)});
       return end;
     };
     let maxDepth=0, nextOffset=0;
@@ -763,7 +788,8 @@
     rebuild();
     if(!groups.length && !controls.size) return;
     line.classList.add("fr-syntax-on");
-    line.style.lineHeight=(34+maxDepth*10)+"px";
+    const laneStep=11;
+    line.style.lineHeight=(38+(maxDepth+1)*laneStep)+"px";
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
     svg.classList.add("fr-syntax-lines");
     svg.setAttribute("aria-label",t("原文句法连线","Syntax marks above the text"));
@@ -829,9 +855,9 @@
         let y=box.top+2;
         for(const row of visual.sort((a,b)=>a.top-b.top)){
           const depth=row.depths.size;
-          const desired=y+(depth ? 7+8*(depth-1) : 0);
+          const desired=y+(depth ? 7+laneStep*(depth-1) : 0);
           row.delta=desired-row.top;
-          y=row.bottom+row.delta+6;
+          y=row.bottom+row.delta+9;
         }
         for(const {node,row} of placements)
           if(row && row.delta)node.style.setProperty("--fr-row-shift",row.delta+"px");
@@ -843,13 +869,14 @@
         const z=ends ? part.right-box.left-1 : endEdge;
         if(z<=x) continue;
         const lane=[...part.row.depths].sort((a,b)=>b-a).indexOf(group.depth);
-        const y=part.row.top+part.row.delta-box.top-4-lane*8;
+        const y=part.row.top+part.row.delta-box.top-4-lane*laneStep;
         const d=(starts ? `M ${x} ${y+4} V ${y}` : `M ${x} ${y}`) +
           ` H ${z}` + (ends ? ` V ${y+4}` : "");
         const path=make("path",{d,class:`fr-syntax-line fr-syntax-${group.role}`});
         path.dataset.startCap=String(starts);
         path.dataset.endCap=String(ends);
         path.dataset.syntaxGroup=String(group.id);
+        if (group.reviewKey) path.dataset.reviewKey=group.reviewKey;
         const title=document.createElementNS(svg.namespaceURI,"title");
         title.textContent=label(group.role); path.append(title);
         path.setAttribute("role","button");
@@ -869,7 +896,7 @@
             stroke.dataset.syntaxGroup===String(group.id));
           selectSyntax({...group,label:label(group.role)},path);
         };
-        // AI: 7 px within an 8 px lane, with no vertical caps in the hit area.
+        // AI: A 9 px click band in an 11 px lane, without vertical caps.
         // The visible caps can approach other rows, but they never steal a click.
         const hit=make("path",{d:`M ${x} ${y} H ${z}`,class:"fr-syntax-hit","aria-hidden":"true"});
         hit.addEventListener("click",selectGroup);
@@ -1082,7 +1109,7 @@
         if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows,syntaxControls,(node,path)=>{
           if (!node) { show(g,[],null); return; }
           // AI: Selecting a phrase never falls through to the models of descendant terms.
-          show(g,[],path,{label:node.label,description:node.description,
+          show(g,[],path,{label:node.label,description:node.description,reviewKey:node.reviewKey,
             text:chars.slice(node.start,node.end).join("")});
         });
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
