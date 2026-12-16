@@ -440,7 +440,8 @@ private unsafe def exportRetainedGroups (decl : Name) (value : Expr) : MetaM Uni
     if cases.isAppOf ``List.nil then break
     unless cases.isAppOf ``List.cons do return
     let caseExpr := cases.getAppArgs[1]!
-    if caseExpr.isAppOf ``LegalModel.Versioned.EditionCase.retained then
+    if caseExpr.isAppOf ``LegalModel.Versioned.EditionCase.retained ||
+        caseExpr.isAppOf `CnLaw.LegalModel.Versioned.EditionCase.fromModel then
       let mut inputs ← Meta.mkAppM ``LegalModel.Versioned.EditionCase.inputs #[caseExpr]
       let mut versions := #[]
       repeat
