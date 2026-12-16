@@ -604,8 +604,14 @@
   }
   const chevronSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
   function showReadingReferences(readingId=null) {
-    for(const marker of statute.querySelectorAll(".fr-syntax-ref"))
-      marker.hidden=typeof readingId!=="string" || marker.dataset.readingId!==readingId;
+    const changed=new Set();
+    for(const marker of statute.querySelectorAll(".fr-syntax-ref")){
+      const hidden=typeof readingId!=="string" || marker.dataset.readingId!==readingId;
+      if(marker.hidden!==hidden) changed.add(marker.closest(".fr-paragraph"));
+      marker.hidden=hidden;
+    }
+    for(const line of changed) if(line)
+      requestAnimationFrame(()=>line.dispatchEvent(new Event("syntax-layout")));
   }
   function show(group, entries, pressed, selection=null) {
     showReadingReferences();
@@ -866,10 +872,18 @@
       rebuild();
       draw();
     });
+    line.addEventListener("syntax-layout",draw);
     if(window.ResizeObserver){
-      const observer=new ResizeObserver(draw);
+      let width=-1;
+      const observer=new ResizeObserver(([entry])=>{
+        // AI: Compacting line height must not itself enqueue another redraw.
+        if (Math.abs(entry.contentRect.width-width)<0.5) return;
+        width=entry.contentRect.width;
+        draw();
+      });
       observer.observe(line); syntaxObservers.push(observer);
     }
+    document.fonts?.ready.then(draw);
     draw();
     queueMicrotask(draw);
     requestAnimationFrame(draw);
