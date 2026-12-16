@@ -129,6 +129,46 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
     for key, entries in syntax_by_group.items():
         by_location[key]["syntaxRows"] = entries
 
+    def compiled_syntax_reviews(group, paragraphs):
+        records = []
+        for row in group.get("syntaxRows", []):
+            source = row["source"]
+            base = row["paragraphSpan"][0]
+            def visit(node, start, path):
+                if "text" in node:
+                    return start + len(node["text"])
+                end = start
+                for index, child in enumerate(node["children"]):
+                    end = visit(child, end, (*path, index))
+                if end - start <= 1 or not node.get("description"):
+                    return end
+                key = row["key"] + "/" + ".".join(map(str, path))
+                node["reviewKey"] = key
+                term = source["quotation"][start:end]
+                model = node.get("model")
+                if model and node.get("examples"):
+                    model = {**model, "examples": node["examples"]}
+                value = model.get("value") if model else json.dumps(
+                    node, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+                type_ = model["type"] if model else "CnLaw.Syntax.Tree"
+                anchor = dict(start=base+start, end=base+end, paragraph=source["paragraph"],
+                              term=term, mapping=key, values=[value])
+                records.append(dict(syntaxNode=True, syntaxModel=model, declaration=key,
+                    component={"term": term}, anchors=[anchor], source={**source, "quotation": term},
+                    interpretationLabel=term, type=type_, expectedExpression=value,
+                    reviewQuestion=node["description"]))
+                return end
+            visit(row["tree"], 0, ())
+        questions = [q for paragraph in paragraphs if
+                     (q := review_question({**group, "readings": records, "norms": []},
+                                           paragraph, snapshot["sourceRef"]))]
+        # Separate packet identity keeps the existing lexical review history intact.
+        for q in questions:
+            qid = "syntax-" + q["manifest"]["id"]
+            q["manifest"]["id"] = qid
+            q["question"]["id"] = qid
+        return records, questions
+
     replaced = set()
     for group in snapshot["groups"]:
         candidates = {name: models[name] for name in ordered
@@ -161,6 +201,8 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
             readings.extend(components)
             replaced.add(target)
         group["readings"] = readings
+        if group.get("syntaxRows"):
+            group["syntaxNodeReadings"], group["syntaxReviewQuestions"] = compiled_syntax_reviews(group, paragraphs)
         group["reviewQuestions"] = [q for p in paragraphs if
                                     (q := review_question(group, p, snapshot["sourceRef"]))]
         group["reviewQuestions"].extend(q for r in readings + group.get("norms", []) if

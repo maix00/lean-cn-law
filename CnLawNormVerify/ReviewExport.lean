@@ -439,15 +439,27 @@ private def phraseLabel : CnLaw.Syntax.PhraseKind → String
   | .nominal => "nominal"
 
 mutual
-  private def syntaxTreeJson : CnLaw.Syntax.Tree → Json
-    | .word text slot => Json.mkObj
+  private unsafe def syntaxTreeJson : CnLaw.Syntax.Tree → MetaM Json
+    | .word text slot => pure <| Json.mkObj
         [("text", toJson text), ("slot", toJson (slot.map Name.toString))]
-    | .phrase kind first rest description => Json.mkObj
-        [("role", toJson (phraseLabel kind)), ("description", toJson description),
-         ("children", Json.arr ((syntaxTreeJson first :: syntaxTreeListJson rest).toArray))]
-  private def syntaxTreeListJson : List CnLaw.Syntax.Tree → List Json
-    | [] => []
-    | first :: rest => syntaxTreeJson first :: syntaxTreeListJson rest
+    | .phrase kind first rest review => do
+      let typeBinding : Option Json ← match review.bind (·.model) with
+        | none => pure none
+        | some name => do
+          let binding := mkApp (mkConst ``LegalModel.ReviewTypeBinding.polymorphicTerm) (toExpr name)
+          explicitReviewType #[binding]
+      let examples ← (review.map (·.examples)).getD [] |>.mapM fun (summary, proof) => do
+        let info ← getConstInfo proof
+        unless (← Meta.isProp info.type) do throwError "syntax example {proof} must prove a proposition"
+        pure <| Json.mkObj [("summary", toJson summary), ("statement", toJson (← prettyTerm info.type))]
+      let firstJson ← syntaxTreeJson first
+      let tail ← syntaxTreeListJson rest
+      pure <| Json.mkObj
+        [("role", toJson (phraseLabel kind)), ("description", toJson (review.map (·.description))),
+         ("model", toJson typeBinding), ("examples", toJson examples), ("children", Json.arr ((firstJson :: tail).toArray))]
+  private unsafe def syntaxTreeListJson : List CnLaw.Syntax.Tree → MetaM (List Json)
+    | [] => pure []
+    | first :: rest => do return (← syntaxTreeJson first) :: (← syntaxTreeListJson rest)
 end
 
 private def fieldUseJson (r : CnLaw.Syntax.FieldUseSource) : Json :=
@@ -459,14 +471,14 @@ private def fieldUseJson (r : CnLaw.Syntax.FieldUseSource) : Json :=
     ("citingSpan", toJson (r.citingSpan.map fun (start, stop) => [start, stop])),
     ("readingId", toJson r.readingId), ("readingLabel", toJson r.readingLabel)]
 
-private def articleSentenceJson (s : CnLaw.Syntax.SentenceProjection) : Json :=
+private unsafe def articleSentenceJson (s : CnLaw.Syntax.SentenceProjection) : MetaM Json := do
   let tokens := s.tree.tokenSyntax.map fun token =>
     Json.mkObj [("span", toJson [token.span.1, token.span.2]),
       ("roles", toJson (token.path.map fun role =>
         let (zh, en) := role.reviewLabel
         Json.mkObj [("key", toJson (phraseLabel role)), ("zh", toJson zh), ("en", toJson en)]))]
-  Json.mkObj [("key", toJson s.key.toString), ("source", sourceJson s.source),
-    ("tree", syntaxTreeJson s.tree), ("tokens", toJson tokens),
+  pure <| Json.mkObj [("key", toJson s.key.toString), ("source", sourceJson s.source),
+    ("tree", ← syntaxTreeJson s.tree), ("tokens", toJson tokens),
     ("fieldUses", toJson (s.fieldUses.map fieldUseJson))]
 
 unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := do
@@ -478,7 +490,7 @@ unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := d
       let entry ← Meta.evalExpr CnLaw.Syntax.ArticleProjection (mkConst ``CnLaw.Syntax.ArticleProjection)
         (mkConst decl)
       for sentence in entry.sentences do
-        IO.println s!"REVIEW SYNTAX {(articleSentenceJson sentence).compress}"
+        IO.println s!"REVIEW SYNTAX {(← articleSentenceJson sentence).compress}"
     for decl in modelTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
       if ty.isAppOf ``LegalModel then

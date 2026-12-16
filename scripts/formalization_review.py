@@ -418,7 +418,7 @@ def review_question(group, paragraph, source_ref):
         exact = source["registration"] == "registered" and exact_parent and (not reading.get("norm") or reading["norm"]["read"])
         full = unique_span(quote, source["quotation"]) if exact else None
         whole = None
-        if full and not reading.get("sharedInterpretation"):
+        if full and not reading.get("sharedInterpretation") and not reading.get("syntaxNode"):
             whole = dict(start=full[0], end=full[1], term=quote[slice(*full)],
                          paragraph=paragraph["number"], mapping=reading["declaration"],
                          values=[reading["expectedExpression"]], category="norm-record" if reading.get("norm") else "whole-model")
