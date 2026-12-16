@@ -1,3 +1,4 @@
+import CnLaw.Syntax.Projection
 import CnLawNormVerify.Discovery
 import CnLaw.Syntax.Article
 import CnLaw.Kernel.OrganizationIdentity
@@ -225,12 +226,46 @@ private unsafe def reviewExamplesJson (input : Expr) : MetaM (List Json) := do
     pending := list.getAppArgs[2]!
   return rows.reverse
 
+/-- AI: Read the shared classification of the elaborated Lean type. For a query
+function prefer its exact result type; don't classify unregistered shapes by spelling. -/
+private unsafe def typedReviewDomain (ty : Expr) : MetaM (Option Json) := do
+  let resolve (type : Expr) (mode : Option (String × String) := none)
+      (setOnly : Bool := false) : MetaM (Option Json) := do
+    try
+      let evidence ← Meta.synthInstance (mkApp (mkConst ``CnLaw.Syntax.ReviewDomain) type)
+      let get (field : Name) : MetaM Expr :=
+        Meta.whnf (mkApp2 (mkConst field) type evidence)
+      let string (field : Name) : MetaM String :=
+        do Meta.evalExpr String (mkConst ``String) (← get field)
+      let form ← get ``CnLaw.Syntax.ReviewDomain.form
+      let form ← Meta.evalExpr (Option CnLaw.Syntax.ReviewForm) (← Meta.inferType form) form
+      if setOnly && form != some .set then return none
+      let key ← string ``CnLaw.Syntax.ReviewDomain.key
+      let zh ← string ``CnLaw.Syntax.ReviewDomain.label
+      let en ← string ``CnLaw.Syntax.ReviewDomain.labelEn
+      let names := mode <|> form.map CnLaw.Syntax.ReviewForm.labels
+      return some (Json.mkObj [("key", toJson key), ("zh", toJson zh), ("en", toJson en),
+        ("form", toJson (names.map fun (zh, en) => Json.mkObj [("zh", toJson zh), ("en", toJson en)]))])
+    catch _ => return none
+  if let some direct ← resolve ty then return some direct
+  Meta.forallTelescope ty fun inputs result => do
+    if let some direct ← resolve result then return some direct
+    if result.isAppOfArity ``Option 1 then
+      return ← resolve result.getAppArgs[0]! (some ("集合（可能未取得）", "Set (may be unavailable)")) true
+    if result == mkSort .zero then
+      if let some last := inputs.back? then
+        return ← resolve (← Meta.inferType last) (some ("集合判定", "Predicate on a set")) true
+    return none
+
 /-- Explicit review hints carry typed Lean values. A clause's display type
     excludes its supplied context but keeps the date coordinate. -/
 private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json) := do
   let emit (kind : String) (value : Expr) (parameters : List String := [])
       (examples : List Json := []) (forAlternatives : Bool := false) : MetaM Json := do
-    pure <| Json.mkObj [("kind", toJson kind), ("type", toJson (← prettyTerm (← Meta.inferType value))),
+    let ty ← Meta.inferType value
+    let domain ← typedReviewDomain ty
+    pure <| Json.mkObj [("kind", toJson kind), ("type", toJson (← prettyTerm ty)),
+      ("domain", toJson domain),
       ("value", toJson (← prettyTerm value)), ("parameters", toJson parameters),
       ("examples", toJson examples), ("projection", ← reviewValueProjection value),
       ("appliesToAlternatives", toJson forAlternatives)]
@@ -424,8 +459,14 @@ private def fieldUseJson (r : CnLaw.Syntax.FieldUseSource) : Json :=
     ("readingId", toJson r.readingId), ("readingLabel", toJson r.readingLabel)]
 
 private def articleSentenceJson (s : CnLaw.Syntax.SentenceProjection) : Json :=
+  let tokens := s.tree.tokenSyntax.map fun token =>
+    Json.mkObj [("span", toJson [token.span.1, token.span.2]),
+      ("roles", toJson (token.path.map fun role =>
+        let (zh, en) := role.reviewLabel
+        Json.mkObj [("key", toJson (phraseLabel role)), ("zh", toJson zh), ("en", toJson en)]))]
   Json.mkObj [("key", toJson s.key.toString), ("source", sourceJson s.source),
-    ("tree", syntaxTreeJson s.tree), ("fieldUses", toJson (s.fieldUses.map fieldUseJson))]
+    ("tree", syntaxTreeJson s.tree), ("tokens", toJson tokens),
+    ("fieldUses", toJson (s.fieldUses.map fieldUseJson))]
 
 unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := do
   let env ← getEnv

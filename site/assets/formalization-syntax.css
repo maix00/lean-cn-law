@@ -23,3 +23,6 @@
   font-size: .72em;
   line-height: normal;
 }
+
+/* AI: Set after measuring natural wrapping; token boxes keep their original height. */
+.fr-syntax-on > [style*="--fr-row-shift"]{position:relative;top:var(--fr-row-shift)}

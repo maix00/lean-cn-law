@@ -47,7 +47,7 @@ def compiled_models(modules: list[str]) -> list[dict]:
             driver.write_text("import CnLawNormVerify.ReviewExport\n" +
                               "".join(f"import {m}\n" for m in batch) +
                               f"#eval exportReviewEvidence #[{selected}]\n", encoding="utf-8")
-            result = subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, capture_output=True)
+            result = subprocess.run(["lake", "env", "lean", "-DmaxHeartbeats=1000000", str(driver)], cwd=ROOT, capture_output=True)
             output = result.stdout.decode("utf-8")
             if result.returncode:
                 raise RuntimeError(output + result.stderr.decode("utf-8", errors="replace"))

@@ -110,6 +110,19 @@ def overlay(snapshot, rows, revision, *, root=ROOT, validity=None):
             target = ref["target"]
             if ref["policy"] == "sameEdition" and any(source[k] != target[k] for k in ("law", "edition")):
                 raise ValueError(f"Mismatched same-edition reference: {key}")
+        token_offset = 0
+        for token in entry.get("tokens", []):
+            start, end = token["span"]
+            if start != token_offset or not start < end <= len(source["quotation"]):
+                raise ValueError(f"Invalid compiled syntax token anchor: {key}")
+            if not token.get("roles") or any(
+                not isinstance(role.get(field), str) or not role[field]
+                for role in token["roles"] for field in ("key", "zh", "en")
+            ):
+                raise ValueError(f"Invalid compiled syntax role names: {key}")
+            token_offset = end
+        if "tokens" in entry and token_offset != len(source["quotation"]):
+            raise ValueError(f"Compiled syntax token anchors do not cover the exact quotation: {key}")
         compiled.append({**entry, "paragraphSpan": list(span)})
     for key, entries in syntax_by_group.items():
         by_location[key]["syntaxRows"] = entries
