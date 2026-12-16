@@ -13,3 +13,13 @@
 .fr-syntax-line{pointer-events:stroke;cursor:pointer}
 .fr-syntax-line:focus,.fr-syntax-line.fr-syntax-current{stroke-width:2.4;outline:none}
 .fr-syntax-selected{background:#e8effa!important;box-decoration-break:clone}
+
+/* AI: This inline control is anchored only by the compiled punctuation span. */
+.fr-syntax-choice {
+  margin-inline: .2em;
+  max-inline-size: 9em;
+  vertical-align: baseline;
+  font: inherit;
+  font-size: .72em;
+  line-height: normal;
+}
