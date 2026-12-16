@@ -640,12 +640,18 @@
       }
     }
     if (!pressed) return;
-    if (!grouped.size) {
+    if (selection) {
+      const details=fields(models);
+      pair(details,t("句法层级","Syntactic level"),selection.label);
+      pair(details,t("原文","Source text"),selection.text);
+      if (selection.description)
+        pair(details,t("本层描述","Description of this level"),selection.description,true);
+      if (!grouped.size) pair(details,t("本层模型","Model of this level"),
+        t("当前只有句法描述，尚无本层模型可显示。","Only a syntax description is available for this node; no node model to display yet."));
+    } else if (!grouped.size) {
       el("p",t("所选位置没有已绑定的模型。","No model is bound to this selection."),models);
-      return;
     }
-    if (selection && !selection.exact)
-      el("p",t("该层级下已绑定的词项模型","Term models bound within this syntactic level"),models);
+    if (!grouped.size) return;
     const summary=el("section",null,models);
     summary.className="fr-distribution";
     summary.id="fr-stats";
@@ -726,7 +732,8 @@
       let end=start;
       for(const child of node.children) end=scan(child,end,depth+1);
       if(node.role!=="sentence" && end>start+1)
-        groups.push({start,end,depth,role:node.role,id:groupOffset+(++groupIndex)});
+        groups.push({start,end,depth,role:node.role,description:node.description || null,
+          id:groupOffset+(++groupIndex)});
       return end;
     };
     let maxDepth=0, nextOffset=0;
@@ -860,7 +867,7 @@
             chunk.start<group.end && chunk.end>group.start);
           for(const stroke of svg.querySelectorAll("path")) stroke.classList.toggle("fr-syntax-current",
             stroke.dataset.syntaxGroup===String(group.id));
-          selectSyntax(group,path);
+          selectSyntax({...group,label:label(group.role)},path);
         };
         // AI: 7 px within an 8 px lane, with no vertical caps in the hit area.
         // The visible caps can approach other rows, but they never steal a click.
@@ -1074,9 +1081,9 @@
         }
         if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows,syntaxControls,(node,path)=>{
           if (!node) { show(g,[],null); return; }
-          const inside=terms.filter(({span})=>span.start>=node.start && span.end<=node.end);
-          const exact=inside.filter(({span})=>span.start===node.start && span.end===node.end);
-          show(g,exact.length ? exact : inside,path,{exact:exact.length>0});
+          // AI: Selecting a phrase never falls through to the models of descendant terms.
+          show(g,[],path,{label:node.label,description:node.description,
+            text:chars.slice(node.start,node.end).join("")});
         });
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
