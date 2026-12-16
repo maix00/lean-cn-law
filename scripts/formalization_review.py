@@ -168,6 +168,11 @@ def validate_review_projection(projection, depth=2):
 
 
 def validate_scope(scope):
+    ai_fields = scope.get("aiFields")
+    if ai_fields is not None and (not isinstance(ai_fields, list) or
+                                  not all(isinstance(field, str) and field.strip() for field in ai_fields) or
+                                  len(ai_fields) != len(set(ai_fields))):
+        raise ValueError("Invalid compiled AI field provenance")
     for key, allowed in (
         ("scopeEffect", {"restricted", "expanded", "unchanged"}),
         ("candidateStatus", {"activeAuthoritative", "admissibleOpen", "unverified",
@@ -242,6 +247,12 @@ def display_readings(reading, paragraphs, models=None):
                 cards[-1]["scopeNote"] = entry["scopeNote"]
             if entry.get("scopeFacets"):
                 cards[-1]["scopeFacets"] = entry["scopeFacets"]
+        # A component is a different record; do not attach provenance of an
+        # enclosing sentence to generated or substituted card fields.
+        cards[-1].pop("aiFields", None)
+        cards[-1].pop("fieldProvenance", None)
+        if entry.get("aiFields") is not None:
+            cards[-1]["aiFields"] = entry["aiFields"]
         # Do not present a statement's effect or acceptance as a token's own.
         for key in ("scopeEffect", "candidateStatus"):
             cards[-1].pop(key, None)

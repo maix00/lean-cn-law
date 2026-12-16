@@ -4,6 +4,17 @@ namespace CnLaw.TemporalValidity
 
 /-- Chronologically sortable, already validated YYYYMMDD keys. -/
 abbrev Day := Nat
+
+/-- Explicit legal calendar for querying a day-precision legal source at an arbitrary instant.
+The map is supplied by the caller: the kernel assumes no time zone, UTC conversion, or
+clock time for commencement. This clock only projects an instant to its legal day; it does
+not restrict the precision of the instant used for other facts. -/
+structure EditionClock (Instant : Type u) where
+  legalDay : Instant → Day
+
+/-- Compatibility clock for queries already expressed as validated legal days. -/
+def dateClock : EditionClock Day := ⟨id⟩
+
 structure Target where
   instrument : String
   article : Nat
@@ -193,6 +204,39 @@ def statusAt (w : ProvisionWindow) (d : Day) : ValidityStatus :=
   else match w.ending with
   | some (stop, reason) => if d < stop then .inForce else ValidityStatus.ofEndReason reason
   | none => .inForce
+
+/-- Read day-precision textual validity at the instant's legal day. This does not
+establish a finer commencement time or case-specific intertemporal applicability. -/
+def statusAtInstant (w : ProvisionWindow) (clock : EditionClock Instant)
+    (instant : Instant) : ValidityStatus :=
+  w.statusAt (clock.legalDay instant)
+
+@[simp] theorem statusAtInstant_dateClock (w : ProvisionWindow) (day : Day) :
+    w.statusAtInstant dateClock day = w.statusAt day :=
+  rfl
+
+theorem statusAtInstant_sameLegalDay (w : ProvisionWindow) (clock : EditionClock Instant)
+    {first second : Instant} (sameDay : clock.legalDay first = clock.legalDay second) :
+    w.statusAtInstant clock first = w.statusAtInstant clock second :=
+  congrArg w.statusAt sameDay
+
+-- Synthetic day-precision window: the extra instant coordinate is retained for
+-- other facts but is not used to invent an hour of commencement.
+private def clockFixture : EditionClock (Day × Nat) := ⟨Prod.fst⟩
+private def clockWindow : ProvisionWindow :=
+  ⟨.corpus "clock fixture", 20260102, some (20260103, .superseded)⟩
+
+example : clockWindow.statusAtInstant clockFixture (20260102, 1) =
+    clockWindow.statusAtInstant clockFixture (20260102, 23) := rfl
+
+example : clockWindow.statusAtInstant clockFixture (20260101, 23) = .notYetInForce ∧
+    clockWindow.statusAtInstant clockFixture (20260102, 0) = .inForce ∧
+    clockWindow.statusAtInstant clockFixture (20260103, 0) = .superseded := by decide
+
+-- The same input can have a different legal day under different explicit clocks.
+example : clockWindow.statusAtInstant (⟨fun (_ : Unit) => 20260101⟩ : EditionClock Unit) () =
+      .notYetInForce ∧
+    clockWindow.statusAtInstant (⟨fun (_ : Unit) => 20260102⟩ : EditionClock Unit) () = .inForce := by decide
 
 def isEndedAt (w : ProvisionWindow) (d : Day) : Bool :=
   match w.ending with

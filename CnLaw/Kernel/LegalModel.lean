@@ -410,6 +410,7 @@ structure SourceComponent (α : Type u) where
   explanation : String
   value : α
   scopeFacets : List ReviewScopeFacet := []
+  aiFields : List CnLaw.Interpretation.ReviewAuthoredField := []
 
 /-- 时变概念沿用通用解释；不另设一份含义文本、定义模板或法律判据。 -/
 abbrev ConceptReading := CnLaw.Interpretation.Reading LawSource.SourceText
@@ -631,6 +632,8 @@ structure ReviewExample where
     term, referent resolver, or dated predicate; clients do not guess from punctuation. -/
 inductive ReviewTypeBinding where
   | term {α : Type} (value : α)
+  /-- 通过真实声明展示包含类型参数的签名；不是把声明路径充当类型。 -/
+  | polymorphicTerm (declaration : Lean.Name)
   | termWithExamples {α : Type} (value : α) (examples : List ReviewExample)
   | termInContext {Context α : Type} (value : Context → α)
   | referent {Context α : Type} (resolve : Context → Option α)

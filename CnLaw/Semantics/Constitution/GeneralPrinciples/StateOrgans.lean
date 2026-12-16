@@ -230,7 +230,8 @@ def Article1SystemFacts.chineseSystemAt (facts : Article1SystemFacts) (day : Day
   binding : ReviewTypeBinding
 
 private def stateNatureReading : ConceptReading :=
-  { source := constitutionFamily.source .amended2018 1 "1" "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
+  { aiFields := [.conclusion, .scopeNote, .methods, .externalFacts]
+    source := constitutionFamily.source .amended2018 1 "1" "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
     methods := [.literal]
     conclusion := "中华人民共和国是国家；工人阶级领导、工农联盟为基础、人民民主专政制度、社会主义性质共同标记同一国家。"
     scopeNote := "工人阶级和工农联盟是人的集合，不作机构识别；本款不直接授予任何机关具体职权。" }
@@ -314,12 +315,42 @@ def prcPoliticalSystem := recordStateNature peoplesDemocraticDictatorshipConcept
 @[legal_auxiliary "主义性质记录：身份固定，含义另按时点和法源查阅"]
 def prcIdeology := recordStateNature IdeologyId.socialism
 
+/-- 整款的结构化值。各字段复用既有记录，不重复建立对象、性质或法源。 -/
+structure Article1StateNatureAssertion where
+  organization : TemporalOrganization
+  category : OrgType
+  leadership : TemporalPersonCollection Day CollectiveConcept × TemporalAction
+  foundation : FoundationRelation OrgId (TemporalPersonCollection Day CollectiveConcept)
+  politicalSystem : PoliticalSystem
+  ideology : IdeologyId
+  validity : ProvisionWindow
+
+@[legal_auxiliary "整款声明的主体、类别、四项性质与留存效力；同一个值供前端和 Norm 投影使用"]
+def article1StateNatureAssertion : Article1StateNatureAssertion :=
+  ⟨PRC, prcStateCategory.value, prcLeadership.value, prcFoundation.value,
+    prcPoliticalSystem.value, prcIdeology.value, article1RetainedWindow⟩
+
+/-- 按法律时点查询整款值；只把版别窗口通过法律日历投影，不替群体补造时点事实。 -/
+@[legal_auxiliary "法源只给到日；调用方选择具体时点类型与法律日历"]
+def article1StateNatureAtInstant (clock : CnLaw.TemporalValidity.EditionClock Instant)
+    (instant : Instant) : Option Article1StateNatureAssertion :=
+  if article1StateNatureAssertion.validity.statusAtInstant clock instant = .inForce then
+    some article1StateNatureAssertion
+  else none
+
+example : (article1StateNatureAtInstant (⟨Prod.fst⟩ :
+    CnLaw.TemporalValidity.EditionClock (Day × Nat)) (19821203, 23)).isNone = true := by decide
+example : (article1StateNatureAtInstant (⟨Prod.fst⟩ :
+    CnLaw.TemporalValidity.EditionClock (Day × Nat)) (19821204, 0)).isSome = true := by decide
+
 @[legal_model] def constitutionalStateNature : LegalModel (List StatePrinciple) :=
   ⟨stateNatureReading, [
-    .stateNatureProperty (.leadership prcLeadership.value.1.id prcLeadership.value.2.id),
-    .stateNatureProperty (.basedOn ⟨prcFoundation.value.subject, prcFoundation.value.basis.id⟩ .foundation),
-    .stateNatureProperty (.politicalSystem prcPoliticalSystem.value),
-    .stateNatureProperty (.ideology prcIdeology.value)]⟩
+    .stateNatureProperty (.leadership article1StateNatureAssertion.leadership.1.id
+      article1StateNatureAssertion.leadership.2.id),
+    .stateNatureProperty (.basedOn ⟨article1StateNatureAssertion.foundation.subject,
+      article1StateNatureAssertion.foundation.basis.id⟩ .foundation),
+    .stateNatureProperty (.politicalSystem article1StateNatureAssertion.politicalSystem),
+    .stateNatureProperty (.ideology article1StateNatureAssertion.ideology)]⟩
 
 /-- 现有组织名称接口的两个只读视图，沿用整款的同一个 Reading，
 不新增独立引文、解释或生效日期。 -/
@@ -417,30 +448,31 @@ def leadershipBasisCoordination :
 def constitutionalStateNatureComponents :
     OrderedSourceMapping constitutionalStateNature StateNatureComponent :=
   { components := [
-      ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", ⟨.term PRC⟩, []⟩,
-      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term hasRecordedStateNature⟩, []⟩,
-      ⟨"工人", "qualifier", "以工人身份限定此处所指的阶级。第一款不把工人身份直接等同于阶级成员资格。", ⟨.term workerClassQualifier⟩, []⟩,
-      ⟨"阶级", "collective", "这里指工人阶级，是时变的人的集合，不是组织。本款不登记具体成员。", ⟨.term workerClass⟩, []⟩,
-      ⟨"领导", "action", "工人阶级的领导动作；保留同一动作标识并绑定本款解释。", ⟨.term workerLeadershipAction⟩, []⟩,
-      ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩, []⟩,
-      ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩, []⟩,
-      ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", ⟨.term workerPeasantFoundation⟩, []⟩,
-      ⟨"工", "qualifier", "指工人，复用「工人阶级」中的同一个时变身份。", ⟨.term workerStatus⟩, []⟩,
-      ⟨"农", "qualifier", "指农民，复用时变个人身份；本款不规定具体认定标准。", ⟨.term peasantStatus⟩, []⟩,
+      ⟨"中华人民共和国", "organization", "引用共享国家对象。类别和四项性质由本款绑定；本款不认定国家成立日期。", ⟨.term PRC⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"是", "relation", "将国家类别和四项性质赋予同一个可按时点查询的国家对象。", ⟨.term hasRecordedStateNature⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"工人", "qualifier", "以工人身份限定此处所指的阶级。第一款不把工人身份直接等同于阶级成员资格。", ⟨.term workerClassQualifier⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"阶级", "collective", "这里指工人阶级，是时变的人的集合，不是组织。本款不登记具体成员。", ⟨.term workerClass⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"领导", "action", "工人阶级的领导动作；保留同一动作标识并绑定本款解释。", ⟨.term workerLeadershipAction⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"的", "modification", "把工人阶级领导标记为同一国家的性质。", ⟨.term workerLeadershipAttribution⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"、", "coordination", "构成并列关系：连接领导性质和基础性质，两项指向同一主体。", ⟨.term leadershipBasisCoordination⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"以", "relation", "引出「以……为基础」的关系，后接作为基础的对象。", ⟨.term workerPeasantFoundation⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"工", "qualifier", "指工人，复用「工人阶级」中的同一个时变身份。", ⟨.term workerStatus⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"农", "qualifier", "指农民，复用时变个人身份；本款不规定具体认定标准。", ⟨.term peasantStatus⟩, [], [.conclusion, .scopeFacets]⟩,
       ⟨"联盟", "collective", "连接工、农两类；联盟是独立的时变人的集合，不等于两类人的并集。", ⟨.termWithExamples workerPeasantAllianceModel [
         ⟨"若同一时点两类人的范围都有依据，可以算出候选人的并集；这不是联盟成员结论。",
-          _, workerPeasantCandidatesAt_of_known⟩]⟩, []⟩,
-      ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", ⟨.term workerPeasantFoundation⟩, []⟩,
-      ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", ⟨.term foundationQualifier⟩, []⟩,
-      ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", ⟨.term workerPeasantBasisAttribution⟩, []⟩,
-      ⟨"人民民主专政", "system", "对象类别是政治制度。", ⟨.term peoplesDemocraticDictatorshipConcept⟩, []⟩,
-      ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", ⟨.term peoplesDemocraticSystemAttribution⟩, []⟩,
-      ⟨"社会主义", "ideology", "第四项国家性质引用同一时变社会主义概念；具体含义按日期及法源取得。", ⟨.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)⟩, []⟩,
-      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", ⟨.term stateOrgType⟩, []⟩,
-      ⟨"。", "punctuation", "第1款国家性质的按日判断。", ⟨.clauseEnd (fun (_ : _root_.Unit) => stateNatureOn)⟩,
-        [⟨"主体", "仅中华人民共和国这一共享国家对象；不作其他国家的分类。"⟩,
-         ⟨"性质", "同时登记国家类别与四项性质。工人阶级和工农联盟不作组织，也不据本款认定具体成员。"⟩,
-         ⟨"作用", "按本款留存效力查询；不推定国家成立日或个别机关职权。"⟩]⟩] }
+          _, workerPeasantCandidatesAt_of_known⟩]⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"为", "relation", "与「以」配对，连接工农联盟和基础限定。", ⟨.term workerPeasantFoundation⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"基础", "qualifier", "限定工农联盟与国家的基础关系；按时点读取本款解释。", ⟨.term foundationQualifier⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"的", "modification", "把工农联盟为基础标记为同一国家的性质。", ⟨.term workerPeasantBasisAttribution⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"人民民主专政", "system", "对象类别是政治制度。", ⟨.term peoplesDemocraticDictatorshipConcept⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"的", "modification", "把人民民主专政制度标记为同一国家的性质。", ⟨.term peoplesDemocraticSystemAttribution⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"社会主义", "ideology", "第四项国家性质引用同一时变社会主义概念；具体含义按日期及法源取得。", ⟨.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"国家", "organizationType", "组织类别标签，不是另一组织，也不是第五项性质。", ⟨.term stateOrgType⟩, [], [.conclusion, .scopeFacets]⟩,
+      ⟨"。", "punctuation", "以同一国家为主体的整款声明：一个组织类别和四项性质。", ⟨.term article1StateNatureAssertion⟩,
+        [⟨"主体与类别", "声明只归于共享中华人民共和国对象；国家是它的组织类别，不是另一组织或第五项性质。"⟩,
+         ⟨"领导与基础", "工人阶级的领导与以工农联盟为基础并列，均指向同一国家；两者是人的集合，不据本款认定具体成员。"⟩,
+         ⟨"政治制度与主义", "人民民主专政是政治制度性质；社会主义是主义性质。概念身份与按时点所采的具体解释分开。"⟩,
+         ⟨"时间与边界", "法律日历只用于选用留存的规范文本，不据日期补造具体时刻、国家成立日、成员名单或机关职权。"⟩], [.conclusion, .scopeFacets]⟩] }
 
 /-- 兼容既有以整句为单位的覆盖与 Norm 投影。这里不重复登记词项：
     整句键由经证明逐字等于法源的定序片段导出。 -/
@@ -673,6 +705,7 @@ def isLeadershipFeature (feature : Option (OrgId × Action)) (leader : OrgId) (a
 
 private def partyLeadershipReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
   {
+    aiFields := [.conclusion, .scopeNote, .methods, .externalFacts]
     source := constitutionFamily.source .amended2018 1 "2" "中国共产党领导是中国特色社会主义最本质的特征。"
     methods := [.literal],conclusion := "中国共产党领导是中国特色社会主义最本质的特征。"
     scopeNote := "使用既有具名政治组织身份；不产生本条未具体列明的国家职权。" }
@@ -858,12 +891,14 @@ abbrev IdeologyFeature :=
 
 private def socialistFundamentalReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
   {
+    aiFields := [.conclusion, .scopeNote, .methods, .externalFacts]
     source := constitutionFamily.source .amended2018 1 "2" "社会主义制度是中华人民共和国的根本制度。"
     methods := [.literal],conclusion := "社会主义制度为国家根本制度。"
     scopeNote := "制度性质为宪法规范表述，不定义任何具体组织或制裁。" }
 
 private def systemProhibitionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
   {
+    aiFields := [.conclusion, .scopeNote, .methods, .externalFacts]
     source := constitutionFamily.source .amended2018 1 "2" "禁止任何组织或者个人破坏社会主义制度。"
     methods := [.literal],conclusion := "任何组织或者个人均不得破坏社会主义制度。"
     scopeNote := "是否构成具体破坏及法律责任须另依法源认定。"
@@ -948,6 +983,7 @@ open CnLaw.Interpretation (Candidate)
 @[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def allPersonsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "所有个人"
+      aiFields := [.conclusion, .scopeNote, .methods, .scopeEffect, .assumptions]
       scopeNote := "不要求中国国籍；也不单凭本款判断个案管辖。"
       assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
     { id := "art1.2.person.all"
@@ -964,6 +1000,7 @@ open CnLaw.Interpretation (Candidate)
 @[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def chineseNationalsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "具有中国国籍的个人"
+      aiFields := [.conclusion, .scopeNote, .methods, .scopeEffect, .assumptions]
       scopeEffect := some .restricted
       methods := [.literal, .systematic]
       scopeNote := "按行为日核对中国国籍。没有当日依据时保留条件，不按无国籍处理；候选未采纳。"
@@ -982,6 +1019,7 @@ open CnLaw.Interpretation (Candidate)
 @[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def allOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "所有组织"
+      aiFields := [.conclusion, .scopeNote, .methods, .scopeEffect, .assumptions]
       scopeNote := "不以在中国注册为主体条件。"
       assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] },
     { id := "art1.2.organization.all"
@@ -998,6 +1036,7 @@ open CnLaw.Interpretation (Candidate)
 @[legal_auxiliary "由定序映射登记的竞争解释，不是独立的 Norm 对照"] def chinaRegisteredOrganizationsScope : LegalModel (Candidate SystemProhibitionCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := "在中国注册的组织"
+      aiFields := [.conclusion, .scopeNote, .methods, .scopeEffect, .assumptions]
       scopeEffect := some .restricted
       methods := [.literal, .systematic]
       scopeNote := "按行为日核对在中国的登记。找不到当日依据不等于未注册；登记不直接决定管辖权。"
@@ -1047,6 +1086,108 @@ def Article1ProhibitionInputs.appliesTo (inputs : Article1ProhibitionInputs)
     action = prcSystemProhibitionRule.action ∧
     inputs.reading.includes inputs.interpretation day system,
     inputs.scope.conditionAt inputs.evidence day actor⟩
+
+/-- 用明确的法律日历核对日精度法源，事实记录仍按真实查询时点筛选。 -/
+private def article1PropertiesAtInstant
+    (entries : List (TemporalProperty Instant Subject Key Value CnLaw.LawSource.SourceText))
+    (instant : Instant) : List (TemporalProperty Day Subject Key Value CnLaw.LawSource.SourceText) :=
+  (entries.filter (fun entry => entry.period.contains instant)).map fun entry =>
+    ⟨entry.subject, entry.key, entry.value, ⟨fun _ => true⟩, entry.basis⟩
+
+/-- 时点查询的证据和解释输入；日历投影只用于法源效力，并不折叠日内事实。 -/
+structure Article1InstantInputs (Instant : Type) where
+  clock : CnLaw.TemporalValidity.EditionClock Instant
+  systems : PoliticalSystemSet
+  readings : IdeologyId → List ConceptReading
+  classifications : (id : IdeologyId) → (reading : ConceptReading) → List (SystemClassification reading)
+  validity : CnLaw.LawSource.Provision → Option ProvisionWindow
+  systemAttributes : List (TemporalProperty Instant OrgId SystemRole PoliticalSystemId CnLaw.LawSource.SourceText)
+  fundamentalSystemSets : List (TemporalProperty Instant OrgId SystemRole PoliticalSystemSet CnLaw.LawSource.SourceText)
+  choiceAt : Instant → Option FundamentalSystemReadingChoice
+  chineseChoiceAt : Instant → Option FundamentalSystemReadingChoice
+  actorHistory : IdentityHistory Instant CnLaw.LawSource.SourceText
+  actorValidity : CnLaw.LawSource.Provision → Option ProvisionWindow
+
+/-- 以下适配结果只用于同一次内部查询，不是把一点的事实扩展成整日事实。 -/
+private def Article1InstantInputs.interpretationAt (inputs : Article1InstantInputs Instant)
+    (instant : Instant) : FundamentalSystemStatementInputs :=
+  { facts := {
+      systems := inputs.systems
+      readings := inputs.readings
+      classifications := inputs.classifications
+      validity := inputs.validity
+      systemAttributes := article1PropertiesAtInstant inputs.systemAttributes instant
+      fundamentalSystemSets := article1PropertiesAtInstant inputs.fundamentalSystemSets instant }
+    choiceAt := fun _ => inputs.choiceAt instant
+    chineseChoiceAt := fun _ => inputs.chineseChoiceAt instant }
+
+/-- 在实际时点核对款首的制度集合；相关成文法仍按所给法律日历判定效力。 -/
+def Article1InstantInputs.fundamentalAt (inputs : Article1InstantInputs Instant) (instant : Instant) : Prop :=
+  fundamentalSystemAt (inputs.interpretationAt instant) (inputs.clock.legalDay instant)
+
+/-- 查询行为发生时的制度、国籍和登记；同一法律日内也可能得到不同结论。 -/
+def Article1InstantInputs.prohibitionAppliesAt (inputs : Article1InstantInputs Instant)
+    (instant : Instant) (reading : Article1ProtectionTarget) (scope : Article1ActorScope)
+    (actor : SystemProhibitionActor) (action : Action) (system : PoliticalSystemId) :
+    ConditionalApplicability IdentityRequirement :=
+  let daily : Article1ProhibitionInputs :=
+    { interpretation := inputs.interpretationAt instant
+      reading := reading
+      scope := scope
+      evidence := {
+        history := {
+          nationality := article1PropertiesAtInstant inputs.actorHistory.nationality instant
+          registration := article1PropertiesAtInstant inputs.actorHistory.registration instant }
+        validity := inputs.actorValidity } }
+  daily.appliesTo (inputs.clock.legalDay instant) actor action system
+
+/-- 宪法分句的全称规范在真实时点解释；并不把个案的「待核」视为规范例外。 -/
+structure Article1InstantProhibitionFormulaContext (Instant : Type) where
+  inputs : Article1InstantInputs Instant
+  reading : Article1ProtectionTarget
+  scope : Article1ActorScope
+  registration : Instant → OrganizationRegistration
+  nationality : Instant → Nationality
+  prohibited : Instant → SystemProhibitionActor → Action → PoliticalSystemId → Prop
+
+def Article1InstantProhibitionFormulaContext.holdsAt
+    (context : Article1InstantProhibitionFormulaContext Instant) (instant : Instant) : Prop :=
+  article1ProhibitionOn (context.inputs.interpretationAt instant) context.reading
+    (fun _ => context.scope.eligible (context.registration instant) (context.nationality instant))
+    (fun _ => context.prohibited instant) (context.inputs.clock.legalDay instant)
+
+example (entries : List (TemporalProperty (Day × Nat) OrgId SystemRole PoliticalSystemId CnLaw.LawSource.SourceText))
+    (entry : TemporalProperty (Day × Nat) OrgId SystemRole PoliticalSystemId CnLaw.LawSource.SourceText)
+    (day : Day) (hEntries : entries = [entry])
+    (hFirst : entry.period.contains (day, 1) = true)
+    (hSecond : entry.period.contains (day, 2) = false) :
+    (article1PropertiesAtInstant entries (day, 1)).length = 1 ∧
+    article1PropertiesAtInstant entries (day, 2) = [] := by
+  simp [article1PropertiesAtInstant, hEntries, hFirst, hSecond]
+
+-- 合成日内事实，仅检验查询精度，不登记任何真实国籍事实。
+private def article1InstantTestInputs : Article1InstantInputs (Day × Nat) where
+  clock := ⟨Prod.fst⟩
+  systems := fun _ => False
+  readings := fun _ => []
+  classifications := fun _ _ => []
+  validity := fun _ => none
+  systemAttributes := []
+  fundamentalSystemSets := []
+  choiceAt := fun _ => none
+  chineseChoiceAt := fun _ => none
+  actorHistory :=
+    let actor : PersonId := ⟨"synthetic-person"⟩
+    let label := PropertyBasis.recorded systemProhibitionReading.source
+    ⟨[⟨actor, PRC.id, true, ⟨fun t => t.2 == 1⟩, label⟩,
+      ⟨actor, PRC.id, false, ⟨fun t => t.2 == 2⟩, label⟩], []⟩
+  actorValidity := fun _ => none
+
+example :
+    let decideAt instant := (article1InstantTestInputs.prohibitionAppliesAt instant .socialistClass
+      ⟨false, true⟩ (.inr ⟨"synthetic-person"⟩) .undermine ⟨"synthetic-system"⟩).identityCondition
+    decideAt (20180311, 1) = .established ∧ decideAt (20180311, 2) = .excluded :=
+  ⟨rfl, rfl⟩
 
 /-- 整句命题查询所需的具名关系，和个案的有据适用查询分开。 -/
 structure Article1ProhibitionFormulaContext where
@@ -1116,6 +1257,7 @@ def protectionTargetCandidate (tag conclusion note : String) (reading : Article1
     LegalModel (Candidate Article1ProtectionTargetCase) :=
   ⟨{ fundamentalSystemProhibition.reading with
       conclusion := conclusion
+      aiFields := [.conclusion, .scopeNote, .methods, .scopeEffect, .assumptions]
       scopeNote := note
       assumptions := ["竞争解释，未由有权解释确认；只改变行为对象的指代。"] },
     { id := tag
@@ -1247,6 +1389,11 @@ def Article1IdeologyObject.leadershipStatusAt (object : Article1IdeologyObject)
 def leadershipEssentialOn (facts : Article1SystemFacts) (day : Day) : Prop :=
   (facts.ideologyObject .socialismWithChineseCharacteristics).leadershipStatusAt facts.validity day = .established
 
+/-- 新增中句的属性记录仅有日精度法源，不在日期上擅填具体时刻。 -/
+def Article1InstantInputs.leadershipEssentialAt (inputs : Article1InstantInputs Instant)
+    (instant : Instant) : Prop :=
+  leadershipEssentialOn (inputs.interpretationAt instant).facts (inputs.clock.legalDay instant)
+
 example (facts : Article1SystemFacts) (id : IdeologyId) :
     (facts.ideologyObject id).id = (facts.ideology id).id ∧
     (facts.ideologyObject id).readings = (facts.ideology id).readings := ⟨rfl, rfl⟩
@@ -1313,51 +1460,51 @@ private def prohibitionScope (hasRestrictiveContext : Bool) : List ReviewScopeFa
 def fundamentalSystemComponents :
     OrderedSourceMapping fundamentalSystemStatement Article1Paragraph2ReviewComponent :=
   { components := [
-    ⟨"社会主义", "setCriterion", "词项表示时变概念对象；按日期另查既有通用解释，不把查询结果当作词项的类型。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)), []⟩,
-    ⟨"制度", "system", "按所选解释绑定的制度归类判据取得左侧集合；右侧也是制度集合。", .typed (.classifiedSystemFamily socialistSystemClass) (.termInContext (fun (systems : PoliticalSystemSet) (reading : ConceptReading) (classification : SystemClassification reading) => fundamentalComparisonSet systems reading classification)), []⟩,
+    ⟨"社会主义", "setCriterion", "词项表示时变概念对象；按日期另查既有通用解释，不把查询结果当作词项的类型。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"制度", "system", "按所选解释绑定的制度归类判据取得左侧集合；右侧也是制度集合。", .typed (.classifiedSystemFamily socialistSystemClass) (.termInContext (fun (systems : PoliticalSystemSet) (reading : ConceptReading) (classification : SystemClassification reading) => fundamentalComparisonSet systems reading classification)), [], [.conclusion, .scopeFacets]⟩,
     ⟨"是", "relation", "在该句的沿用效力范围内逐日比较：按当日所选解释得到的社会主义制度集合，与根本制度集合相等。",
       .typed (.systemAttribution prcFundamentalSystemAttribute article1RetainedWindow fundamentalSystemMembership)
         (.termWithExamples systemSetsEqual [
           ⟨"若所选解释只指当天有据识别的中国特色社会主义制度 S，左侧是单元素集合 {S}，右侧根本制度集合也就是 {S}。",
             _, fundamentalSetIsDatedChineseSingleton⟩,
           ⟨"若所选解释指参考日前、在核对范围内曾实行的全部中国特色社会主义制度，则其中每项都属于参考日的根本制度集合；不表示本版宪法追溯生效。",
-            _, historicalChineseSystemIsFundamental⟩]), []⟩,
-    ⟨"中华人民共和国", "organization", "与第1款引用同一个共享国家对象。", .typed (.stateOrganization PRC) (.term PRC), []⟩,
+            _, historicalChineseSystemIsFundamental⟩]), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"中华人民共和国", "organization", "与第1款引用同一个共享国家对象。", .typed (.stateOrganization PRC) (.term PRC), [], [.conclusion, .scopeFacets]⟩,
     ⟨"的", "modification", "将根本制度属性归于中华人民共和国。", .typed
       (.possessive ⟨PRC.id, prcFundamentalSystemAttribute⟩)
-      (.term (⟨PRC.id, prcFundamentalSystemAttribute⟩ : PropertyAttribution OrgId StateSystemAttribute)), []⟩,
-    ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位；按时点读取首句解释。", .typed (.fundamentalRole prcFundamentalSystemAttribute.role) (.term fundamentalQualifier), []⟩,
-    ⟨"制度", "systemAttribute", "根本制度是中华人民共和国的制度属性；其值是当日的制度集合，不是单一制度。", .typed (.systemAttribute prcFundamentalSystemAttribute) (.referent (fun (input : Article1SystemFacts × Day) => input.1.fundamentalSetOn input.2)), []⟩,
-    ⟨"。", "punctuation", "制度地位分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd fundamentalSystemAt), fundamentalSentenceScope⟩] }
+      (.term (⟨PRC.id, prcFundamentalSystemAttribute⟩ : PropertyAttribution OrgId StateSystemAttribute)), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"根本", "qualifier", "限定中华人民共和国的制度属性为根本地位；按时点读取首句解释。", .typed (.fundamentalRole prcFundamentalSystemAttribute.role) (.term fundamentalQualifier), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"制度", "systemAttribute", "根本制度是中华人民共和国的制度属性；其值是当日的制度集合，不是单一制度。", .typed (.systemAttribute prcFundamentalSystemAttribute) (.referent (fun (input : Article1SystemFacts × Day) => input.1.fundamentalSetOn input.2)), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"。", "punctuation", "在真实时点比较制度集合；版本效力仍由法律日历和 Editions 判定。", .typed .sentenceEnd (.polymorphicTerm ``Article1InstantInputs.fundamentalAt), fundamentalSentenceScope, [.conclusion, .scopeFacets]⟩] }
 
 def partyLeadershipComponents :
     OrderedSourceMapping partyLeadershipStatement Article1Paragraph2ReviewComponent :=
   { components := [
-    ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .ordinary (.organization communistPartyId), []⟩,
-    ⟨"领导", "action", "党的领导动作，按该句法源核对解释；不推定具体职权。", .typed (.action partyLeadershipAction) (.term partyLeadershipAction), []⟩,
-    ⟨"是", "relation", "把中国共产党领导赋为该特征的值；本词项不承载整句的时效命题。", .typed (.predication partyLeadershipStatement.expected) (.term isLeadershipFeature), []⟩,
-    ⟨"中国特色社会主义", "referent", "与既有主义概念共用身份和解释；特征由同一时变对象按时点查询，不指某日实行的具体制度。", .typed (.ideology .socialismWithChineseCharacteristics) (.termInContext (fun (context : Article1SystemFacts) => context.ideologyObject .socialismWithChineseCharacteristics)), []⟩,
-    ⟨"最", "degreeAdverb", "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。", .typed (.degreeAdverb superlativeAdverb) (.term superlativeAdverb), []⟩,
-    ⟨"本质", "qualifier", "本质性是对特征的定性限定；本句另由程度副词修饰它。", .typed (.essentialQualifier essentialQualifier) (.term essentialQualifier), []⟩,
-    ⟨"的", "modification", "把由最和本质组合成的限定接到特征上。", .typed (.featureQualification essentialFeatureAttribution) (.term essentialFeatureAttribution), []⟩,
-    ⟨"特征", "property", "中国特色社会主义的时变属性；限定为最本质，属性值为中国共产党领导。", .typed (.ideologyFeature partyLeadershipFeature) (.term partyLeadershipFeature), []⟩,
-    ⟨"。", "punctuation", "领导特征分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd leadershipEssentialOn), leadershipSentenceScope⟩] }
+    ⟨"中国共产党", "organization", "领导动作的组织主体，复用现有组织身份。", .ordinary (.organization communistPartyId), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"领导", "action", "党的领导动作，按该句法源核对解释；不推定具体职权。", .typed (.action partyLeadershipAction) (.term partyLeadershipAction), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"是", "relation", "把中国共产党领导赋为该特征的值；本词项不承载整句的时效命题。", .typed (.predication partyLeadershipStatement.expected) (.term isLeadershipFeature), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"中国特色社会主义", "referent", "与既有主义概念共用身份和解释；特征由同一时变对象按时点查询，不指某日实行的具体制度。", .typed (.ideology .socialismWithChineseCharacteristics) (.termInContext (fun (context : Article1SystemFacts) => context.ideologyObject .socialismWithChineseCharacteristics)), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"最", "degreeAdverb", "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。", .typed (.degreeAdverb superlativeAdverb) (.term superlativeAdverb), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"本质", "qualifier", "本质性是对特征的定性限定；本句另由程度副词修饰它。", .typed (.essentialQualifier essentialQualifier) (.term essentialQualifier), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"的", "modification", "把由最和本质组合成的限定接到特征上。", .typed (.featureQualification essentialFeatureAttribution) (.term essentialFeatureAttribution), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"特征", "property", "中国特色社会主义的时变属性；限定为最本质，属性值为中国共产党领导。", .typed (.ideologyFeature partyLeadershipFeature) (.term partyLeadershipFeature), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"。", "punctuation", "在真实时点查询领导特征；第二句的法源仅提供日精度的效力。", .typed .sentenceEnd (.polymorphicTerm ``Article1InstantInputs.leadershipEssentialAt), leadershipSentenceScope, [.conclusion, .scopeFacets]⟩] }
 
 def fundamentalSystemProhibitionComponents :
     OrderedSourceMapping fundamentalSystemProhibition Article1Paragraph2ReviewComponent :=
   { components := [
-    ⟨"禁止", "modality", "这条禁令属于中华人民共和国宪法；针对后述行为，不把中华人民共和国当作破坏行为的主体。", .typed (.prohibitiveForce prcSystemProhibitionRule) (.term prcSystemProhibitionRule), (prohibitionScope true)⟩,
+    ⟨"禁止", "modality", "这条禁令属于中华人民共和国宪法；针对后述行为，不把中华人民共和国当作破坏行为的主体。", .typed (.prohibitiveForce prcSystemProhibitionRule) (.term prcSystemProhibitionRule), (prohibitionScope true), [.conclusion, .scopeFacets]⟩,
     ⟨"任何", "quantifier", "Lean 以 ∀ 量化满足所选条件的每个具体组织或个人；该禁止属于中华人民共和国宪法，不预先选定制度的指称范围。",
       .ordinary (.universalScope article1RetainedWindow article1ProhibitionForScope),
       [⟨"量化", "逐一覆盖该解释下的具体组织或个人，而不是只比较两个主体类别。"⟩,
-       ⟨"条件", "限缩时核对行为日的组织登记或个人国籍；未核事实保留为具体条件。"⟩]⟩,
-    ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .alternatives (.subjectClass .organization) allOrganizationsScope chinaRegisteredOrganizationsScope, []⟩,
-    ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .ordinary (.disjunction .organization .person), []⟩,
-    ⟨"个人", "subject", "与组织并列的主体类别。", .alternatives (.subjectClass .person) allPersonsScope chineseNationalsScope, []⟩,
-    ⟨"破坏", "action", "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。", .typed (.action systemUnderminingAction) (.term systemUnderminingAction), []⟩,
-    ⟨"社会主义", "setCriterion", "和首句复用同日的社会主义含义；不因处于末句而另造认识标准。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)), []⟩,
-    ⟨"制度", "system", "一般读法与首句共用同一时点所选解释下的社会主义制度集合；另可限于当时的中国特色社会主义制度。", .targetAlternatives (.classifiedSystemFamily socialistSystemClass) generalSocialistSystemScope datedChineseCharacteristicSystemScope, []⟩,
-    ⟨"。", "punctuation", "禁止分句的按日命题；版别效力范围另由 Editions 提供。", .typed .sentenceEnd (.clauseEnd Article1ProhibitionFormulaContext.holdsOn), (prohibitionScope true)⟩] }
+       ⟨"条件", "限缩时核对行为日的组织登记或个人国籍；未核事实保留为具体条件。"⟩], [.conclusion, .scopeFacets]⟩,
+    ⟨"组织", "subject", "一种主体类别，不是某个具名组织。", .alternatives (.subjectClass .organization) allOrganizationsScope chinaRegisteredOrganizationsScope, [], [.conclusion, .scopeFacets]⟩,
+    ⟨"或者", "coordination", "任一主体类别即落入范围，不要求同时属于两类。", .ordinary (.disjunction .organization .person), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"个人", "subject", "与组织并列的主体类别。", .alternatives (.subjectClass .person) allPersonsScope chineseNationalsScope, [], [.conclusion, .scopeFacets]⟩,
+    ⟨"破坏", "action", "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。", .typed (.action systemUnderminingAction) (.term systemUnderminingAction), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"社会主义", "setCriterion", "和首句复用同日的社会主义含义；不因处于末句而另造认识标准。", .typed (.ideology .socialism) (.termInContext (fun (context : Article1SystemFacts) => context.ideology .socialism)), [], [.conclusion, .scopeFacets]⟩,
+    ⟨"制度", "system", "一般读法与首句共用同一时点所选解释下的社会主义制度集合；另可限于当时的中国特色社会主义制度。", .targetAlternatives (.classifiedSystemFamily socialistSystemClass) generalSocialistSystemScope datedChineseCharacteristicSystemScope, [], [.conclusion, .scopeFacets]⟩,
+    ⟨"。", "punctuation", "该时点的全称禁令；主体和制度事实不因同属一天而合并。", .typed .sentenceEnd (.polymorphicTerm ``Article1InstantProhibitionFormulaContext.holdsAt), (prohibitionScope true), [.conclusion, .scopeFacets]⟩] }
 
 /-- 跨版定序映射复用同一词项模型；只有逐字相等的独立法源才能绑定。 -/
 private def retainComponents {α : Type} {β : Type u} {base target : LegalModel α}

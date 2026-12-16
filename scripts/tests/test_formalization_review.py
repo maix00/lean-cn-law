@@ -23,13 +23,13 @@ class InterpretationConversionTest(unittest.TestCase):
         entries = [dict(term=x, category="kind", explanation="role", valueType="Type", values=["value"])
                    for x in "abc"]
         entries[0]["scopeFacets"] = []  # default exported array, not an override
-        entries[1].update(scopeNote="component", scopeFacets=entry_scope, scopeEffect="expanded", interpretationOptions=["candidate"])
+        entries[1].update(scopeNote="component", scopeFacets=entry_scope, scopeEffect="expanded", interpretationOptions=["candidate"], aiFields=["scopeNote"])
         entries[2]["scopeFacets"] = entry_scope
-        model = dict(declaration="main", source=source, scopeNote="parent", scopeFacets=parent_scope,
+        model = dict(declaration="main", source=source, scopeNote="parent", scopeFacets=parent_scope, aiFields=["conclusion"],
                      mappings=[dict(kind="orderedSourceMapping", target="main", declaration="map", entries=entries)])
         option = dict(declaration="candidate", source=source, type="Type", candidateContextType="Ctx",
                       conclusion="candidate", expectedExpression="value", scopeNote="option", scopeFacets=option_scope,
-                      scopeEffect="restricted", candidateStatus="unverified", methods=["systematic"])
+                      scopeEffect="restricted", candidateStatus="unverified", methods=["systematic"], aiFields=["methods"])
         paragraphs = [dict(number="q", text="abc")]
         legacy, scoped, facets_only = display_readings(model, paragraphs, {"candidate": option})
         self.assertEqual((legacy["scopeNote"], legacy["scopeFacets"]), ("parent", parent_scope))
@@ -39,6 +39,12 @@ class InterpretationConversionTest(unittest.TestCase):
         self.assertNotIn("scopeNote", facets_only)
         self.assertEqual(facets_only["scopeFacets"], entry_scope)
         self.assertEqual(scoped["scopeEffect"], "expanded")
+        self.assertEqual(scoped["aiFields"], ["scopeNote"])
+        self.assertEqual(candidate["aiFields"], ["methods"])
+        self.assertNotIn("aiFields", legacy)
+        self.assertNotIn("aiFields", facets_only)
+        with self.assertRaisesRegex(ValueError, "Invalid compiled AI field provenance"):
+            display_readings(model, paragraphs, {"candidate": dict(option, aiFields="methods")})
         self.assertNotIn("candidateStatus", scoped)
         self.assertNotIn("scopeEffect", legacy)
         self.assertEqual((candidate["methods"], candidate["scopeEffect"], candidate["candidateStatus"]),

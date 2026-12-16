@@ -90,6 +90,11 @@ inductive ScopeEffect where
   | restricted | expanded | unchanged
   deriving DecidableEq, Repr
 
+/-- 字段出处标记。只标作者确知由 AI 生成的字段，不标官方原文或机器推导的类型。 -/
+inductive ReviewAuthoredField where
+  | conclusion | scopeNote | scopeFacets | methods | scopeEffect | assumptions | externalFacts
+  deriving DecidableEq, Repr
+
 /-- 作者对从原文到形式化判断的溯源说明，法源类型由调用方给定。
 本记录不实现候选解释的适用、权威或冲突判断；这些仍由 Candidate 及 InterpretiveAuthority 处理。
 方法仅为溯源；不保存采纳状态，避免与 Candidate.status 平行。
@@ -105,6 +110,7 @@ structure Reading (Source : Type) where
   externalFacts : List String := []
   /-- 与比较读法的范围差异；不等同于解释方法，也不表示已采纳。 -/
   scopeEffect : Option ScopeEffect := none
+  aiFields : List ReviewAuthoredField := []
 
 /-- 仅检查说明完整性；不据此确认解释是否正确、是否有权或是否适用于个案。 -/
 def Reading.described (r : Reading Source) : Bool :=

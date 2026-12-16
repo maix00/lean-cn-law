@@ -29,6 +29,15 @@ private def scopeEffectLabel : ScopeEffect → String
   | .expanded => "expanded"
   | .unchanged => "unchanged"
 
+private def authoredFieldLabel : ReviewAuthoredField → String
+  | .conclusion => "conclusion"
+  | .scopeNote => "scopeNote"
+  | .scopeFacets => "scopeFacets"
+  | .methods => "methods"
+  | .scopeEffect => "scopeEffect"
+  | .assumptions => "assumptions"
+  | .externalFacts => "externalFacts"
+
 private def candidateStatusLabel : CandidateStatus → String
   | .activeAuthoritative => "activeAuthoritative"
   | .admissibleOpen => "admissibleOpen"
@@ -115,6 +124,7 @@ private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
     ("declaration", toJson decl.toString), ("source", sourceJson reading.source),
     ("conclusion", toJson reading.conclusion), ("scopeNote", toJson reading.scopeNote),
     ("scopeEffect", toJson (reading.scopeEffect.map scopeEffectLabel)), ("candidateStatus", toJson status),
+    ("aiFields", toJson (reading.aiFields.map authoredFieldLabel)),
     ("supporting", toJson (reading.supporting.map (fun basis => sourceJson basis.source))),
     ("methods", toJson (reading.methods.map methodLabel)),
     ("assumptions", toJson reading.assumptions),
@@ -214,6 +224,10 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
         if evidence.isAppOf ``LegalModel.ReviewTypeBinding.term then do
           let value := args.back!
           emit "term" value
+        else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.polymorphicTerm then do
+          let name ← Meta.evalExpr Name (mkConst ``Name) args.back!
+          let info ← getConstInfo name
+          emit "term" (mkConst name (info.levelParams.map Level.param))
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.termWithExamples then do
           let value := args[1]!
           emit "term" value []
@@ -261,6 +275,8 @@ private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List J
       Meta.evalExpr String (mkConst ``String) v
     let facets ← Meta.mkAppM ``LegalModel.SourceComponent.scopeFacets #[c]
     let fieldScopes ← Meta.evalExpr (List ReviewScopeFacet) (← Meta.inferType facets) facets
+    let authoredExpr ← Meta.mkAppM ``LegalModel.SourceComponent.aiFields #[c]
+    let authored ← Meta.evalExpr (List ReviewAuthoredField) (← Meta.inferType authoredExpr) authoredExpr
     let term ← str ``LegalModel.SourceComponent.text
     let category ← str ``LegalModel.SourceComponent.category
     let explanation ← str ``LegalModel.SourceComponent.explanation
@@ -321,6 +337,7 @@ private unsafe def orderedSourceMappingJson (module decl : Name) : MetaM (List J
       ("explanation", toJson explanation), ("valueType", toJson typeDoc.pretty), ("reviewType", toJson reviewType),
       ("objectTypes", toJson objectTypes), ("objectDefinitions", toJson definitionRows),
       ("scopeFacets", toJson (fieldScopes.map scopeFacetJson)),
+      ("aiFields", toJson (authored.map authoredFieldLabel)),
       ("interpretationOptions", toJson optionRefs), ("values", toJson [valueDoc.pretty])] :: rows
     xs := list.getAppArgs[2]!
   return rows.reverse

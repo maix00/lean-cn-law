@@ -1,5 +1,6 @@
 """Stage a generated formalization snapshot as a review website (no deployment)."""
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
 
@@ -10,7 +11,13 @@ def stage(snapshot: Path, output: Path):
     if output.exists() and any(output.iterdir()):
         raise ValueError(f"Choose an empty preview destination: {output}")
     output.mkdir(parents=True, exist_ok=True)
+    assets = {f"assets/formalization-review.{ext}": ROOT / "site" / f"assets/formalization-review.{ext}"
+              for ext in ("js", "css")}
     for file, html in render_outputs(ROOT, snapshot_path=snapshot):
+        if file.suffix == ".html":
+            for rel_asset, source in assets.items():
+                fingerprint = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
+                html = html.replace(f'{rel_asset}"', f'{rel_asset}?v={fingerprint}"')
         rel = file.relative_to(ROOT / "site")
         if file.name == "formalization-review.html":
             prefix = "en/" if rel.parts[0] == "en" else ""

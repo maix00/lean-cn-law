@@ -192,15 +192,18 @@
     const sourceCategory = r.component?.category;
     if (sourceCategory) pair(dl,t("类别","Category"),
       sourceCategoryLabels[sourceCategory] || sourceCategory);
+    const authored = (field, row=r) => Array.isArray(row.aiFields) && row.aiFields.includes(field);
     const roleText = r.component?.roleText;
     if (r.conclusion && r.conclusion !== roleText) {
-      pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,true);
+      pair(dl,t("所指与含义","Referent and meaning"),r.conclusion,authored("conclusion"));
     }
-    if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,true);
+    if (roleText) pair(dl,t("句中作用","Role in the sentence"),roleText,authored("roleText") || (!!r.component && !r.interpretationLabel &&
+      (authored("explanation") || authored("conclusion"))));
     if (r.scopeNote || r.scopeFacets?.length) {
-      const scope = pair(dl,t("适用范围","Scope"),r.scopeNote || null,true);
+      const scope = pair(dl,t("适用范围","Scope"),r.scopeNote || null,!!r.scopeNote && authored("scopeNote"));
       if (r.scopeFacets?.length) {
         const list = el("ul",null,scope);
+        if (authored("scopeFacets")) aiMark(scope);
         for (const {label,description} of r.scopeFacets) {
           const item = el("li",null,list);
           el("strong",label,item);
@@ -229,15 +232,15 @@
     const roles={relatedProvision:t("关联条文","Related provision"),companionNorm:t("配套规范","Companion norm"),
       authoritativeInterpretation:t("有权解释","Authoritative interpretation"),historicalText:t("历史文本","Historical text")};
     if (r.methods?.length || r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
-      pair(dl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "),true);
+      pair(dl,t("解释方法","Methods"),(r.methods||[]).map(x=>methods[x]||x).join(" · "),authored("methods"));
     }
-    if (scopeEffect) pair(dl,t("范围效果","Effect on scope"),scopeEffect);
+    if (scopeEffect) pair(dl,t("范围效果","Effect on scope"),scopeEffect,authored("scopeEffect"));
     if (candidateStatus) pair(dl,t("采纳状态","Acceptance status"),candidateStatus);
     if (r.assumptions?.length || r.externalFacts?.length || r.supportingDetails?.length) {
-      for (const [name,list] of [[t("建模假设","Model assumptions"),r.assumptions],
-          [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts]]) {
+      for (const [name,list,field] of [[t("建模假设","Model assumptions"),r.assumptions,"assumptions"],
+          [t("须另认定的事实","Facts requiring separate determination"),r.externalFacts,"externalFacts"]]) {
         if (!list?.length) continue;
-        const ul=el("ul",null,pair(dl,name,null,true));
+        const ul=el("ul",null,pair(dl,name,null,authored(field)));
         for (const fact of list) el("li",fact,ul);
       }
       for (const basis of r.supportingDetails||[]) {
@@ -246,7 +249,7 @@
         el("p",[b.law,b.edition,b.article,b.paragraph].filter(Boolean).join(" · "),dd);
         if (basis.scopeNote) {
           const note=el("p",basis.scopeNote,dd);
-          aiMark(note);
+          if (authored("scopeNote", basis)) aiMark(note);
         }
         if (b.quotation) el("blockquote",b.quotation,dd);
       }
