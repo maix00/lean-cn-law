@@ -25,6 +25,8 @@
   };
   const models = $("model"), statute = $("statute"), select = $("provision");
   let objectView = "semantics";
+  let syntaxVisible = false;
+  const syntaxObservers = [];
   let selectedReview = null;
   const headerReview = $("cr-open-editor");
   const setReviewTarget = open => {
@@ -674,8 +676,130 @@
       requestAnimationFrame(keepPosition);
     }
   }
+  // AI: Brackets follow rendered glyphs; the law and grouping come only from compiled syntax.
+  function annotateSyntax(line, chunks, rows) {
+    const groups=[];
+    const scan=(node,start,depth)=>{
+      if ("text" in node) return start+[...node.text].length;
+      let end=start;
+      for(const child of node.children) end=scan(child,end,depth+1);
+      if(node.role!=="sentence" && end>start+1)
+        groups.push({start,end,depth,role:node.role,id:groups.length+1});
+      return end;
+    };
+    for(const row of rows) scan(row.tree,row.paragraphSpan[0],0);
+    if(!groups.length) return;
+    line.classList.add("fr-syntax-on");
+    const maxDepth=Math.max(...groups.map(group=>group.depth));
+    line.style.lineHeight=(34+maxDepth*10)+"px";
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.classList.add("fr-syntax-lines");
+    svg.setAttribute("aria-label",t("原文句法连线","Syntax marks above the text"));
+    line.append(svg);
+    const label = role => ({modifier:t("修饰","Modification"),coordination:t("并列","Coordination"),
+      nominal:t("名词短语","Noun phrase"),predicate:t("述谓","Predicate")})[role]||role;
+    const rects=(lo,hi)=>chunks.flatMap(({text,start,end})=>{
+      const a=Math.max(lo,start), b=Math.min(hi,end);
+      if(a>=b) return [];
+      const chars=[...text.data], range=document.createRange();
+      range.setStart(text,chars.slice(0,a-start).join("").length);
+      range.setEnd(text,chars.slice(0,b-start).join("").length);
+      return [...range.getClientRects()].filter(r=>r.width>0);
+    });
+    const draw=()=>{
+      if(!line.isConnected) return;
+      const box=line.getBoundingClientRect();
+      svg.replaceChildren();
+      const make=(tag,attr)=>{
+        const node=document.createElementNS(svg.namespaceURI,tag);
+        for(const [key,value] of Object.entries(attr)) node.setAttribute(key,String(value));
+        svg.append(node); return node;
+      };
+      for(const group of groups){
+        const lines=[];
+        for(const r of rects(group.start,group.end)){
+          let part=lines.find(x=>Math.abs(x.top-r.top)<6);
+          if(!part){part={left:r.left,right:r.right,top:r.top};lines.push(part);}
+          part.left=Math.min(part.left,r.left); part.right=Math.max(part.right,r.right);
+        }
+        for(const part of lines){
+          const x=part.left-box.left+1, z=part.right-box.left-1;
+          if(z<=x) continue;
+          const y=part.top-box.top-4-(maxDepth-group.depth)*10;
+          const path=make("path",{d:`M ${x} ${y+4} V ${y} H ${z} V ${y+4}`,
+            class:`fr-syntax-line fr-syntax-${group.role}`});
+          path.dataset.syntaxGroup=String(group.id);
+          const title=document.createElementNS(svg.namespaceURI,"title");
+          title.textContent=label(group.role); path.append(title);
+          path.setAttribute("role","button");
+          path.setAttribute("tabindex",part===lines[0]?"0":"-1");
+          path.setAttribute("aria-label",label(group.role));
+          const selectGroup=()=>{
+            for(const chunk of chunks) chunk.text.parentElement?.classList.toggle("fr-syntax-selected",
+              chunk.start<group.end && chunk.end>group.start);
+            for(const stroke of svg.querySelectorAll("path")) stroke.classList.toggle("fr-syntax-current",
+              stroke.dataset.syntaxGroup===String(group.id));
+          };
+          path.addEventListener("click",selectGroup);
+          path.addEventListener("keydown",event=>{
+            if(event.key==="Enter"||event.key===" "){ event.preventDefault(); selectGroup(); }
+          });
+          if(lines.length>1){
+            const tag=make("text",{x:x+2,y:y-2,class:"fr-syntax-continuation"});
+            tag.textContent=String(group.id);
+          }
+        }
+      }
+    };
+    if(window.ResizeObserver){
+      const observer=new ResizeObserver(draw);
+      observer.observe(line); syntaxObservers.push(observer);
+    }
+    requestAnimationFrame(draw);
+  }
+  function showFieldReferences(g,parent) {
+    const refs=(g.syntaxRows||[]).flatMap(row=>row.fieldUses||[]);
+    if(!refs.length)return;
+    const holder=el("ul",null,parent);
+    holder.className="fr-syntax-refs";
+    for(const ref of refs){
+      const item=el("li",null,holder), target=ref.target;
+      const name=data.groups.find(h=>h.location.law===target.law)?.lawTitle||target.law;
+      const title=t("引用：","Reference: ")+name+" · "+target.edition+" · "+target.quotation;
+      const index=data.groups.findIndex(h=>h.location.law===target.law&&h.location.edition===target.edition&&
+        String(h.location.article)===String(target.article)&&(h.location.suffix||"")===(target.suffix||""));
+      if(index>=0) button(title,item,()=>{
+        const focusTarget=()=>{
+          const line=[...statute.querySelectorAll(".fr-paragraph")].find(p=>p.dataset.paragraph===target.paragraph);
+          const targetRow=(data.groups[index].syntaxRows||[]).find(r=>r.source.paragraph===target.paragraph&&
+            r.source.quotation===target.quotation);
+          if(targetRow&&line){
+            const [lo,hi]=targetRow.paragraphSpan;
+            for(const node of line.querySelectorAll("[data-source-start]"))
+              node.classList.toggle("fr-syntax-selected",Number(node.dataset.sourceStart)<hi&&
+                Number(node.dataset.sourceEnd)>lo);
+          }
+          line?.scrollIntoView({block:"center"});
+        };
+        if(String(index)===select.value){ focusTarget(); return; }
+        const bridge=JSON.parse($("formalization-cross-index")?.textContent||"{}");
+        const id=Object.keys(bridge).find(key=>String(bridge[key])===String(index));
+        if(id){
+          const params=new URLSearchParams(location.hash.slice(1));
+          params.set("q",id);
+          addEventListener("hashchange",()=>requestAnimationFrame(focusTarget),{once:true});
+          location.hash=params.toString();
+        }else{
+          select.value=String(index); render(); focusTarget();
+        }
+      });
+      else el("span",title,item);
+      el("code",ref.field,item);
+    }
+  }
   function render() {
     const g = data.groups[Number(select.value || 0)];
+    for(const observer of syntaxObservers.splice(0)) observer.disconnect();
     statute.replaceChildren();
     const articleHeading=$("article-heading"), articleStatus=$("article-status");
     articleHeading.replaceChildren();
@@ -702,6 +826,14 @@
       toggle.dataset.objectView = view;
       toggle.setAttribute("aria-pressed", String(objectView === view));
     }
+    if(g.syntaxRows?.length && objectView==="semantics"){
+      const syntaxToggle=button(t("句法标注","Syntax marks"), actions,()=>{
+        syntaxVisible=!syntaxVisible; render();
+        statute.querySelector("[data-syntax-toggle]")?.focus({preventScroll:true});
+      });
+      syntaxToggle.dataset.syntaxToggle="";
+      syntaxToggle.setAttribute("aria-pressed",String(syntaxVisible));
+    }
     button(t("导出本条","Export this article"),actions,()=>exportPacket(g));
     const statusLine=compactValidity(articleStatus,g.provisionValidity || g.editionValidity,
       {edition:g.location.edition,provision:true,retained:g.provisionValidity ? null : g.provisionRetention});
@@ -726,11 +858,18 @@
       "Light gray marks Norm quotations; orange marks unsent objections. Select a highlight to view the extracted fields.") :
       t("彩色为词项映射，浅灰为整句绑定，橙色为尚未提交的异议。点击可查看对应模型。",
         "Colored terms have specific mappings; light gray marks whole-quotation links; orange marks unsent objections. Select a highlight to see its models."),statute).className="fr-legend";
+    if(syntaxVisible&&!isNorm&&g.syntaxRows?.length)
+      el("p",t("蓝色括线：短语；绿色：并列；虚线：修饰。同号续线属于同一个短语。",
+        "Blue: phrase; green: coordination; dashed: modification. Matching numbers continue the same phrase."),
+        statute).className="fr-syntax-key";
     if (!g.source) {
       el("p", t("该版本暂无经校验原文。", "No verified source text for this edition."), statute);
     } else {
       for (const p of g.source.paragraphs) {
         const chars = [...p.text], line = el("p", null, statute);
+        const syntaxRows=syntaxVisible&&!isNorm ? (g.syntaxRows||[]).filter(r=>r.source.paragraph===p.number) : [];
+        const syntaxChunks=[];
+        line.dataset.paragraph=p.number;
         line.className = "fr-text fr-paragraph";
         line.dataset.number=t("第","¶ ")+p.number+t("款","");
         const terms = [];
@@ -765,15 +904,29 @@
             marker.dataset.badge=alternate;
             marker.dataset.baseLabel=t("定位重叠，待复核","Overlapping source anchor; review needed")+" · "+fragment+" · "+reading.declaration;
           }
+          return marker;
         };
         for(let i=0;i+1<cuts.length;i++){
           const start=cuts[i],end=cuts[i+1],term=chars.slice(start,end).join("");
           const entries=terms.filter(e=>e.span.start<=start && e.span.end>=end).sort((a,b)=>
             Number(["whole-model","norm-record"].includes(a.span.category))-Number(["whole-model","norm-record"].includes(b.span.category)) ||
             (a.span.end-a.span.start)-(b.span.end-b.span.start));
-          if (!entries.length) {line.append(document.createTextNode(term)); continue;}
+          if (!entries.length) {
+            const text=document.createTextNode(term);
+            const host=syntaxRows.length ? el("span",null,line) : line;
+            host.append(text);
+            if(syntaxRows.length) {
+              host.dataset.sourceStart=String(start); host.dataset.sourceEnd=String(end);
+              syntaxChunks.push({text,start,end});
+            }
+            continue;
+          }
           const primary=entries[0];
-          putMarker(term,primary,term);
+          const marker=putMarker(term,primary,term);
+          if(syntaxRows.length) {
+            marker.dataset.sourceStart=String(start); marker.dataset.sourceEnd=String(end);
+            syntaxChunks.push({text:marker.firstChild,start,end});
+          }
           for (const entry of entries.slice(1)) {
             if (entry.reading===primary.reading || shownAlternatives.has(entry.reading)) continue;
             shownAlternatives.add(entry.reading);
@@ -781,9 +934,11 @@
             putMarker("",entry,entry.span.term,(isNorm?"N":"M")+objectIndex);
           }
         }
+        if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows);
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
     }
+    if(syntaxVisible&&!isNorm) showFieldReferences(g,statute);
     markLocalDisagreements(g);
     show(g, [], null);
   }
