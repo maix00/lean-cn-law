@@ -54,8 +54,19 @@ private def roleLabel : SupportRole → String
   | .authoritativeInterpretation => "authoritativeInterpretation"
   | .historicalText => "historicalText"
 
+/-- AI: Remove applied projection lambdas from presentation without unfolding
+the referenced legal definitions. Bound the traversal independently of Lean reduction. -/
+private def reviewBeta (expr : Expr) : Expr := Id.run do
+  let mut current := expr
+  for _ in [:8] do
+    let next := current.replace fun e =>
+      if e.isApp && e.getAppFn.isLambda then some e.headBeta else none
+    if next == current then break
+    current := next
+  return current
+
 private def prettyTerm (e : Expr) : MetaM String := do
-  return (← Meta.ppExpr e).pretty
+  return (← Meta.ppExpr (reviewBeta e)).pretty
 
 /-- A bounded, presentation-only view of a checked Lean expression.
     Field names come from structure metadata and values from kernel projections. -/
@@ -246,7 +257,7 @@ private unsafe def explicitReviewType (fields : Array Expr) : MetaM (Option Json
           unless domain.isSort do throwError "inline temporal review binder is not a type"
           Meta.withLocalDeclD binder domain fun instantType => do
             let input := binder.toString ++ " : " ++ (← Meta.ppExpr domain).pretty
-            emit "term" (mkApp value instantType).headBeta [input]
+            emit "term" (reviewBeta (mkApp value instantType)) [input]
         else if evidence.isAppOf ``LegalModel.ReviewTypeBinding.polymorphicTerm then do
           let name ← Meta.evalExpr Name (mkConst ``Name) args.back!
           emitPolymorphic name
