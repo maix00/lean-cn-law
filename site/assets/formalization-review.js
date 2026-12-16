@@ -690,20 +690,44 @@
     }
   }
   // AI: Brackets follow rendered glyphs; the law and grouping come only from compiled syntax.
-  function annotateSyntax(line, chunks, rows) {
+  function annotateSyntax(line, chunks, rows, controls) {
     const groups=[];
+    let groupOffset=0, groupIndex=0, selectedGroup=null;
     const scan=(node,start,depth)=>{
       if ("text" in node) return start+[...node.text].length;
       let end=start;
       for(const child of node.children) end=scan(child,end,depth+1);
       if(node.role!=="sentence" && end>start+1)
-        groups.push({start,end,depth,role:node.role,id:groups.length+1});
+        groups.push({start,end,depth,role:node.role,id:groupOffset+(++groupIndex)});
       return end;
     };
-    for(const row of rows) scan(row.tree,row.paragraphSpan[0],0);
-    if(!groups.length) return;
+    let maxDepth=0, nextOffset=0;
+    const offsets=new Map();
+    for(const row of rows){
+      offsets.set(row,nextOffset);
+      let mostGroups=0;
+      for(const tree of [row.tree,...(controls.get(row)?.alternatives||[]).map(choice=>choice.tree)]){
+        groups.length=0;
+        groupIndex=0;
+        scan(tree,0,0);
+        maxDepth=Math.max(maxDepth,...groups.map(group=>group.depth));
+        mostGroups=Math.max(mostGroups,groups.length);
+      }
+      nextOffset+=mostGroups;
+    }
+    const rebuild=()=>{
+      groups.length=0;
+      for(const row of rows){
+        const control=controls.get(row);
+        const tree=control?.alternatives[Number(control.select.value)-1]?.tree||row.tree;
+        groupOffset=offsets.get(row);
+        groupIndex=0;
+        scan(tree,row.paragraphSpan[0],0);
+      }
+    };
+    rebuild();
+    if(!groups.length && !controls.size) return;
     line.classList.add("fr-syntax-on");
-    const maxDepth=Math.max(...groups.map(group=>group.depth));
     line.style.lineHeight=(34+maxDepth*10)+"px";
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
     svg.classList.add("fr-syntax-lines");
@@ -751,7 +775,9 @@
           path.setAttribute("role","button");
           path.setAttribute("tabindex",part===lines[0]?"0":"-1");
           path.setAttribute("aria-label",label(group.role));
+          path.classList.toggle("fr-syntax-current",group.id===selectedGroup?.id);
           const selectGroup=()=>{
+            selectedGroup=group;
             for(const chunk of chunks) chunk.text.parentElement?.classList.toggle("fr-syntax-selected",
               chunk.start<group.end && chunk.end>group.start);
             for(const stroke of svg.querySelectorAll("path")) stroke.classList.toggle("fr-syntax-current",
@@ -768,6 +794,15 @@
         }
       }
     };
+    for(const [row,{select:picker}] of controls) picker.addEventListener("change",()=>{
+      const [start,end]=row.paragraphSpan;
+      if(selectedGroup && selectedGroup.start>=start && selectedGroup.end<=end){
+        selectedGroup=null;
+        for(const chunk of chunks) chunk.text.parentElement?.classList.remove("fr-syntax-selected");
+      }
+      rebuild();
+      draw();
+    });
     if(window.ResizeObserver){
       const observer=new ResizeObserver(draw);
       observer.observe(line); syntaxObservers.push(observer);
@@ -842,9 +877,24 @@
             terms.push({span,reading});
           }
         }
-        const inlineRefs=new Map();
+        const inlineRefs=new Map(), switches=new Map(), syntaxControls=new Map();
+        const treeText=node=>typeof node?.text==="string" ? node.text :
+          Array.isArray(node?.children) ? node.children.map(treeText).join("") : "";
         for (const row of syntaxRows) {
           const [base,limit]=row.paragraphSpan;
+          const span=row.syntaxSwitchSpan;
+          if(Array.isArray(span) && span.length===2 && span.every(Number.isInteger)){
+            const [start,end]=span, at=base+end;
+            const original=chars.slice(base,limit).join("");
+            const alternatives=(Array.isArray(row.syntaxChoices)?row.syntaxChoices:[])
+              .filter(choice=>typeof choice?.id==="string" && choice.id && typeof choice.label==="string" &&
+                choice.label && choice.tree && treeText(choice.tree)===original);
+            if(start>=0 && start<end && at<=limit && limit<=chars.length && alternatives.length &&
+                /^\p{P}+$/u.test(chars.slice(base+start,at).join(""))){
+              if(!switches.has(at)) switches.set(at,[]);
+              switches.get(at).push({row,alternatives});
+            }
+          }
           for (const ref of row.fieldUses||[]) {
             const citing=ref.citingSpan;
             if (!Array.isArray(citing) || citing.length!==2 || !citing.every(Number.isInteger)) continue;
@@ -855,7 +905,18 @@
             inlineRefs.get(at).push(ref);
           }
         }
-        const putReferences=(at)=>{
+        const putAnnotations=(at)=>{
+          for(const {row,alternatives} of switches.get(at)||[]){
+            const picker=el("select",null,line);
+            picker.className="fr-syntax-choice";
+            picker.setAttribute("aria-label",t("切换此句的句法分析","Switch this sentence’s syntax analysis"));
+            picker.title=picker.getAttribute("aria-label");
+            picker.addEventListener("click",event=>event.stopPropagation());
+            [t("主分析","Main analysis"),...alternatives.map(choice=>choice.label)].forEach((label,index)=>{
+              el("option",label,picker).value=String(index);
+            });
+            syntaxControls.set(row,{select:picker,alternatives});
+          }
           for(const {target,readingId,readingLabel} of inlineRefs.get(at)||[]){
             const name=data.groups.find(h=>h.location.law===target.law)?.lawTitle||target.law;
             const marker=el("sup","※",line);
@@ -868,7 +929,7 @@
             marker.setAttribute("aria-label",marker.title);
           }
         };
-        const cuts=[...new Set([0,chars.length,...inlineRefs.keys(),...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
+        const cuts=[...new Set([0,chars.length,...inlineRefs.keys(),...switches.keys(),...terms.flatMap(e=>[e.span.start,e.span.end])])].sort((a,b)=>a-b);
         const shownAlternatives=new Set();
         const putMarker = (text, entry, fragment, alternate) => {
           const {span,reading}=entry;
@@ -908,7 +969,7 @@
               host.dataset.sourceStart=String(start); host.dataset.sourceEnd=String(end);
               syntaxChunks.push({text,start,end});
             }
-            putReferences(end);
+            putAnnotations(end);
             continue;
           }
           const primary=entries[0];
@@ -923,9 +984,9 @@
             const objectIndex=(isNorm?(g.norms||[]):g.readings).indexOf(entry.reading)+1;
             putMarker("",entry,entry.span.term,(isNorm?"N":"M")+objectIndex);
           }
-          putReferences(end);
+          putAnnotations(end);
         }
-        if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows);
+        if(syntaxRows.length) annotateSyntax(line,syntaxChunks,syntaxRows,syntaxControls);
         for (const item of p.items || []) el("p",item,statute).className="fr-text fr-list-item";
       }
     }
